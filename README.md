@@ -1,0 +1,36 @@
+# cxl-scheduler
+
+UIUC ECE509 CXL-inspired Switch Scheduler development environment.
+
+**Specification Review v0.1 is under review. FCFS, RR, FAI, and switch RTL are NOT_STARTED.** No scheduler RTL, reference algorithm, or testbench is included. Environment setup does not authorize implementation.
+
+Start with [the specification](specs/CXL_SPEC.md), [pending decisions](specs/DECISIONS.md), and [project status](docs/STATUS.md). Agent boundaries and future verification requirements are in [AGENTS.md](AGENTS.md).
+
+## Reproduce the setup
+
+1. Clone this repository into a new directory; preserve any existing checkout.
+2. Check the host with `python scripts/check_environment.py --json`. On this Windows machine, `--wsl` also probes the installed Ubuntu distribution. The script does not install software.
+3. Install the Claude Code plugin using the official commands in [SETUP.md](docs/SETUP.md). Run the setup and project-init skills through Claude Code, retaining the architecture hold and omitting the sample RTL module.
+4. Resolve tool installation choices before installing dependencies. No RTL regression can run until its simulator, Python dependencies, lint tools, and approved design inputs exist.
+5. Configure university access separately using [FASTX.md](docs/FASTX.md). The remote runner defaults to a plan; `--execute` is required to contact the host.
+
+[ENVIRONMENT.md](docs/ENVIRONMENT.md) records this machine's observed versions. It is a dated audit, not a portable configuration or a claim that FastX tools are installed locally. Dependencies have not been installed or falsely locked as a working toolchain.
+
+## Directory roles
+
+| Directory | Purpose |
+| --- | --- |
+| `specs/` | Specification review, decisions, future explicit approval record. |
+| `rtl/` | Future approved RTL; currently documentation/templates only. |
+| `sim/` | Future simulation/regression artifacts. |
+| `refc/` | Future approved reference model. |
+| `bfm/` | Reserved bus-functional model space. |
+| `syn/` | Synthesis orchestration/templates. |
+| `sta/` | PrimeTime analysis templates. |
+| `lint/`, `formal/` | Reserved lint/formal verification flows. |
+| `scripts/` | Reproducible environment audit and regression/PPA orchestration. |
+| `docs/`, `reviews/` | Documentation and future phase review evidence. |
+
+University standard-cell libraries, PDKs, license files, and proprietary executables must stay outside the repository. Remote library paths refer to the university installation; assets are never copied here.
+
+Before implementation, approve an exact specification revision and resolve the interfaces, queue organization, FCFS/RR/FAI behavior, flow control, clock/reset, metrics, verification plan, and timing constraints. No design pipeline is run as part of environment setup.
