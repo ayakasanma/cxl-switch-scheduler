@@ -2,9 +2,11 @@
 
 UIUC ECE509 CXL-inspired Switch Scheduler development environment.
 
-**Specification Review v0.2 is under review. FCFS, RR, FAI-inspired, and switch RTL are NOT_STARTED.** The confirmed baseline uses full105-bit descriptors, M=1, and TB-only response tracking. Compare the three policies at N=4,8,16: nine synthesis experiments, all NOT_RUN. No scheduler RTL, reference algorithm, or scheduler testbench is included. Environment setup does not authorize implementation.
+**Spec v1.0 RC1 is ready for review, NOT_APPROVED. FCFS, RR, FAI-inspired and switch RTL remain NOT_STARTED.** Baseline: N=request sources4/8/16, D16 per source, M1, full105 descriptors, equal-cost atomic service and TB-only responses. Nine primary synthesis experiments are NOT_RUN. No scheduler RTL/model/testbench is included. Source reconciliation and earlier report completion claims do not authorize implementation or constitute verification.
 
 Start with [the specification](specs/CXL_SPEC.md), [decisions](specs/DECISIONS.md), [progress tracker](docs/PROGRESS_TRACKER.md), and [project status](docs/STATUS.md). [Architecture review](docs/phase-2-architecture/architecture.md) records confirmed scope and open boundaries. Agent instructions are in [AGENTS.md](AGENTS.md).
+
+[SPEC_REVIEW.md](docs/SPEC_REVIEW.md) maps the user-supplied prior design to RC requirements and separates source provenance, proposed defaults and the remaining Q1–Q3. Original Proposal/Progress Report files are not available locally; the supplied reconciliation request is retained as the source account. Explicit Spec v1.0 approval is still required.
 
 ## Reproduce the setup
 
@@ -33,4 +35,4 @@ Start with [the specification](specs/CXL_SPEC.md), [decisions](specs/DECISIONS.m
 
 University standard-cell libraries, PDKs, license files, and proprietary executables must stay outside the repository. Remote library paths refer to the university installation; assets are never copied here.
 
-Before implementation, approve an exact specification revision and resolve the interfaces, queue organization, FCFS/RR/FAI behavior, flow control, clock/reset, metrics, verification plan, and timing constraints. No design pipeline is run as part of environment setup.
+Before implementation, review/resolve Q1–Q3 and proposed RC defaults, then explicitly approve Spec v1.0. Do not reopen the restored cycle-level interface, FIFO/reset, policy or verification requirements as blanket TBDs. Numeric common timing settings follow actual pilots after implementation authorization. No design pipeline is run for this RC task.

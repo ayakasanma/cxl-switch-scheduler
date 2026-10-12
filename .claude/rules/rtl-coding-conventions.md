@@ -10,7 +10,7 @@ paths:
 
 These rules apply only to RTL source code under `rtl/`. Verification code (UVM, cocotb TB in `sim/`) follows its own practices.
 
-For this CXL project, `specs/CXL_SPEC.md` and recorded user decisions take precedence over imported defaults. Reset semantics, pipeline boundaries, storage architecture, reference-model language, and coverage targets remain pending. Do not infer an architecture from this guide or generate RTL before the approval gate opens.
+For this CXL project, Spec v1.0 RC and recorded user decisions take precedence over imported defaults. Its contract is single-clock/synchronous active-low reset, common D16 full-descriptor FIFOs, independent Python reference models and complete-switch PPA. The RC is still NOT_APPROVED; generate no RTL/model/testbench before explicit approval. Proposed pipeline/packing/reset-clearing details are labeled in the RC, not decided by this guide.
 
 ## Language Standards
 
@@ -18,14 +18,14 @@ For this CXL project, `specs/CXL_SPEC.md` and recorded user decisions take prece
 |----------|----------|-------|
 | **SystemVerilog (RTL)** | **IEEE 1800-2009** | Baseline for synthesizable RTL. Post-2012 features are verification-only |
 | **SystemVerilog (Verification)** | **IEEE 1800-2012** | 2012 features allowed in SVA, UVM TB (checker, interface class, etc.) |
-| **C (Ref Model)** | **C11** (`-std=c11`) | DPI-C priority. Functional model (no clock/reset). External memory abstraction required |
+| **Python (CXL reference models)** | Project WSL Python runtime | Independent cycle-level model per policy, after approval. Imported C11/DPI-C examples are not binding. |
 | **C++ (BFM, SystemC)** | **C++17** (`-std=c++17`) | SystemC 3.0 TLM-2.0 BFM only. Not for ref model |
 
 ## Core Overrides (Always Applied)
 
 1. **Port prefix**: `i_`, `o_`, `io_` required (NOT suffix `_i`, `_o`). **Clock and reset are exceptions** (no prefix)
 2. **Clock**: `clk` (single) or `{domain}_clk` (multiple, e.g., `sys_clk`) — NOT `clk_i`
-3. **Reset**: naming follows the approved reset contract. `rst_n` / `{domain}_rst_n` are examples for an active-low choice; polarity and synchronous/asynchronous behavior remain pending for this project.
+3. **Reset**: CXL RC uses a single `rst_n`, synchronous active-low. Do not apply an asynchronous-reset template. Reset clearing/epoch defaults require RC review.
 4. **CamelCase prohibited**: Parameter → `ALL_CAPS` (`DATA_WIDTH`). localparam → `L_` prefix (`L_ADDR_BITS`). Enum → `ALL_CAPS` (`ST_IDLE`). Only `snake_case` or `ALL_CAPS`
 5. **UVM exception**: `m_` prefix allowed for UVM class internal member handles. `u_` is for RTL instances only
 
@@ -65,7 +65,7 @@ For this CXL project, `specs/CXL_SPEC.md` and recorded user decisions take prece
 
 ## Storage Selection (Imported Guidance, Subject to CXL Review)
 
-No CXL FIFO depth, register/SRAM choice, or macro library is approved yet. The thresholds below are upstream suggestions, not binding project decisions. FastX SAED32 standard-cell results must include the declared queue/storage area and timing; blackboxed storage does not constitute a complete PPA comparison.
+CXL D=16 per-source FIFO capacity is confirmed. Primary SAED32 results include complete descriptor FIFO storage and policy state. Register/macro implementation cannot omit area/timing; no characterized SRAM macro is supplied. Thresholds below are upstream suggestions, not requirements to blackbox storage. RR omits unused timestamp metadata; FCFS/FAI use32-bit timestamps per entry.
 
 | Total Bits | Ports | Implementation |
 |-----------|-------|---------------|

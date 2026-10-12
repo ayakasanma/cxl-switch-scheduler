@@ -8,10 +8,11 @@ The approved commercial flow is UIUC FastX Design Compiler and PrimeTime with th
 |------|--------|
 | **Target** | SAED32 RVT on FastX; known environment uses `saed32rvt_tt0p78v25c.db`. Actual host path must be supplied. |
 | **Tools** | Module `Synopsys_x86-64/2024`; known DC/PT version W-2024.09, access still unverified here. |
-| **Experiment matrix** | FCFS, RR, FAI-inspired by N=4,8,16, baseline M=1; nine synthesis experiments, all NOT_RUN. |
+| **Experiment matrix** | FCFS, RR quantum10, main FAI W5,000,000/quotas10/10 by N=4,8,16; D16,M1,full105; nine configurations, all NOT_RUN. |
 | **Area metric** | Report actual library-based DC area and declared synthesized boundary. Do not divide by the old NanGate45 constant 0.798. |
-| **Memory/queues** | No unreported SRAM blackboxes or missing queue area/timing in a complete comparison. Memory architecture is pending. |
-| **SDC** | Clock/I/O/load constraints and synthesized boundary must be reviewed before any run; no default numeric target invented. |
+| **Memory/queues** | Include common per-source D16 descriptor FIFOs and policy metadata/control. No FIFO blackboxes or omitted area/timing. RR excludes unused timestamp storage. TB memories/responses are excluded. |
+| **SDC** | Pilot-derived common scheduler clock, then identical library/PVT/SDC/effort/optimization for all nine. The5ns adder smoke target is not final. Parallel FAI classification stays normally timed, no arbitrary multicycle exceptions. |
+| **Power** | Attempt activity-annotated pre-layout estimation if supported; report actual capability/annotation limitation otherwise. No results yet. |
 
 ## sv2v Conversion Policy
 

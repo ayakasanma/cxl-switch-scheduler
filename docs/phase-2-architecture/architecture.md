@@ -1,31 +1,30 @@
-# CXL baseline architecture review — v0.2
+# CXL Baseline Architecture — Spec v1.0 RC1
 
-State: PARTIAL_DECISIONS_CONFIRMED / UNDER_REVIEW. This is a decision synchronization memo, not an approved implementation architecture. See `specs/CXL_SPEC.md` and `specs/DECISIONS.md` for the authoritative contract and unresolved questions.
+State: RELEASE_CANDIDATE / NOT_APPROVED. This memo summarizes the [RC specification](../../specs/CXL_SPEC.md); it is not an implemented architecture or a release approval. Source reconciliation is in [SPEC_REVIEW.md](../SPEC_REVIEW.md).
 
-## Confirmed scope
+## Restored architecture contract
 
-The baseline preserves each complete 105-bit descriptor, has one Memory Output (M=1), and places Response Tracking in the Testbench. Compare FCFS, RR and FAI-inspired for the exact N values 4,8,16. The three by three synthesis matrix is approved as experiment scope; every experiment is NOT_RUN.
+- N=4/8/16 request sources, each with D=16 FIFO entries; sole M=1 Memory Output.
+- Common FIFO descriptor semantics and full 105-bit storage/transport across FCFS/RR/FAI. No destination-memory field or synthesized response tracker.
+- Single clock and synchronous active-low reset. Ready/valid at input/output; only fire pops/consumes quota. Readiness uses beginning occupancy; no empty bypass; accepted descriptors become eligible in the following cycle.
+- Equal-cost atomic output transfer, at most one per cycle. Length is transported metadata and does not add service cycles.
+- Retain descriptor, source and grant/quota context while stalled. Inputs may still push; FAI window time/classifications may advance without changing the held grant.
+- FCFS and FAI store32-bit per-entry arrival timestamps and share modular oldest-head selection with ascending-source ties. RR has no unused timestamp storage.
+- RR primary quantum10 counts fires, not cycles. FAI main W5,000,000 uses all-source B/S comparison, four-state two-window hysteresis,10/10 effective-class quotas and FCFS within class. Closing fire is included, new classification applies following cycle, and classification is parallel.
+- Responses/tag matching are in the future TB. Independent Python models and the specified directed/random/stress/production-window tests are required after approval.
 
-N is provisionally understood as requester/input count for discussion; that entity definition is not yet approved locally and must be confirmed before defining ports. No input queue ownership/depth, arbitration state, memory service model or pipeline is inferred here.
+## Still proposed, not silently recovered
 
-The Testbench will own response tracking when verification is authorized. No synthesized response tracker is part of the baseline. The full descriptor is not reduced to arbitration metadata for baseline storage/transport; any scheduling sideband/state must be separately specified.
+Q1: RR/FAI initial polling/classes/turn; recommend source 0/all H/High first with no pending transition.
 
-## Boundaries that remain unresolved
+Q2: exact turn boundaries; recommend post-push/pop RR emptiness, alternating FAI10-fire visits, no residual-credit banking or window quota reset, with held old-class context completing first.
 
-- Whether the synthesized DUT includes ingress FIFOs and what queue depths/storage implementation it contains.
-- Whether one accepted descriptor represents an atomic service or locks the output for multiple cycles; Opcode and Length semantics relative to Payload32.
-- Exact FCFS/RR/FAI-inspired rules, acceptance/stall behavior, state update and tie handling.
-- Interface handshake, enqueue/dequeue visibility, output pipeline, clock/reset and required fairness guarantees.
-- Common PPA boundary and timing constraints; power methodology if required.
+Q3: B/S interval; recommend classify-and-clear per window. The supplied summary did not explicitly say cumulative versus per-window accounting. Counter width bounds in the RC depend on accepting this proposal.
 
-FAI-inspired must identify an algorithm/reference, not rely on the name alone. If it depends on completion/response information, its observable inputs and state must be reconciled with TB-only response tracking before RTL is authorized.
+Packing/logical names, reset invalid-data treatment, timestamp counter initialization, no extra mandatory output pipeline and measurement/test defaults are separately labeled proposed and reviewed with the RC. These do not reopen N/D/M, descriptor size, reset kind, common FIFO or main-policy semantics.
 
-## Tool and comparison policy
+## Verification and PPA boundary
 
-WSL Verilator/cocotb provides the approved local verification environment. Commercial synthesis/STA uses FastX DC/PT with SAED32. The earlier generic TSMC28/NanGate45 proxy guide does not apply. The prior registered-adder smoke test is user-provided environment evidence; this architecture has no synthesis/STA result.
+Primary matrix remains FCFS/RR10/main FAI by N4/8/16, always D16,M1/full 105. Synthesize complete common FIFOs and actual policy state/control; exclude TB memories, response tracking and simulation-only features. No storage blackboxes or unneeded RR timestamp cost. Use FastX DC/PT/SAED32, constant library/PVT/clock/SDC/effort/settings, pilot-derived common clock and activity-annotated power if supported. Prior5ns adder constraints and environment smoke checks are not scheduler results.
 
-Do not automatically infer async reset or SRAM macros from plugin templates. An uncharacterized/blackboxed queue cannot be omitted from area/timing while claiming a complete comparable PPA result. Remote library assets stay on the university host.
-
-## Gate
-
-RTL/implementation remains CLOSED. Resolve the review groups in `specs/DECISIONS.md`, record explicit approval of an exact specification revision, then prepare implementation and scheduler verification. Environment smoke checks do not open this gate.
+All RTL/model/testbench implementation remains NOT_STARTED; scheduler verification/PPA is NOT_RUN. Approval gate remains CLOSED until the user explicitly approves Spec v1.0. No rat-auto-design or RTL is generated by this reconciliation task.

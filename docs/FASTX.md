@@ -2,6 +2,8 @@
 
 The user confirmed this as the primary commercial flow on 2026-10-13: DC/PT with SAED32, FCFS/RR/FAI-inspired at N=4,8,16, baseline M=1 and full105-bit descriptors. All nine synthesis experiments remain NOT_RUN. WSL open-source verification does not replace this commercial experiment matrix. No proxy NanGate45 area conversion applies.
 
+Spec v1.0 RC additionally restores D16 common per-source FIFOs in the complete synthesized switch, RR quantum10 and production FAI W5,000,000/quotas10/10. Include actual policy metadata/control, exclude TB memories/responses, and keep all nine runs on a pilot-derived common clock/SDC/library/PVT/effort/optimization profile. The prior5ns adder smoke target is not final. Attempt annotated pre-layout power if supported or document the limitation. These are unexecuted RC requirements, not new results or approval.
+
 No remote SSH, Design Compiler, or PrimeTime invocation has been verified by this repository setup. No synthesis, STA, or PPA results have been generated for this project.
 
 The user reports that the following environment is validated on the university FastX host, including a successful standalone registered-adder synthesis/STA smoke test:

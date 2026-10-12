@@ -1,6 +1,6 @@
 # Project Status
 
-**Specification:** Specification Review v0.2, UNDER_REVIEW; six scope/tool decisions confirmed individually.
+**Specification:** Spec v1.0 RC1, RELEASE_CANDIDATE / NOT_APPROVED. Prior cycle-level design requirements restored and provenance classified.
 
 **Architecture approval:** PENDING
 
@@ -8,29 +8,29 @@
 
 ## RTL implementation
 
-Every implementation item begins as NOT_STARTED. Support items below are candidates whose need and boundaries depend on the approved architecture; listing them does not approve an architecture.
+Every implementation item remains NOT_STARTED. The RC now specifies the common FIFO/switch boundary and core control requirements; listing those items does not authorize their implementation or approve the release.
 
 | Item | Status | Evidence / blocker |
 | --- | --- | --- |
-| FCFS scheduler RTL | NOT_STARTED | Specification and ordering semantics pending. |
-| RR scheduler RTL | NOT_STARTED | Specification and rotation semantics pending. |
-| FAI-inspired scheduler RTL | NOT_STARTED | Exact policy/reference and algorithm pending. |
-| Switch RTL and scheduler integration | NOT_STARTED | Topology, interfaces, timing, and flow control pending. |
-| Shared types/interfaces, if required | NOT_STARTED | Signal contract and parameterization pending. |
-| Queue/buffer RTL, if required | NOT_STARTED | Queue architecture and capacity policy pending. |
-| Arbitration/support control RTL, if required | NOT_STARTED | Grant/conflict and state-update behavior pending. |
-| Instrumentation RTL, if required | NOT_STARTED | Observability requirements pending. |
+| FCFS scheduler RTL | NOT_STARTED | Timestamp/head/tie/modular semantics restored; full RC approval required. |
+| RR scheduler RTL | NOT_STARTED | Quantum10/fire semantics restored; Q1/Q2 edge/init defaults and full approval pending. |
+| FAI-inspired scheduler RTL | NOT_STARTED | Main state/threshold/window contract restored; Q1–Q3 and full approval pending. |
+| Switch RTL and scheduler integration | NOT_STARTED | N4/8/16,D16,M1,full105/common FIFO/handshake specified; full approval pending. |
+| Shared types/interfaces | NOT_STARTED | Logical105-bit descriptor fixed; proposed packing/names reviewed with RC. |
+| Queue/buffer RTL | NOT_STARTED | Common per-source D16 FIFO, no bypass, occupancy-based readiness; approval pending. |
+| Arbitration/support control RTL | NOT_STARTED | Fire/stall/cycle contract specified; no implementation authorized. |
+| Extra instrumentation RTL, if required | NOT_STARTED | No additional telemetry required or implemented; TB measurement separate. |
 
 ## Verification and evaluation
 
 | Item | Status | Evidence / blocker |
 | --- | --- | --- |
-| Scheduler reference model | NOT_STARTED | Approved scheduling semantics required. |
-| Directed and randomized testbenches | NOT_STARTED | Approved interfaces and verification plan required. |
+| Independent Python policy models | NOT_STARTED | Required by RC; await explicit approval before coding. |
+| Directed and randomized testbenches | NOT_STARTED | RC restores directed cases,20 seeds/config and FAI stress/production windows; none implemented. |
 | Scheduler simulation regression | NOT_RUN | No scheduler RTL or testbench exists. |
 | Project lint/compile checks | NOT_RUN | No project RTL exists. |
 | Formal verification, if required | NOT_RUN | Scope and tool availability pending. |
-| CDC verification, if required | NOT_RUN | Clock domains and dependency approval pending. |
+| CDC verification, if later required | NOT_RUN | OPTIONAL_OR_DEFERRED; the specified baseline is single-clock, with no CDC boundary. |
 | Project synthesis | NOT_RUN | Approved RTL, constraints, and verified FastX access required. |
 | Project static timing analysis | NOT_RUN | Synthesis output, constraints, and verified FastX access required. |
 | Scheduler policy comparison and PPA | NOT_RUN | Approved workloads/metrics and successful project runs required. |
@@ -41,10 +41,11 @@ No project performance, correctness, synthesis, STA, power, or area results have
 
 | Artifact | State |
 | --- | --- |
-| `specs/CXL_SPEC.md` | DRAFT — Specification Review v0.2 synchronized with U01–U06; full approval pending. |
-| `specs/DECISIONS.md` | PARTIALLY_CONFIRMED — six user decisions recorded, remaining review groups R1–R5 open. |
+| `specs/CXL_SPEC.md` | RELEASE_CANDIDATE — v1.0 RC1 restores supplied cycle-level policy, verification and complete-switch PPA requirements. NOT_APPROVED. |
+| `specs/DECISIONS.md` | Five required provenance/review categories; Q1–Q3 isolate real missing details. Final explicit approval pending. |
+| `docs/SPEC_REVIEW.md` | Source reconciliation, limitations, document-level checks and recommended defaults; not an RTL test/report. |
 | `docs/PROGRESS_TRACKER.md` | Created from local evidence/STATUS; prior file did not exist. No scheduler milestone completed. |
-| `docs/phase-2-architecture/architecture.md` | Partial baseline review memo; not an approved implementation architecture. |
+| `docs/phase-2-architecture/architecture.md` | RC architecture summary; no implementation or full approval. |
 | `docs/STATUS.md` | Initial status record; implementation remains NOT_STARTED. |
 | RTL Agent Team plugin | Installed and enabled, version 0.14.6; verified during environment preparation. |
 | `/rtl-agent-team:rat-setup` | INITIAL_AUDIT_COMPLETED — invoked through Claude Code after reauthentication, pre-install verdict NOT READY. No ready marker/global deployment. The later authorized WSL installation is recorded separately below. |
@@ -63,3 +64,5 @@ The authorized lightweight WSL profile now passed version/pip/venv/runtime check
 ## Next gate
 
 Review `specs/CXL_SPEC.md` and resolve the blocking items in `specs/DECISIONS.md`. Record explicit approval of an exact specification revision before changing any RTL item from NOT_STARTED or invoking an implementation workflow. Record future checks only after they execute, including failures and limitations.
+
+The current review is Spec v1.0 RC1, including Q1 initial policy state, Q2 turn/empty boundaries and Q3 B/S accounting interval, plus the labeled proposed defaults. Earlier report claims that FCFS/RR were complete are not evidence and have not changed any project status. No approval file is created.

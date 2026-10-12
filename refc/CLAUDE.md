@@ -1,6 +1,6 @@
 # C Reference Model
 
-Project override: this directory is reserved. Reference-model language and integration are not yet decided; the C11/DPI-C conventions below are imported examples, not a requirement to install SystemC or generate a model. Cocotb and testbench response tracking are approved; scheduler reference semantics remain pending.
+Project override: Spec v1.0 RC restores independent Python reference models for each policy. This directory remains reserved; no model is implemented until explicit approval. The C11/DPI-C conventions below are inactive imported examples, not a project requirement. Models must follow the cycle-level RC independently rather than copy future RTL. No SystemC installation is required for this baseline.
 
 ## Standards
 

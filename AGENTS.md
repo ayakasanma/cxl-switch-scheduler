@@ -2,14 +2,16 @@
 
 ## Current scope and approval gate
 
-This UIUC ECE509 project is a CXL-inspired switch scheduler study. The architecture is under review. Read `specs/CXL_SPEC.md`, `specs/DECISIONS.md`, `docs/PROGRESS_TRACKER.md`, and `docs/STATUS.md` before making project changes. The six decisions recorded on 2026-10-13 are approved individually; the complete architecture and implementation remain unapproved.
+This UIUC ECE509 project is a CXL-inspired switch scheduler study. Read `specs/CXL_SPEC.md` v1.0 RC1, `specs/DECISIONS.md`, `docs/SPEC_REVIEW.md`, `docs/PROGRESS_TRACKER.md`, and `docs/STATUS.md`. Baseline confirmations and prior cycle-level requirements are reconciled into a release candidate; the full specification and implementation remain unapproved.
 
-- Work is currently limited to synchronizing confirmed specification decisions, environment setup, and reproducible tool orchestration in this existing repository. Do not initialize a second project repository.
+- Current work is documentation reconciliation and preparation/review of Spec v1.0 RC in this existing repository. No new project repository or implementation is authorized.
 - Do not implement FCFS, RR, FAI, switch RTL, reference algorithms, scheduler testbenches, or architecture-specific constraints before explicit human specification approval.
 - Do not invoke `rat-auto-design` or implementation skills during this setup task.
 - Do not infer approval from installed tools, project templates, a setup marker, or an unrelated smoke test.
 - Record explicit approval in `specs/APPROVAL.md` only after the user approves the architecture; use the format in `docs/FASTX.md`. Never fabricate the approver or date.
-- Keep every RTL implementation item `NOT_STARTED` until implementation is explicitly authorized. Unknown design choices remain `TBD` or `PENDING`.
+- Keep every RTL implementation item `NOT_STARTED` until implementation is explicitly authorized. Use the five provenance/review categories in `specs/DECISIONS.md`; do not restore blanket TBDs for N/D/M, FIFO handshakes, reset kind, timestamp rules, quotas, FAI thresholds, Python reference models or specified experiments.
+- The primary baseline is N=request sources4/8/16, D16, M1, full105 descriptor, equal-cost atomic service, RR quantum10 and main FAI W5,000,000 with10/10 class quotas. Responses/tag matching are TB-only. Q1–Q3 and proposed defaults remain for explicit RC review.
+- Prior report completion claims are not project evidence; local FCFS/RR/FAI/switch implementation and verification/PPA remain unstarted/unrun. Original reports are unavailable locally; distinguish their user-supplied summary from independent primary-source inspection.
 
 ## Repository and tool boundaries
 
@@ -21,7 +23,7 @@ This UIUC ECE509 project is a CXL-inspired switch scheduler study. The architect
 - Keep absolute machine paths and connection details in ignored local configuration. Do not place private credentials in tracked files.
 - Never copy university cell libraries, PDKs, license files, or proprietary EDA executables into this repository. Library paths point to files already present on FastX.
 - Primary synthesis/STA is FastX Design Compiler/PrimeTime with SAED32, not a NanGate45/TSMC28 proxy. Do not apply the plugin's hardcoded NAND2 area conversion as a project metric.
-- Plugin reset, output-register, SRAM, reference-language, and coverage defaults do not resolve pending architecture decisions. Never silently blackbox descriptor queues or omit their area/timing from a claimed complete PPA comparison.
+- RC requirements override plugin defaults: single clock/synchronous active-low reset, independent Python reference models, complete common FIFO storage and policy state in PPA. Do not impose mandatory extra output staging, SRAM macros, C11/DPI-C or numerical coverage defaults. Never blackbox FIFOs or include unused RR timestamps in a claimed primary comparison.
 - Do not guess SSH hosts/users, disable host-key verification, or claim FastX access without a successful invocation.
 
 ## Verification and evidence
