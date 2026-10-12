@@ -103,11 +103,11 @@ Do NOT ask when: detailed spec provided, standard has one valid interpretation, 
 
 Domain packages provide pre-built knowledge bases at `domain-packages/{domain}/`.
 
-**Active**:
+**Imported examples, inactive for this CXL project**:
 - `video-codec` (`domain-packages/video-codec/manifest.json`)
 - `video-processing` (`domain-packages/video-processing/manifest.json`)
 
-Domain expert agents MUST read knowledge files from `domain-packages/{domain}/knowledge/` BEFORE analysis.
+Do not load video-codec/video-processing packages for this project merely because this generic guide lists them. Select CXL-relevant sources only when required by an authorized research task.
 
 | Knowledge File | Relevant Agents | Phase |
 |---|---|---|

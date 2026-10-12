@@ -1,16 +1,17 @@
 # Synthesis Flow
 
-## Synthesis Estimation Policy (ASIC TSMC 28nm)
+## CXL Project Synthesis/STA Policy
 
-Synthesis is **estimation mode** by default. Target: ASIC TSMC 28nm, approximated with NanGate45 (FreePDK45).
+The approved commercial flow is UIUC FastX Design Compiler and PrimeTime with the university SAED32 library. No project synthesis or STA has run. The previous imported TSMC28/NanGate45 proxy policy is superseded for this project.
 
 | Item | Policy |
 |------|--------|
-| **Target** | ASIC TSMC 28nm (NOT FPGA) |
-| **Liberty file** | NanGate45 (`NangateOpenCellLibrary_typical.lib`) as 28nm proxy |
-| **Area metric** | Gate count (NAND2-FO2 equivalent). NAND2X1 ≈ 0.798 μm² |
-| **Gate count** | `gate_count = total_area_um2 / 0.798` |
-| **SDC** | Constraints MUST be created BEFORE synthesis estimation |
+| **Target** | SAED32 RVT on FastX; known environment uses `saed32rvt_tt0p78v25c.db`. Actual host path must be supplied. |
+| **Tools** | Module `Synopsys_x86-64/2024`; known DC/PT version W-2024.09, access still unverified here. |
+| **Experiment matrix** | FCFS, RR, FAI-inspired by N=4,8,16, baseline M=1; nine synthesis experiments, all NOT_RUN. |
+| **Area metric** | Report actual library-based DC area and declared synthesized boundary. Do not divide by the old NanGate45 constant 0.798. |
+| **Memory/queues** | No unreported SRAM blackboxes or missing queue area/timing in a complete comparison. Memory architecture is pending. |
+| **SDC** | Clock/I/O/load constraints and synthesized boundary must be reviewed before any run; no default numeric target invented. |
 
 ## sv2v Conversion Policy
 
@@ -20,20 +21,17 @@ Synthesis is **estimation mode** by default. Target: ASIC TSMC 28nm, approximate
 | SymbiYosys (formal) | sv2v-converted `.v` | Uses Yosys frontend internally |
 | verilator/slang | `.sv` directly | Full SV support, no conversion needed |
 
-## Standard ASIC Estimation Flow
+## Primary Commercial Flow
 
 ```bash
-# Use the synthesis wrapper (handles sv2v, tool selection, directory layout)
-syn/scripts/run_syn.sh --tool yosys --top {module} -f rtl/filelist_{module}.f \
-  --liberty NangateOpenCellLibrary_typical.lib
-
-# Or via Makefile:
-make syn TOP={module} LIBERTY=NangateOpenCellLibrary_typical.lib
-
-# Parse results → gate count (NAND2-FO2 equivalent)
-# {plugin_root} = plugin root resolved from .rat/state/spawn-context.json (field plugin_root)
-python {plugin_root}/skills/rtl-synth-check/scripts/parse_yosys_stat.py syn/log/yosys_{module}_*.log
+# Preflight plan only after local connection configuration exists:
+python scripts/remote_eda.py preflight --config scripts/fastx.config.local.json
+# Synthesis/STA plans remain gated on real specification approval and design inputs:
+python scripts/remote_eda.py syn --config scripts/fastx.config.local.json
+python scripts/remote_eda.py sta --config scripts/fastx.config.local.json
 ```
+
+See `docs/FASTX.md` for explicit execution, restricted transfers, and required inputs. Local Yosys/formal wrappers remain optional scaffolding and do not replace the nine commercial experiments or authorize another library.
 
 ## Directory Structure (DC-standard)
 

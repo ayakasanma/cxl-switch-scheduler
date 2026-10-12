@@ -1,10 +1,12 @@
 # CXL Scheduler project hold
 
-Read `AGENTS.md`, `specs/CXL_SPEC.md`, `specs/DECISIONS.md`, and `docs/STATUS.md`.
+Read `AGENTS.md`, `specs/CXL_SPEC.md`, `specs/DECISIONS.md`, `docs/PROGRESS_TRACKER.md`, and `docs/STATUS.md`.
 
-The architecture is NOT_APPROVED. Only environment and specification scaffolding are authorized. Do not implement FCFS, RR, FAI, switch RTL, reference models, testbenches, or architecture-specific SDC. Do not invoke rat-auto-design or any design/implementation pipeline. Do not generate even a sample `.sv` module during rat-init-project. User instructions override plugin template defaults. Do not install dependencies or deploy global conventions in this setup run; report required choices. Retain NOT_STARTED for every RTL implementation item.
+The complete architecture is NOT_APPROVED. The user has confirmed the 105-bit descriptor, M=1 baseline with response tracking in the testbench, three policies by three N values, WSL toolchain, and FastX DC/PT/SAED32. Synchronize those decisions and install the explicitly approved WSL Verilator/cocotb/minimal verification tools. Do not implement FCFS, RR, FAI-inspired, switch RTL, reference algorithms, scheduler testbenches, or architecture-specific SDC before major ambiguities are resolved and specification approval is recorded. Do not invoke rat-auto-design or a design/implementation pipeline. Omit sample RTL during rat-init-project. Generic isolated toolchain fixtures are allowed only for environment verification, as specified in AGENTS.md. No global Claude convention deployment or unapproved heavy dependencies. Retain NOT_STARTED for every RTL implementation item.
 
 Project initialization may deploy directory guides, rules, filelist/Makefile templates, and tool wrappers. Generic wrapper defaults and plugin coverage thresholds are examples, not approved project requirements. Preserve user content outside the RAT-managed section.
+
+Project precedence: SAED32 on FastX is the commercial target. TSMC28/NanGate45 proxy instructions, active-low asynchronous reset defaults, mandatory SRAM wrappers/blackboxing, C11/DPI-C requirements, and video-codec domain examples in imported guides must not override the CXL spec or settle pending choices. No queue/memory may be omitted from PPA without an explicitly reported and approved boundary.
 
 <!-- RAT:START -->
 ## RTL Project (managed by rtl-agent-team plugin)

@@ -1,5 +1,7 @@
 # C Reference Model
 
+Project override: this directory is reserved. Reference-model language and integration are not yet decided; the C11/DPI-C conventions below are imported examples, not a requirement to install SystemC or generate a model. Cocotb and testbench response tracking are approved; scheduler reference semantics remain pending.
+
 ## Standards
 
 - **Language**: C11 (`-std=c11`). C++ is NOT used for reference models

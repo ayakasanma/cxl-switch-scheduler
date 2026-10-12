@@ -1,10 +1,14 @@
 # Environment audit — 2026-10-13
 
+## Current follow-up
+
+The following tables preserve the **initial pre-install audit**, not current WSL availability. On 2026-10-13 the user explicitly selected and authorized the WSL Verilator/cocotb/minimal verification toolchain, plus FastX DC/PT/SAED32 for commercial runs. The selected WSL profile is now installed and checked: Verilator5.052, cocotb2.1.0, pytest9.1.1, Verible v0.0-4296-g0f262651 and required build/runtime tools. Real temporary-fixture lint and simulator/VPI integration passed. Evidence and reproduction are maintained in `docs/WSL_SETUP.md`; `docs/PROGRESS_TRACKER.md` separates this environment work from unstarted scheduler work. No second repository was created.
+
 Audit date uses Asia/Taipei. This task ran locally on `JAY_WORKSHOP`, Microsoft Windows 11 Home, version `10.0.26300`, 64-bit. The interactive shell is PowerShell Core `7.6.5`. The starting workspace is `C:\Users\jay92\Documents\Coding Space\CXL`; it was empty and had no Git repository. A new repository was initialized in `cxl-scheduler` on branch `main`, without replacing any existing repository.
 
 No SSH or FastX session indicators were present. Windows, Git Bash, Ubuntu WSL2, and the university FastX host are separate environments. An installed local SSH client and an existing known-hosts file do not establish university access. No SSH host/account configuration was supplied or guessed.
 
-## Observed local tools
+## Initial observed local tools (before authorized WSL installation)
 
 | Tool | Windows / Git Bash | Ubuntu WSL |
 | --- | --- | --- |
@@ -33,7 +37,7 @@ Presence checks establish executable visibility, not license availability, compa
 
 ## Claude Code and RTL Agent Team
 
-The official marketplace-add and plugin-install commands both exited successfully. `claude plugin list --json` confirmed `rtl-agent-team@rtl-agent-marketplace` version `0.14.6`, enabled, user scope. The marketplace source revision is `56c02875d77bd7b6d44fe9c5acd27d7d03f34b12`. Installation is user-local, outside the project. No system-wide software was installed.
+The official marketplace-add and plugin-install commands both exited successfully. `claude plugin list --json` confirmed `rtl-agent-team@rtl-agent-marketplace` version `0.14.6`, enabled, user scope. The marketplace source revision is `56c02875d77bd7b6d44fe9c5acd27d7d03f34b12`. Installation is user-local, outside the project. That initial plugin-install step installed no system-wide software; the later explicitly authorized WSL prerequisite packages are recorded in `docs/WSL_SETUP.md`. No Windows system-wide software was installed by either step.
 
 The verified plugin installation belongs to the native Windows Claude Code user configuration. The older Claude launcher visible inside WSL is a separate invocation environment; its authentication and plugin discovery must be verified if WSL is selected for future development. Local version visibility alone does not establish shared plugin state.
 
@@ -47,15 +51,15 @@ The user reports a validated standalone registered-adder DC/PT smoke test on Fas
 
 Remote synthesis/STA templates are prepared. **Remote access, module loading, tool license checkout, library path, and actual project runs remain pending.** No proprietary university asset was copied. Configure and verify access using `docs/FASTX.md`.
 
-## Missing prerequisites and choices
+## Initial missing prerequisites and subsequent decisions
 
-- Select a supported execution environment for the open-source toolchain. Native Windows lacks the plugin's expected `python3`/`make` names; WSL already supplies those build prerequisites.
-- Before simulation: approve and install a compatible Verilator/cocotb combination and at least one supported lint tool, in a chosen isolated environment.
+- RESOLVED by user: WSL is the local open-source verification environment. Native Windows/Anaconda is preserved.
+- AUTHORIZED by user: compatible Verilator/cocotb and necessary lint/build tools, using an isolated project-dedicated WSL environment. See `docs/WSL_SETUP.md` for actual installation/verification status; no repeated installation approval is needed.
 - Decide whether full plugin-pipeline SystemC/CDC requirements apply to the approved scheduler scope. Their installation remains deferred and needs explicit approval.
-- Select optional formal/waveform/JSON/LSP tools and test Python packages only when needed; no automatic dependency installation occurred.
+- Optional formal/waveform/LSP tools remain deferred until needed. Necessary approved test/build/lint/JSON prerequisites may be installed within the WSL setup scope; their current versions/evidence are recorded separately.
 - Decide whether to deploy global Claude conventions; project-local setup is the current scope.
 - Supply FastX SSH host/account, verified host key/authentication/VPN requirements, remote work path, module initialization if needed, and the existing absolute university `.db` path.
-- Review the 24 pending architecture decisions in `specs/DECISIONS.md` and explicitly approve an exact specification revision before RTL work.
+- Six scope/tool decisions are confirmed in Spec v0.2; the remaining architecture questions are grouped as R1–R5 in `specs/DECISIONS.md`. Explicit exact-revision approval is still required before RTL work.
 - Define top module, source list, timing constraints/corner, metrics, workloads, and verification acceptance criteria after architecture review.
 
 No scheduler correctness, lint, simulation, formal, CDC, synthesis, STA, or PPA results exist.

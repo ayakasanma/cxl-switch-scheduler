@@ -1,5 +1,7 @@
 # FastX integration — prepared, access pending
 
+The user confirmed this as the primary commercial flow on 2026-10-13: DC/PT with SAED32, FCFS/RR/FAI-inspired at N=4,8,16, baseline M=1 and full105-bit descriptors. All nine synthesis experiments remain NOT_RUN. WSL open-source verification does not replace this commercial experiment matrix. No proxy NanGate45 area conversion applies.
+
 No remote SSH, Design Compiler, or PrimeTime invocation has been verified by this repository setup. No synthesis, STA, or PPA results have been generated for this project.
 
 The user reports that the following environment is validated on the university FastX host, including a successful standalone registered-adder synthesis/STA smoke test:

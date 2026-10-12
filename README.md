@@ -2,19 +2,19 @@
 
 UIUC ECE509 CXL-inspired Switch Scheduler development environment.
 
-**Specification Review v0.1 is under review. FCFS, RR, FAI, and switch RTL are NOT_STARTED.** No scheduler RTL, reference algorithm, or testbench is included. Environment setup does not authorize implementation.
+**Specification Review v0.2 is under review. FCFS, RR, FAI-inspired, and switch RTL are NOT_STARTED.** The confirmed baseline uses full105-bit descriptors, M=1, and TB-only response tracking. Compare the three policies at N=4,8,16: nine synthesis experiments, all NOT_RUN. No scheduler RTL, reference algorithm, or scheduler testbench is included. Environment setup does not authorize implementation.
 
-Start with [the specification](specs/CXL_SPEC.md), [pending decisions](specs/DECISIONS.md), and [project status](docs/STATUS.md). Agent boundaries and future verification requirements are in [AGENTS.md](AGENTS.md).
+Start with [the specification](specs/CXL_SPEC.md), [decisions](specs/DECISIONS.md), [progress tracker](docs/PROGRESS_TRACKER.md), and [project status](docs/STATUS.md). [Architecture review](docs/phase-2-architecture/architecture.md) records confirmed scope and open boundaries. Agent instructions are in [AGENTS.md](AGENTS.md).
 
 ## Reproduce the setup
 
-1. Clone this repository into a new directory; preserve any existing checkout.
+1. Use this existing checkout for ongoing work; clone only when reproducing on another machine. Do not initialize another project repository during this task.
 2. Check the host with `python scripts/check_environment.py --json`. On this Windows machine, `--wsl` also probes the installed Ubuntu distribution. The script does not install software.
 3. Install the Claude Code plugin using the official commands in [SETUP.md](docs/SETUP.md). Run the setup and project-init skills through Claude Code, retaining the architecture hold and omitting the sample RTL module.
-4. Resolve tool installation choices before installing dependencies. No RTL regression can run until its simulator, Python dependencies, lint tools, and approved design inputs exist.
+4. WSL Verilator/cocotb and necessary open-source verification tools are now authorized. Follow [WSL_SETUP.md](docs/WSL_SETUP.md) for pinned installation, environment activation and toolchain-only smoke checks. Scheduler regression still needs approved design inputs.
 5. Configure university access separately using [FASTX.md](docs/FASTX.md). The remote runner defaults to a plan; `--execute` is required to contact the host.
 
-[ENVIRONMENT.md](docs/ENVIRONMENT.md) records this machine's observed versions. It is a dated audit, not a portable configuration or a claim that FastX tools are installed locally. Dependencies have not been installed or falsely locked as a working toolchain.
+[ENVIRONMENT.md](docs/ENVIRONMENT.md) preserves the initial host audit and later updates. [WSL_SETUP.md](docs/WSL_SETUP.md) records the current installation and observed smoke results. Neither claims FastX tools are installed locally or that scheduler verification is complete.
 
 ## Directory roles
 

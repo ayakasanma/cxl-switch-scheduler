@@ -10,6 +10,8 @@ paths:
 
 These rules apply only to RTL source code under `rtl/`. Verification code (UVM, cocotb TB in `sim/`) follows its own practices.
 
+For this CXL project, `specs/CXL_SPEC.md` and recorded user decisions take precedence over imported defaults. Reset semantics, pipeline boundaries, storage architecture, reference-model language, and coverage targets remain pending. Do not infer an architecture from this guide or generate RTL before the approval gate opens.
+
 ## Language Standards
 
 | Language | Standard | Notes |
@@ -23,7 +25,7 @@ These rules apply only to RTL source code under `rtl/`. Verification code (UVM, 
 
 1. **Port prefix**: `i_`, `o_`, `io_` required (NOT suffix `_i`, `_o`). **Clock and reset are exceptions** (no prefix)
 2. **Clock**: `clk` (single) or `{domain}_clk` (multiple, e.g., `sys_clk`) — NOT `clk_i`
-3. **Reset**: `rst_n` (single) or `{domain}_rst_n` (multiple, e.g., `sys_rst_n`) — Active-low async. NOT `rst_ni`
+3. **Reset**: naming follows the approved reset contract. `rst_n` / `{domain}_rst_n` are examples for an active-low choice; polarity and synchronous/asynchronous behavior remain pending for this project.
 4. **CamelCase prohibited**: Parameter → `ALL_CAPS` (`DATA_WIDTH`). localparam → `L_` prefix (`L_ADDR_BITS`). Enum → `ALL_CAPS` (`ST_IDLE`). Only `snake_case` or `ALL_CAPS`
 5. **UVM exception**: `m_` prefix allowed for UVM class internal member handles. `u_` is for RTL instances only
 
@@ -61,13 +63,15 @@ These rules apply only to RTL source code under `rtl/`. Verification code (UVM, 
   5. `always_comb` / `always_ff` blocks
 - Reordering concurrent RTL statements has zero synthesis impact, but **declarations must precede usage**
 
-## Storage Selection (Register vs SRAM Wrapper)
+## Storage Selection (Imported Guidance, Subject to CXL Review)
+
+No CXL FIFO depth, register/SRAM choice, or macro library is approved yet. The thresholds below are upstream suggestions, not binding project decisions. FastX SAED32 standard-cell results must include the declared queue/storage area and timing; blackboxed storage does not constitute a complete PPA comparison.
 
 | Total Bits | Ports | Implementation |
 |-----------|-------|---------------|
 | ≤256 | any | Flip-flop array (`logic [W-1:0] name [0:D-1]`) |
 | 257–4096, ≤2 R/W | ≤2 | `sram_sp` / `sram_tp` wrapper from `rtl/common/` (recommended) |
-| >4096, ≤2 R/W | ≤2 | `sram_sp` / `sram_tp` wrapper (mandatory) |
+| >4096, ≤2 R/W | ≤2 | Consider a characterized SRAM wrapper only after approved memory architecture/library selection. |
 | any, >2 R/W | >2 | Flip-flop array (multi-port register file) |
 
 - Exceptions: non-zero reset, partial-word RMW, clock-gating survival → register file with documented rationale
@@ -77,10 +81,7 @@ These rules apply only to RTL source code under `rtl/`. Verification code (UVM, 
 - SP ports: `clk`, `i_ce`, `i_we`, `i_addr`, `i_wdata`, `o_rdata` (1-cycle read latency, registered output)
 - TP ports (1W+1R, single `clk`): `clk`, `i_wen`, `i_waddr`, `i_wdata`, `i_ren`, `i_raddr`, `o_rdata` (1-cycle read latency)
 - DP ports (1W+1R, dual clock): `wclk`, `i_wen`, `i_waddr`, `i_wdata`, `rclk`, `i_ren`, `i_raddr`, `o_rdata` (1-cycle read latency, `rclk` domain)
-- Synthesis: guard the behavioral array with `// synopsys translate_off`/`translate_on` (DC/Genus
-  skip it → blackbox); put compiled-macro instances in `` `ifdef RAT_MEM_<PROCESS> `` branches.
-  `run_syn.sh --mem-process/--mem-lib` selects/links the macro; without one the wrapper is
-  blackboxed (`set_dont_touch` + `set_disable_timing`) with a WARNING.
+- Generic macro wrappers may contain behavioral models and separate compiled-macro branches. Do not suppress the only storage implementation with `translate_off` or accept the wrapper's missing-macro blackbox fallback for a claimed complete CXL PPA result. A macro-based flow requires approved, characterized libraries and an explicitly documented area/timing boundary.
 
 ## Convention Skills (Loaded by Writer Agents)
 

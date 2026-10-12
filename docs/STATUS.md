@@ -1,6 +1,6 @@
 # Project Status
 
-**Specification:** Specification Review v0.1, UNDER_REVIEW
+**Specification:** Specification Review v0.2, UNDER_REVIEW; six scope/tool decisions confirmed individually.
 
 **Architecture approval:** PENDING
 
@@ -14,7 +14,7 @@ Every implementation item begins as NOT_STARTED. Support items below are candida
 | --- | --- | --- |
 | FCFS scheduler RTL | NOT_STARTED | Specification and ordering semantics pending. |
 | RR scheduler RTL | NOT_STARTED | Specification and rotation semantics pending. |
-| FAI scheduler RTL | NOT_STARTED | FAI definition and algorithm pending. |
+| FAI-inspired scheduler RTL | NOT_STARTED | Exact policy/reference and algorithm pending. |
 | Switch RTL and scheduler integration | NOT_STARTED | Topology, interfaces, timing, and flow control pending. |
 | Shared types/interfaces, if required | NOT_STARTED | Signal contract and parameterization pending. |
 | Queue/buffer RTL, if required | NOT_STARTED | Queue architecture and capacity policy pending. |
@@ -41,19 +41,24 @@ No project performance, correctness, synthesis, STA, power, or area results have
 
 | Artifact | State |
 | --- | --- |
-| `specs/CXL_SPEC.md` | DRAFT — Specification Review v0.1 prepared for review. |
-| `specs/DECISIONS.md` | DRAFT — open decisions recorded; none approved. |
+| `specs/CXL_SPEC.md` | DRAFT — Specification Review v0.2 synchronized with U01–U06; full approval pending. |
+| `specs/DECISIONS.md` | PARTIALLY_CONFIRMED — six user decisions recorded, remaining review groups R1–R5 open. |
+| `docs/PROGRESS_TRACKER.md` | Created from local evidence/STATUS; prior file did not exist. No scheduler milestone completed. |
+| `docs/phase-2-architecture/architecture.md` | Partial baseline review memo; not an approved implementation architecture. |
 | `docs/STATUS.md` | Initial status record; implementation remains NOT_STARTED. |
 | RTL Agent Team plugin | Installed and enabled, version 0.14.6; verified during environment preparation. |
-| `/rtl-agent-team:rat-setup` | AUDIT_COMPLETED — invoked through Claude Code after reauthentication; verdict NOT READY because required tools are missing. No dependencies/global conventions/ready marker installed. |
+| `/rtl-agent-team:rat-setup` | INITIAL_AUDIT_COMPLETED — invoked through Claude Code after reauthentication, pre-install verdict NOT READY. No ready marker/global deployment. The later authorized WSL installation is recorded separately below. |
 | `/rtl-agent-team:rat-init-project` | SCAFFOLD_DEPLOYED — invoked through Claude Code; directories, local coding/verification rules, guides, filelist/Makefiles and wrappers deployed. Generic SV module intentionally omitted. One optional diagram-rule write was denied as sensitive; see `docs/SETUP.md`. |
 | Repository, plugin, and tool setup | See environment setup documentation and the setup completion report for observed evidence and missing prerequisites. |
+| WSL open-source toolchain | INSTALLED_AND_CHECKED — Verilator5.052, cocotb2.1.0, pytest9.1.1, Verible and required build/runtime tools; see `docs/WSL_SETUP.md`. |
 
 The user reports that a standalone registered-adder synthesis/STA smoke test passed on FastX using the known Synopsys/SAED32 environment. That result is external environment evidence supplied by the user; it is not project verification, a local tool check, or a new run of the remote scripts.
 
 ## Infrastructure verification
 
 The read-only environment audit ran on Windows and Ubuntu WSL. Remote orchestration passed nine local unit tests, Python syntax checks, and Bash syntax validation; Tcl checks used mocks rather than DC/PT. These are setup checks, not scheduler verification. No SSH, synthesis, or STA command was executed. All scheduler checks above remain NOT_RUN.
+
+The authorized lightweight WSL profile now passed version/pip/venv/runtime checks, Verilator lint, Verible lint, and real Verilator/cocotb VPI compilation and execution. One generic temporary eight-bit wire testcase passed with six data patterns, seed509, and no skipped tests. The actual embedded Python3.12.3 used the dedicated venv. The fixture and build were removed automatically. These infrastructure results do not complete scheduler verification; full RAT SystemC/CDC/formal dependencies remain outside the selected profile.
 
 ## Next gate
 

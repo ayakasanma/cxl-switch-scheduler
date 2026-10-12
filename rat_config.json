@@ -1,4 +1,5 @@
 {
+  "_snapshot_note": "Initial pre-install plugin scan, retained without machine-specific paths. Source scripts/wsl_env.sh and audit the selected WSL profile for current tools; detected:false is not a current WSL inventory.",
   "project": {
     "name": "cxl-scheduler",
     "top_module": "",
