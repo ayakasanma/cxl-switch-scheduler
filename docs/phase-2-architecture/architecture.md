@@ -1,30 +1,28 @@
-# CXL Baseline Architecture — Spec v1.0 RC1
+# CXL Baseline Architecture — Approved Spec v1.0
 
-State: RELEASE_CANDIDATE / NOT_APPROVED. This memo summarizes the [RC specification](../../specs/CXL_SPEC.md); it is not an implemented architecture or a release approval. Source reconciliation is in [SPEC_REVIEW.md](../SPEC_REVIEW.md).
+State: APPROVED, Project owner, 2026-10-13 (Asia/Taipei). Authority: specs/CXL_SPEC.md and specs/APPROVAL.md. This is an architecture contract, not implementation or verification evidence.
 
-## Restored architecture contract
+## Common framework
 
-- N=4/8/16 request sources, each with D=16 FIFO entries; sole M=1 Memory Output.
-- Common FIFO descriptor semantics and full 105-bit storage/transport across FCFS/RR/FAI. No destination-memory field or synthesized response tracker.
-- Single clock and synchronous active-low reset. Ready/valid at input/output; only fire pops/consumes quota. Readiness uses beginning occupancy; no empty bypass; accepted descriptors become eligible in the following cycle.
-- Equal-cost atomic output transfer, at most one per cycle. Length is transported metadata and does not add service cycles.
-- Retain descriptor, source and grant/quota context while stalled. Inputs may still push; FAI window time/classifications may advance without changing the held grant.
-- FCFS and FAI store32-bit per-entry arrival timestamps and share modular oldest-head selection with ascending-source ties. RR has no unused timestamp storage.
-- RR primary quantum10 counts fires, not cycles. FAI main W5,000,000 uses all-source B/S comparison, four-state two-window hysteresis,10/10 effective-class quotas and FCFS within class. Closing fire is included, new classification applies following cycle, and classification is parallel.
-- Responses/tag matching are in the future TB. Independent Python models and the specified directed/random/stress/production-window tests are required after approval.
+- One policy-selectable switch_top, N=4/8/16 request sources, common D=16 per-source FIFOs, M=1.
+- Full 105-bit descriptors; source observation sideband is separate. Responses/tag tracking belong in TB.
+- Single clock, synchronous active-low reset. Beginning-occupancy ready, no empty bypass, pushes eligible following cycle. Full FIFO refuses push even with same-edge pop.
+- One equal-cost atomic fire maximum per cycle, no Length-based service cost.
+- One common output hold controller. Descriptor/source/grant context stays stable through stalls; input pushes and FAI classification may continue. No policy-dependent pipeline or common-block duplication.
+- FCFS/FAI store 32-bit arrival timestamps per entry; same-cycle ties use ascending source ID, modular age bound is less than 2^31 cycles. RR contains no unused timestamp storage/counter/selector.
 
-## Still proposed, not silently recovered
+## Approved policy details
 
-Q1: RR/FAI initial polling/classes/turn; recommend source 0/all H/High first with no pending transition.
+RR starts polling source 0. Quantum10 counts successful fires only. Eligibility for continuation uses post-edge push/pop occupancy; expiry advances even with replacement push. Stalls consume no quota.
 
-Q2: exact turn boundaries; recommend post-push/pop RR emptiness, alternating FAI10-fire visits, no residual-credit banking or window quota reset, with held old-class context completing first.
+Main FAI starts all H, High first, with cleared pending transitions/quotas/counters/validity. H/B_H/L/B_L preserves prior effective priority until a second supporting window. KEEP/opposing/zero-service cancels pending transitions.
 
-Q3: B/S interval; recommend classify-and-clear per window. The supplied summary did not explicitly say cumulative versus per-window accounting. Counter width bounds in the RC depend on accepting this proposal.
+FAI uses window-local B/S, includes closing-edge fire before classification, clears for the next window, and makes new classification visible following cycle. S=sum(B). Production W=5,000,000, 23-bit B/S and at least31-bit widened unsigned comparisons; common32-bit intermediates. High/Low alternate visits of at most10 fires, skip empty classes without control bubbles, no banking or independent window quota reset; held old-class context completes first.
 
-Packing/logical names, reset invalid-data treatment, timestamp counter initialization, no extra mandatory output pipeline and measurement/test defaults are separately labeled proposed and reviewed with the RC. These do not reopen N/D/M, descriptor size, reset kind, common FIFO or main-policy semantics.
+Algorithm-2 is separately selected: stable Low+UP -> Buffer target High; stable High+DOWN -> Buffer target Low; Buffer+UP -> stable High, Buffer+DOWN -> stable Low. Buffer uses target priority immediately and KEEP/idle retains Buffer. These are the owner's paper-behavior account, not an inspected local PDF. Shared one-output10/10 alternation is a project reconstruction, not cycle-identical paper dispatch.
 
-## Verification and PPA boundary
+## Execution and PPA boundary
 
-Primary matrix remains FCFS/RR10/main FAI by N4/8/16, always D16,M1/full 105. Synthesize complete common FIFOs and actual policy state/control; exclude TB memories, response tracking and simulation-only features. No storage blackboxes or unneeded RR timestamp cost. Use FastX DC/PT/SAED32, constant library/PVT/clock/SDC/effort/settings, pilot-derived common clock and activity-annotated power if supported. Prior5ns adder constraints and environment smoke checks are not scheduler results.
+Claude RTL Agent Team implements serial descriptor/FIFO, common hold controller, FCFS/model, RR/model milestones. Actual WSL lint/cocotb checks gate each milestone; Codex independently reviews before FAI integration. At freeze all RTL/models/tests are NOT_STARTED and scheduler checks NOT_RUN.
 
-All RTL/model/testbench implementation remains NOT_STARTED; scheduler verification/PPA is NOT_RUN. Approval gate remains CLOSED until the user explicitly approves Spec v1.0. No rat-auto-design or RTL is generated by this reconciliation task.
+Primary PPA remains nine FCFS/RR10/Main FAI by N4/8/16. Include complete FIFO/control/policy storage; identical library/PVT/clock/uncertainty/I/O/load/transition/wire-load/effort/reporting profile, pilot-derived and frozen. FastX access and all project synthesis/STA/power remain unverified/unrun. Supplementary N4 Algorithm-2 functional/behavior/synthesis comparisons follow the primary nine. Multi-memory/APR/extensions remain deferred. No rat-auto-design.

@@ -1,12 +1,12 @@
-# CXL Scheduler project hold
+# CXL Scheduler Approved Implementation Scope
 
-Read `AGENTS.md`, `specs/CXL_SPEC.md`, `specs/DECISIONS.md`, `docs/SPEC_REVIEW.md`, `docs/PROGRESS_TRACKER.md`, and `docs/STATUS.md`.
+Read AGENTS.md, specs/CXL_SPEC.md v1.0, specs/APPROVAL.md, specs/DECISIONS.md, docs/SPEC_REVIEW.md, docs/STATUS.md and docs/PROGRESS_TRACKER.md. Owner approval resolves the RC1 hold: controlled RTL/model/testbench work is authorized through RTL Agent Team focused Phase4/5 skills. No rat-auto-design, architecture restart, unrelated dependencies or global config changes.
 
-Spec v1.0 RC1 is NOT_APPROVED. Current work is source/spec reconciliation only. N=request sources4/8/16, D16, M1, full105 descriptor, equal-cost atomic service and TB-only responses are confirmed. Cycle-level FIFO/reset/FCFS/RR/FAI, independent Python-model, verification and complete-switch PPA requirements are restored in the RC; do not reopen them as unspecified merely because old templates differ. Q1–Q3 and proposed defaults await review. Do not generate RTL, reference algorithms, scheduler testbenches or SDC; do not run rat-auto-design or an implementation pipeline. Do not mark full approval without the user's explicit Spec v1.0 approval. Keep all scheduler implementation NOT_STARTED and checks/PPA NOT_RUN.
+Claude Code RTL Agent Team implements/verifies; Codex independently reviews. One writer at a time. First common descriptor/FIFO, common hold/output, FCFS and RR with independent Python models. Stop and repair failed tests; stop before FAI integration until the common architecture/evidence review is complete. Preserve task logs/diff/results. Native CLI executes WSL tools via the documented source scripts/wsl_env.sh profile.
 
-Project initialization may deploy directory guides, rules, filelist/Makefile templates, and tool wrappers. Generic wrapper defaults and plugin coverage thresholds are examples, not approved project requirements. Preserve user content outside the RAT-managed section.
+One shared switch_top/FIFO/output controller with identical cycle contract for all policies. N4/8/16,D16,M1,full105,atomic service. RR no unused timestamps; FCFS/FAI arrival metadata included. Main FAI and target-priority Algorithm-2 are distinct. >=31-bit unsigned threshold arithmetic, use32 bits; B/S production23 bits. Single-output10/10 alternation is project reconstruction, no cycle-identical paper claim.
 
-Project precedence: SAED32 on FastX is the commercial target; reset is synchronous active-low, reference models are independent Python, and complete per-source descriptor FIFOs/policy state are included in primary PPA. TSMC28/NanGate45 proxies, async reset, mandatory SRAM/blackboxes, C11/DPI-C and codec examples are not this project's baseline. No omitted FIFO area/timing or unneeded RR timestamp storage. Preserve the explicit distinction between main FAI and a separately reported literal-buffer interpretation check.
+FastX DC/PT/SAED32 is commercial flow. Do not blackbox FIFOs, use NanGate45/TSMC28 proxy, infer async reset, require C11/SystemC/UVM, or report unrun PPA. No nine sweep before successful integration. Imported managed guidance below is subordinate to the frozen spec.
 
 <!-- RAT:START -->
 ## RTL Project (managed by rtl-agent-team plugin)

@@ -10,7 +10,7 @@ paths:
 
 These rules apply only to RTL source code under `rtl/`. Verification code (UVM, cocotb TB in `sim/`) follows its own practices.
 
-For this CXL project, Spec v1.0 RC and recorded user decisions take precedence over imported defaults. Its contract is single-clock/synchronous active-low reset, common D16 full-descriptor FIFOs, independent Python reference models and complete-switch PPA. The RC is still NOT_APPROVED; generate no RTL/model/testbench before explicit approval. Proposed pipeline/packing/reset-clearing details are labeled in the RC, not decided by this guide.
+For this CXL project, approved Spec v1.0 and specs/APPROVAL.md take precedence over imported defaults. The controlled Claude implementation gate is OPEN: common D16 full105 FIFOs and shared output hold/timing, single-clock/synchronous active-low reset, independent Python models, complete-switch PPA. No policy-dependent pipeline or framework duplication. First verify common blocks, FCFS and RR; Codex review precedes FAI integration.
 
 ## Language Standards
 
@@ -25,7 +25,7 @@ For this CXL project, Spec v1.0 RC and recorded user decisions take precedence o
 
 1. **Port prefix**: `i_`, `o_`, `io_` required (NOT suffix `_i`, `_o`). **Clock and reset are exceptions** (no prefix)
 2. **Clock**: `clk` (single) or `{domain}_clk` (multiple, e.g., `sys_clk`) — NOT `clk_i`
-3. **Reset**: CXL RC uses a single `rst_n`, synchronous active-low. Do not apply an asynchronous-reset template. Reset clearing/epoch defaults require RC review.
+3. **Reset**: Approved CXL v1.0 uses a single `rst_n`, synchronous active-low. Do not apply an asynchronous-reset template. Reset clears control/validity/pending transitions/quotas/counters; invalid FIFO payload bits need not be physically cleared.
 4. **CamelCase prohibited**: Parameter → `ALL_CAPS` (`DATA_WIDTH`). localparam → `L_` prefix (`L_ADDR_BITS`). Enum → `ALL_CAPS` (`ST_IDLE`). Only `snake_case` or `ALL_CAPS`
 5. **UVM exception**: `m_` prefix allowed for UVM class internal member handles. `u_` is for RTL instances only
 

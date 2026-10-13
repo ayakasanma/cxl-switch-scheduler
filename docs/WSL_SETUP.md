@@ -62,7 +62,7 @@ Archive downloads are checked before extraction; a changed archive fails setup r
 
 ## Observed checks and limits
 
-**Selected lightweight WSL profile: READY_FOR_ENVIRONMENT_USE.** Installation and the final integration check succeeded on 2026-10-13. This status covers tool operation only; the scheduler implementation gate remains CLOSED.
+**Selected lightweight WSL profile: READY_FOR_ENVIRONMENT_USE.** Installation and the final integration check succeeded on 2026-10-13. This status covers tool operation only; the tool smoke does not authorize architecture by itself. Subsequent owner approval opens the controlled implementation gate; see specs/APPROVAL.md.
 
 | Check | Observed result |
 | --- | --- |

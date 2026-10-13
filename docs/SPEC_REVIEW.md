@@ -1,6 +1,16 @@
-# Spec v1.0 RC1 Source Reconciliation and Review
+# Spec v1.0 Approved Source Reconciliation and Review
 
-Date: 2026-10-13 (Asia/Taipei). Outcome: a reviewable **RELEASE_CANDIDATE**, not a full approval, RTL implementation or verification result.
+Date: 2026-10-13 (Asia/Taipei). Outcome: **APPROVED v1.0**, Project owner, Option A. Q1–Q3 are resolved by direct approval; RTL implementation/verification/PPA progress remains separately recorded.
+
+## 0. Current owner approval (S3)
+
+The direct2026-10-13 owner message approves Q1 source0/all H/High first/reset clearing, Q2 post-edge RR occupancy and fixed class visits/held context, and Q3 window-local fire counts/closing inclusion/clear/next-cycle classification. Production B/S are23 bits; threshold intermediates must be at least31-bit widened unsigned (project32-bit representation).
+
+Option A freezes Main's RC1 previous-effective-priority hysteresis for the primary nine. It approves a separate Algorithm-2 target-priority Buffer variant, initially N4 after the nine primary configurations. The supplied citation is J. Li et al., FAI-CXL, IEEE ICPADS2025, Algorithm2,page5. No IEEE PDF is locally present/inspected. This source account is user-supplied, not independent publication verification.
+
+Algorithm-2: stable Low+UP enters Buffer with target High; stable High+DOWN enters Buffer with target Low. Any Buffer+UP becomes stable High; Buffer+DOWN becomes stable Low; KEEP/idle stays Buffer with its stored target. Buffer service uses target priority immediately. Main instead retains prior effective priority and cancels pending states on KEEP/opposing/zero service. These remain distinct test/model variants.
+
+The paper account does not uniquely determine single-output per-cycle High/Low alternation. The approved common10/10 alternation, equal-cost service, FIFO/hold/timing framework and measurement windows are explicit project reconstructions shared by both variants; no cycle-identical paper dispatch is claimed. Common RTL must not be rewritten or staged differently by policy. No unresolved correctness-critical contradiction is found in these approved changes.
 
 ## 1. Inputs actually available
 
@@ -16,7 +26,7 @@ The raw S0 attachment SHA256 before Git text normalization was `B50F1DC85167CF36
 
 No user-owned source was overwritten or deleted. The initial66 files and subsequent WSL/spec work remain in Git history. This task stays in the single existing `cxl-scheduler` checkout. Toolchain installation/smoke evidence is preserved; no new tool installation, remote invocation or scheduler test was needed for this document-only revision.
 
-## 2. Reconciliation map
+## 2. Historical RC reconciliation map (superseded by S3 where noted)
 
 | Issue in v0.2 / older source account | Restored RC treatment | Provenance / resolution |
 | --- | --- | --- |
@@ -51,14 +61,14 @@ These are document-level arithmetic/logic checks, not scheduler simulation:
 - FCFS wrap example: a=`0xFFFFFFFE`, b=`0x00000001`; modular b-a=3, so a is older within the stated age bound. Exactly2^31 separation is outside assumptions; equal timestamps use source ID.
 - B_H is still High until a second DOWN; KEEP/UP returns to H. B_L is still Low until a second UP; KEEP/DOWN returns to L. With S=0, pending states cancel to their prior effective class.
 - Threshold equality:10*N*B=3*S is not UP, and N*B=S is not DOWN. Comparison widening is required; division-based approximations can misclassify boundaries.
-- Closing fire increments B/S before classification. No-fire window edges still advance/classify; under proposed Q3, an idle window yields S=0 and clears pending transitions.
-- Conditional window-local widths: baseline W5,000,000 needs 23-bit counts/index; max10*16*W=800,000,000 requires 30-bit unsigned arithmetic. No lifetime-counter bound is claimed if Q3 is changed.
+- Closing fire increments B/S before classification. No-fire window edges still advance/classify; under approved Q3, an idle window yields S=0 and cancels Main pending transitions; Algorithm-2 retains Buffer.
+- Approved window-local widths: baseline W5,000,000 needs 23-bit counts/index; max10*16*W=800,000,000 requires 30-bit unsigned arithmetic. The hardware contract additionally mandates >=31-bit unsigned threshold intermediates; use32 bits. No lifetime-cumulative alternative is authorized.
 - Full descriptor logical storage:6,720/13,440/26,880 bits; per-entry timestamp metadata for FCFS/FAI:2,048/4,096/8,192. These numbers are not measured mapped-cell area.
 - 20 seeds across 9 configurations yields180 initial primary random runs.100,000 cycles cannot reach a 5,000,000-cycle closing edge; three production windows require at least 15,000,000 non-reset cycles.
 
-## 4. Genuine remaining decisions and recommended defaults
+## 4. Historical RC questions — now resolved by S3
 
-Only three correctness-affecting gaps remain in the supplied summary:
+RC1 identified the following gaps. The owner now explicitly accepts the recommendations in Q1–Q3; they are no longer open architecture questions:
 
 | Question | Recommendation | Reason / effect |
 | --- | --- | --- |
@@ -66,12 +76,18 @@ Only three correctness-affecting gaps remain in the supplied summary:
 | Q2: exact turn/empty boundary | RR tests post-push/pop occupancy. FAI alternates10-fire visits, relinquishes residual quota at emptiness, no credit banking/window quota reset; held old context completes first. | Resolves replacement-on-pop and class-change/stall traces without extra bubbles or fabricated credits. |
 | Q3: served-count interval | Window-local B/S, classify with closing fire included, then clear for next window. | Idle-window S=0 cancellation, recent-workload adaptation and finite widths; fire-only update wording needs explicit clarification for clearing. Cumulative counting needs a different overflow contract. |
 
-Other proposed details are reviewable as a bundle with RC approval: packing/logical port names, no additional mandatory output stage, reset clearing/epochs, timestamp timebase, deterministic seeds, measurement/drain/P99 conventions, and abstract TB tagged completions. They are not mislabeled prior-document requirements, and they do not create another open-ended architecture review.
+Other RC defaults retained by S3: packing/logical port names, no additional mandatory output stage, reset clearing/epochs, timestamp timebase, deterministic seeds, measurement/drain/P99 conventions, and abstract TB tagged completions. They are not mislabeled prior-document requirements, and they do not create another open-ended architecture review.
 
-Missing original reports limit independent provenance verification; no invented alternate literal pseudocode is written. Source provision for that supplement and FastX connection/library data are deferred prerequisites. The numeric common clock/load/SDC profile will be pilot-derived after approved RTL exists, not guessed now. No current area, timing, power, fairness or scheduler coverage result is claimed.
+Missing original reports limit independent provenance verification; Algorithm-2 behavior is now explicitly supplied by the owner. Original PDF provenance remains unverified; FastX connection/library data are execution prerequisites. The numeric common clock/load/SDC profile will be pilot-derived after approved RTL exists, not guessed now. No current area, timing, power, fairness or scheduler coverage result is claimed.
 
-## 5. Release gate and next review
+## 5. Approved release and controlled implementation
 
-Review `specs/CXL_SPEC.md` v1.0 RC1 and Q1–Q3 in `specs/DECISIONS.md`, then explicitly approve Spec v1.0 or request precise corrections. Final approval must record the exact revision and treatment of proposed defaults. This reconciliation request itself is not the final approval.
+Spec v1.0 and consistent nonarchitectural defaults are approved by Project owner on2026-10-13 (Asia/Taipei); specs/APPROVAL.md now records the authorization. The frozen commit is recorded after commit in docs/STATUS.md and delegation manifests. Prior source categories describe provenance, not a remaining approval gap.
 
-`specs/APPROVAL.md` remains absent. No `rat-auto-design`, Scheduler RTL, reference algorithm, scheduler testbench, regression, synthesis or STA is run in this task. `docs/STATUS.md` and `docs/PROGRESS_TRACKER.md` continue to report all scheduler implementation as NOT_STARTED and checks/PPA as NOT_RUN.
+Common FIFO/descriptor, common output hold, FCFS/model and RR/model are the first controlled implementation milestones. Claude Code RTL Agent Team is the primary implementation/verification agent; Codex independently reviews the shared architecture/RTL/test results before FAI integration. No concurrent conflicting writes. Run WSL lint/cocotb tests after each milestone and stop at failures. Any delegation blocker must be reported instead of silently replacing Claude with Codex-authored RTL.
+
+Approval does not mark any test or PPA complete. At freeze, all scheduler implementation is NOT_STARTED and checks/PPA NOT_RUN. No nine-configuration PPA sweep before integrated functional verification; no synthesis/STA/power claim without real successful executions. Multi-memory, APR and other optional extensions remain deferred.
+
+## 6. Freeze consistency check
+
+Documentation consistency PASS: machine-readable approval, 105-bit packing, 3x3 matrix, Q1-Q3, distinct Main/Algorithm-2 tables and >=31-bit arithmetic. No RTL before freeze. Historical RC holds labeled; setup retained. No scheduler/remote results implied.

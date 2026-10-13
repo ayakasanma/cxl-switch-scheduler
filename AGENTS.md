@@ -1,17 +1,20 @@
 # CXL Scheduler agent instructions
 
-## Current scope and approval gate
+## Approved scope and controlled delegation
 
-This UIUC ECE509 project is a CXL-inspired switch scheduler study. Read `specs/CXL_SPEC.md` v1.0 RC1, `specs/DECISIONS.md`, `docs/SPEC_REVIEW.md`, `docs/PROGRESS_TRACKER.md`, and `docs/STATUS.md`. Baseline confirmations and prior cycle-level requirements are reconciled into a release candidate; the full specification and implementation remain unapproved.
+Read specs/CXL_SPEC.md v1.0, specs/APPROVAL.md, specs/DECISIONS.md, docs/SPEC_REVIEW.md, docs/STATUS.md and docs/PROGRESS_TRACKER.md. The Project owner approved Option A/Q1–Q3 on2026-10-13 and authorized implementation. Do not treat obsolete RC holds as active. Approval is not completed progress.
 
-- Current work is documentation reconciliation and preparation/review of Spec v1.0 RC in this existing repository. No new project repository or implementation is authorized.
-- Do not implement FCFS, RR, FAI, switch RTL, reference algorithms, scheduler testbenches, or architecture-specific constraints before explicit human specification approval.
-- Do not invoke `rat-auto-design` or implementation skills during this setup task.
-- Do not infer approval from installed tools, project templates, a setup marker, or an unrelated smoke test.
-- Record explicit approval in `specs/APPROVAL.md` only after the user approves the architecture; use the format in `docs/FASTX.md`. Never fabricate the approver or date.
-- Keep every RTL implementation item `NOT_STARTED` until implementation is explicitly authorized. Use the five provenance/review categories in `specs/DECISIONS.md`; do not restore blanket TBDs for N/D/M, FIFO handshakes, reset kind, timestamp rules, quotas, FAI thresholds, Python reference models or specified experiments.
-- The primary baseline is N=request sources4/8/16, D16, M1, full105 descriptor, equal-cost atomic service, RR quantum10 and main FAI W5,000,000 with10/10 class quotas. Responses/tag matching are TB-only. Q1–Q3 and proposed defaults remain for explicit RC review.
-- Prior report completion claims are not project evidence; local FCFS/RR/FAI/switch implementation and verification/PPA remain unstarted/unrun. Original reports are unavailable locally; distinguish their user-supplied summary from independent primary-source inspection.
+- Work only in this existing repository. No rat-auto-design or restarted architecture pipeline.
+- Claude Code with installed RTL Agent Team is the primary RTL implementation/verification agent. Codex orchestrates and independently reviews. Do not silently replace blocked Claude delegation with Codex-authored RTL.
+- Verify native CLI/plugin, frozen-spec access and noninteractive tool/file permissions before delegating. Preserve prompt, stream/output/error logs, changed-file inventory, Git diff and test evidence for each task in ignored .setup-logs/implementation and durable summaries.
+- Avoid simultaneous writes: one assigned implementation task writes the shared files; Codex reviews read-only while it runs. Repair real failed tests before advancing, never waive them silently.
+- First implement/verify descriptor+common FIFO, common output/stall controller, FCFS+independent Python model, then RR+model. Review common architecture and actual results before FAI integration.
+- One policy-selectable switch_top shares the descriptor/FIFO/output-hold/sink/timing/synthesis boundary. Only necessary policy logic/metadata differs. No policy-dependent pipelines/bypass/buffering without approval. RR has no unused timestamps; FCFS/FAI retain arrival metadata.
+- N=request sources4/8/16, D16, M1, full105, equal-cost atomic service. Reset synchronous active-low, RR pointer0, all Main FAI H/High first. Q1–Q3 are resolved.
+- Main FAI keeps RC1 previous-effective-class four-state hysteresis. Algorithm-2 is a separate approved target-priority Buffer interpretation with KEEP/idle retention, never substituted into the primary nine. Single-output10/10 alternation is a common project reconstruction, not cycle-identical paper behavior.
+- Production W5,000,000 uses23-bit B/S and >=31-bit widened unsigned comparison intermediates; use32-bit arithmetic. Counts are window-local, closing fire included before clear/class changes.
+- Main nine-configuration PPA follows integrated functional verification. Supplementary N4 variant comparisons follow primary nine completion; N8/16 expansion only if material/time permits. Multi-memory/APR/optional extensions deferred.
+- Update statuses from actual files/tests, not planned work or old report completion claims. No local IEEE PDF inspection is claimed without a real inspected file.
 
 ## Repository and tool boundaries
 
@@ -23,12 +26,12 @@ This UIUC ECE509 project is a CXL-inspired switch scheduler study. Read `specs/C
 - Keep absolute machine paths and connection details in ignored local configuration. Do not place private credentials in tracked files.
 - Never copy university cell libraries, PDKs, license files, or proprietary EDA executables into this repository. Library paths point to files already present on FastX.
 - Primary synthesis/STA is FastX Design Compiler/PrimeTime with SAED32, not a NanGate45/TSMC28 proxy. Do not apply the plugin's hardcoded NAND2 area conversion as a project metric.
-- RC requirements override plugin defaults: single clock/synchronous active-low reset, independent Python reference models, complete common FIFO storage and policy state in PPA. Do not impose mandatory extra output staging, SRAM macros, C11/DPI-C or numerical coverage defaults. Never blackbox FIFOs or include unused RR timestamps in a claimed primary comparison.
+- Approved v1.0 requirements override plugin defaults: single clock/synchronous active-low reset, independent Python reference models, complete common FIFO storage and policy state in PPA. Do not impose mandatory extra output staging, SRAM macros, C11/DPI-C or numerical coverage defaults. Never blackbox FIFOs or include unused RR timestamps in a claimed primary comparison.
 - Do not guess SSH hosts/users, disable host-key verification, or claim FastX access without a successful invocation.
 
 ## Verification and evidence
 
-- For this setup, validate script syntax, missing-config errors, dry runs, Git exclusions, and the absence of implemented RTL. These checks are infrastructure checks, not functional RTL verification.
+- Keep infrastructure checks separate from actual scheduler lint/simulation/regression. Each authorized RTL milestone needs real lint and cocotb evidence; missing/skipped runs are not PASS.
 - A generic temporary toolchain-only HDL/cocotb fixture may validate lint, compilation, and simulator/VPI operation. Keep it outside project RTL/scheduler testbench directories, with generated files in ignored artifacts or a WSL cache. It must implement no scheduler features and must not change scheduler verification/PPA status to complete.
 - After future approved RTL changes, require lint, a meaningful unit/reference-model test, simulation regression, and applicable assertions/formal/CDC checks. Document missing tools and waivers; do not mark unrun checks PASS.
 - For synthesis/STA, preserve command, source revision, configuration, tool/module versions, selected library corner, logs, exit status, timing constraints, and reports. Check tool-reported errors as well as process status.
@@ -37,4 +40,4 @@ This UIUC ECE509 project is a CXL-inspired switch scheduler study. Read `specs/C
 
 ## Collaboration
 
-Keep changes focused and reproducible. Use a project-dedicated isolated Python environment; under WSL it may live in the user's Linux home for Linux filesystem performance. Tool release sources and caches remain outside the repository; use release archives instead of creating another project checkout. Keep generated reports and temporary session logs out of Git. Stop after the requested specification synchronization and environment work, and await resolution of major ambiguities plus explicit specification approval.
+Keep changes focused and reproducible. Use a project-dedicated isolated Python environment; under WSL it may live in the user's Linux home for Linux filesystem performance. Tool release sources and caches remain outside the repository; use release archives instead of creating another project checkout. Keep generated reports and temporary session logs out of Git. Follow the controlled implementation milestones and independently review evidence before FAI integration. Stop/escalate real blockers or new correctness-critical contradictions; the approved specification is not silently changed.

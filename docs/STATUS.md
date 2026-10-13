@@ -1,32 +1,32 @@
 # Project Status
 
-**Specification:** Spec v1.0 RC1, RELEASE_CANDIDATE / NOT_APPROVED. Prior cycle-level design requirements restored and provenance classified.
+**Specification:** Spec v1.0 APPROVED,2026-10-13, Project owner, Option A. Frozen commit recorded after commit.
 
-**Architecture approval:** PENDING
+**Architecture approval:** APPROVED v1.0
 
-**RTL implementation gate:** CLOSED
+**RTL implementation gate:** OPEN — controlled Claude Code milestones, tests and independent review required
 
 ## RTL implementation
 
-Every implementation item remains NOT_STARTED. The RC now specifies the common FIFO/switch boundary and core control requirements; listing those items does not authorize their implementation or approve the release.
+At specification freeze every implementation item remains NOT_STARTED. The approved common framework and policies now authorize controlled implementation; completion requires actual files and verification evidence.
 
 | Item | Status | Evidence / blocker |
 | --- | --- | --- |
-| FCFS scheduler RTL | NOT_STARTED | Timestamp/head/tie/modular semantics restored; full RC approval required. |
-| RR scheduler RTL | NOT_STARTED | Quantum10/fire semantics restored; Q1/Q2 edge/init defaults and full approval pending. |
-| FAI-inspired scheduler RTL | NOT_STARTED | Main state/threshold/window contract restored; Q1–Q3 and full approval pending. |
-| Switch RTL and scheduler integration | NOT_STARTED | N4/8/16,D16,M1,full105/common FIFO/handshake specified; full approval pending. |
-| Shared types/interfaces | NOT_STARTED | Logical105-bit descriptor fixed; proposed packing/names reviewed with RC. |
-| Queue/buffer RTL | NOT_STARTED | Common per-source D16 FIFO, no bypass, occupancy-based readiness; approval pending. |
-| Arbitration/support control RTL | NOT_STARTED | Fire/stall/cycle contract specified; no implementation authorized. |
+| FCFS scheduler RTL | NOT_STARTED | Timestamp/head/tie/modular semantics restored; authorized; implementation not started at freeze. |
+| RR scheduler RTL | NOT_STARTED | Quantum10/fire semantics restored; approved pointer/turn rules; implementation not started at freeze. |
+| FAI-inspired scheduler RTL | NOT_STARTED | Main state/threshold/window contract restored; approved Main/Algorithm-2 rules; implementation not started at freeze. |
+| Switch RTL and scheduler integration | NOT_STARTED | N4/8/16,D16,M1,full105/common FIFO/handshake specified; approved; implementation not started at freeze. |
+| Shared types/interfaces | NOT_STARTED | Approved full105 descriptor and MSB-first packing; not implemented at freeze. |
+| Queue/buffer RTL | NOT_STARTED | Common per-source D16 FIFO, no bypass, occupancy-based readiness; approved; implementation not started at freeze. |
+| Arbitration/support control RTL | NOT_STARTED | Fire/stall/cycle contract specified; implementation authorized but not started at freeze. |
 | Extra instrumentation RTL, if required | NOT_STARTED | No additional telemetry required or implemented; TB measurement separate. |
 
 ## Verification and evaluation
 
 | Item | Status | Evidence / blocker |
 | --- | --- | --- |
-| Independent Python policy models | NOT_STARTED | Required by RC; await explicit approval before coding. |
-| Directed and randomized testbenches | NOT_STARTED | RC restores directed cases,20 seeds/config and FAI stress/production windows; none implemented. |
+| Independent Python policy models | NOT_STARTED | Required by approved v1.0; approved; implementation not started at freeze. |
+| Directed and randomized testbenches | NOT_STARTED | Approved v1.0 requires directed cases,20 seeds/config and FAI stress/production windows; none implemented. |
 | Scheduler simulation regression | NOT_RUN | No scheduler RTL or testbench exists. |
 | Project lint/compile checks | NOT_RUN | No project RTL exists. |
 | Formal verification, if required | NOT_RUN | Scope and tool availability pending. |
@@ -41,11 +41,11 @@ No project performance, correctness, synthesis, STA, power, or area results have
 
 | Artifact | State |
 | --- | --- |
-| `specs/CXL_SPEC.md` | RELEASE_CANDIDATE — v1.0 RC1 restores supplied cycle-level policy, verification and complete-switch PPA requirements. NOT_APPROVED. |
-| `specs/DECISIONS.md` | Five required provenance/review categories; Q1–Q3 isolate real missing details. Final explicit approval pending. |
+| `specs/CXL_SPEC.md` | APPROVED v1.0 — Q1–Q3, Option A and common framework frozen; no completion claim. |
+| `specs/DECISIONS.md` | Five required provenance/review categories; Q1–Q3 isolate real missing details. Final explicit approved; implementation not started at freeze. |
 | `docs/SPEC_REVIEW.md` | Source reconciliation, limitations, document-level checks and recommended defaults; not an RTL test/report. |
 | `docs/PROGRESS_TRACKER.md` | Created from local evidence/STATUS; prior file did not exist. No scheduler milestone completed. |
-| `docs/phase-2-architecture/architecture.md` | RC architecture summary; no implementation or full approval. |
+| `docs/phase-2-architecture/architecture.md` | Approved common framework/policy contract; no implementation claim. |
 | `docs/STATUS.md` | Initial status record; implementation remains NOT_STARTED. |
 | RTL Agent Team plugin | Installed and enabled, version 0.14.6; verified during environment preparation. |
 | `/rtl-agent-team:rat-setup` | INITIAL_AUDIT_COMPLETED — invoked through Claude Code after reauthentication, pre-install verdict NOT READY. No ready marker/global deployment. The later authorized WSL installation is recorded separately below. |
@@ -63,6 +63,8 @@ The authorized lightweight WSL profile now passed version/pip/venv/runtime check
 
 ## Next gate
 
-Review `specs/CXL_SPEC.md` and resolve the blocking items in `specs/DECISIONS.md`. Record explicit approval of an exact specification revision before changing any RTL item from NOT_STARTED or invoking an implementation workflow. Record future checks only after they execute, including failures and limitations.
+Spec v1.0 is approved; verify Claude frozen-spec/tool permissions, implement and test controlled milestones, then independently review common framework before FAI integration. No nine PPA sweep before integrated verification.
 
-The current review is Spec v1.0 RC1, including Q1 initial policy state, Q2 turn/empty boundaries and Q3 B/S accounting interval, plus the labeled proposed defaults. Earlier report claims that FCFS/RR were complete are not evidence and have not changed any project status. No approval file is created.
+## Current controlled implementation assignment
+
+At freeze, all implementation is still NOT_STARTED and scheduler checks/PPA NOT_RUN. Assign Claude RTL Agent Team sequential milestones: common FIFO/descriptor, common hold/output, FCFS/model, RR/model. Codex independently reviews before FAI integration. No concurrent conflicting writes. FAI and supplement are approved later milestones, not implemented yet. Any claim of progress below requires actual logs/files/test evidence.

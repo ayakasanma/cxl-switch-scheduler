@@ -63,3 +63,7 @@ Remote synthesis/STA templates are prepared. **Remote access, module loading, to
 - Define top module, source list, timing constraints/corner, metrics, workloads, and verification acceptance criteria after architecture review.
 
 No scheduler correctness, lint, simulation, formal, CDC, synthesis, STA, or PPA results exist.
+
+## Subsequent approval (2026-10-13)
+
+Spec v1.0 and Q1–Q3/Option A are now approved; the earlier v0.2/RC approval holds above are historical. Existing local WSL/toolchain evidence remains valid. Approval does not verify FastX access or scheduler RTL/PPA.

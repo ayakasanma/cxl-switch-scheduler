@@ -12,7 +12,7 @@ The existing repository is `C:\Users\jay92\Documents\Coding Space\CXL\cxl-schedu
 - Comparison: FCFS, RR, FAI-inspired by N=4,8,16, nine synthesis experiments.
 - Local toolchain: authorized WSL Verilator/cocotb and necessary open-source tools.
 - Commercial synthesis/STA: UIUC FastX DC/PT + SAED32, access still pending.
-- Spec v1.0 RC1 is RELEASE_CANDIDATE / NOT_APPROVED. Cycle-level requirements restored; Q1–Q3 and proposed defaults await review. RTL gate CLOSED.
+- Spec v1.0 is APPROVED. Q1–Q3 resolved; consistent defaults retained. Controlled implementation gate OPEN; no progress inferred from approval.
 
 ## Work state
 
@@ -20,19 +20,19 @@ The existing repository is `C:\Users\jay92\Documents\Coding Space\CXL\cxl-schedu
 | --- | --- | --- |
 | Existing Git/environment scaffold | PRESERVED | Initial commit and previous tracked files verified. |
 | Prior six-decision synchronization | COMPLETE | Preserved in history and RC; individual confirmations only. |
-| Spec v1.0 RC reconciliation | PREPARED_FOR_REVIEW | Current user-supplied prior design restored; source categories and limitations in `docs/SPEC_REVIEW.md`. No original report inspection claimed. |
+| Spec v1.0 reconciliation | APPROVED | Current user-supplied prior design restored; source categories and limitations in `docs/SPEC_REVIEW.md`. No original report inspection claimed. |
 | Architecture conflict review | COMPLETE_FOR_CURRENT_FILES | Full105 supersedes Tag-only; synchronous reset/Python references/full FIFO PPA override generic templates. |
-| Full Spec v1.0 approval | PENDING | Q1–Q3 plus proposed defaults in `specs/DECISIONS.md`; no implementation approval. |
+| Full Spec v1.0 approval | APPROVED | Project owner2026-10-13; specs/APPROVAL.md. Controlled implementation authorized. |
 | WSL minimal toolchain installation | COMPLETE | Verilator5.052, cocotb2.1.0, pytest9.1.1, Verible and required build/runtime tools installed and checked; `docs/WSL_SETUP.md`. |
 | Generic environment integration smoke | PASS | Both linters, compilation/linking, real cocotb VPI execution and JUnit checks passed for one temporary wire test; separate from scheduler verification. |
-| FCFS RTL | NOT_STARTED | Semantics restored in RC; await approval. |
-| RR RTL | NOT_STARTED | Quantum/fire contract restored; Q1/Q2 and approval pending. |
-| FAI-inspired RTL | NOT_STARTED | Main policy restored; Q1–Q3 and approval pending. |
-| Switch/integration/queue RTL | NOT_STARTED | N/D/M, FIFO/handshake contract restored; approval pending. |
+| FCFS RTL | NOT_STARTED | Approved semantics; implementation not started at freeze. |
+| RR RTL | NOT_STARTED | Quantum/fire contract restored; Q1/Q2 and approved; implementation not started at freeze. |
+| FAI-inspired RTL | NOT_STARTED | Main policy restored; Q1–Q3 and approved; implementation not started at freeze. |
+| Switch/integration/queue RTL | NOT_STARTED | N/D/M, FIFO/handshake contract restored; approved; implementation not started at freeze. |
 | Scheduler reference model/testbench | NOT_STARTED | Approved semantics required; response tracking belongs in future TB. |
 | Scheduler verification | NOT_RUN | No scheduler RTL or tests exist. |
 | FastX access/preflight | NOT_VERIFIED | Connection/authentication/remote paths not supplied. |
-| Scheduler synthesis/STA/PPA | NOT_RUN | No approved design or real project result. |
+| Scheduler synthesis/STA/PPA | NOT_RUN | Approved design; RTL/remote execution prerequisites and actual project runs pending. |
 
 ## Nine primary synthesis experiments (D16,M1,full105)
 
@@ -45,3 +45,7 @@ The existing repository is `C:\Users\jay92\Documents\Coding Space\CXL\cxl-schedu
 Prior remote-runner unit tests and the user-reported standalone FastX registered-adder test are infrastructure/environment evidence only. They do not complete any scheduler milestone. No fabricated timing, area, power, coverage or fairness result is recorded.
 
 Reports stating that FCFS/RR were already implemented or verified are not local execution evidence. The RC restores design requirements, not those completion claims. RR quantum1, FAI short-window stress and literal-buffer interpretation checks remain supplemental and unrun.
+
+## Current controlled implementation assignment
+
+At freeze, all implementation is still NOT_STARTED and scheduler checks/PPA NOT_RUN. Assign Claude RTL Agent Team sequential milestones: common FIFO/descriptor, common hold/output, FCFS/model, RR/model. Codex independently reviews before FAI integration. No concurrent conflicting writes. FAI and supplement are approved later milestones, not implemented yet. Any claim of progress below requires actual logs/files/test evidence.
