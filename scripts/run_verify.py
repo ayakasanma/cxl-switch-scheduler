@@ -11,6 +11,12 @@ Every step is a real tool invocation whose exit code AND result file are checked
 * cocotb  : Verilator build + run. Results XML must exist, tests > 0 (and equal to the declared
             ``expect_tests`` when given), failures == errors == skipped == 0, every process exit
             code 0, and the seed recorded in the XML must equal the requested seed.
+* elab_reject : NEGATIVE elaboration check, a separate step kind. The same strict lint command is
+            run on a configuration that must NOT elaborate (an unimplemented policy of
+            switch_top). The step is satisfied only by a non-zero exit AND exactly one USERFATAL
+            with the declared intentional message AND no diagnostic other than the declared
+            consequences of the absent logic. Its status is XREJECT ("expected rejection - not a
+            simulation pass"); it never has a test count and adds nothing to the test totals.
 
 A missing or empty XML is a FAIL. The runner stops at the first failing step (remaining steps are
 recorded as NOT_RUN) unless ``--keep-going`` is given; either way a failure gives exit status 1.
@@ -58,6 +64,8 @@ STEP_TIMEOUT_S = 3600
 #
 # Later serial milestones append entries here. Each implemented entry has:
 #   lint   : list of {name, top, filelist, params}
+#   elab_reject : list of {name, top, filelist, params, expect_message, allowed_undriven,
+#                          allowed_unused}  (negative elaboration checks, see the file header)
 #   pytest : list of {name, target, min_tests}
 #   cocotb : list of {name, top, filelist, params, default_params, test_dir, test_module, seeds,
 #                     env, expect_tests, elab_checks}
@@ -81,6 +89,129 @@ _FIFO_PARAMS_TS1 = {"TS_EN": 1}
 _FIFO_DEFAULTS = {"DEPTH": 16, "DESC_W": 105, "TS_W": 32}
 _M1_SEEDS = [509, 510, 511, 512, 513]
 _GENERATED = "Vtop*.h"
+
+# ----- M2 ---------------------------------------------------------------------------------------
+# Fixture (sim-only, real cxl_desc_fifo x N + real cxl_out_hold): one configuration per N. CTX_W
+# and TS_EN are fixture parameters with literal defaults, so overriding them is lint-clean. N=16
+# uses CTX_W=1, the width switch_top currently instantiates; N=8 also enables arrival metadata.
+_M2_SEEDS = [509, 510, 511, 512, 513]
+_FIXTURE_CONFIGS = [
+    {"N_SRC": 4, "CTX_W": 4, "TS_EN": 0},
+    {"N_SRC": 8, "CTX_W": 6, "TS_EN": 1},
+    {"N_SRC": 16, "CTX_W": 1, "TS_EN": 0},
+]
+_FIXTURE_DEFAULTS = {"DEPTH": 16, "DESC_W": 105, "TS_W": 32}
+_FIXTURE_FILELIST = "sim/cxl_common_ctrl/filelist_fixture.f"
+_FIXTURE_EXPECT_TESTS = 15
+# Standalone hold controller (top = cxl_out_hold, test-driven heads). DESC_W stays at its
+# package default (see the UNUSEDPARAM note above) and is exported to the test for a pin check.
+_HOLD_CONFIGS = [
+    {"N_SRC": 4, "CTX_W": 5},
+    {"N_SRC": 8, "CTX_W": 1},
+    {"N_SRC": 16, "CTX_W": 3},
+]
+_HOLD_DEFAULTS = {"DESC_W": 105}
+_HOLD_EXPECT_TESTS = 7
+_POLICY_NAMES = ["POLICY_FCFS", "POLICY_RR", "POLICY_FAI_MAIN", "POLICY_FAI_ALG2"]
+# Pins of the absent policy slot of switch_top: the only signals that may be reported undriven /
+# unused while every policy branch is an intentional $fatal.
+_SLOT_UNDRIVEN = ["cand_valid", "cand_source", "cand_ctx", "arrival_ts"]
+_SLOT_UNUSED = ["head_ts", "fifo_count", "push", "grant_ctx", "grant_held", "fire"]
+
+
+def _hold_lint(params: dict) -> dict:
+    return {
+        "name": f"cxl_out_hold_n{params['N_SRC']}_ctx{params['CTX_W']}",
+        "top": "cxl_out_hold",
+        "filelist": "rtl/filelist_common.f",
+        "params": params,
+    }
+
+
+def _fixture_lint(params: dict) -> dict:
+    return {
+        "name": f"cxl_common_ctrl_fixture_n{params['N_SRC']}",
+        "top": "cxl_common_ctrl_fixture",
+        "filelist": _FIXTURE_FILELIST,
+        "params": params,
+    }
+
+
+def _switch_reject(n_src: int, policy: int, policy_name: str) -> dict:
+    return {
+        "name": f"switch_top_n{n_src}_policy{policy}",
+        "top": "switch_top",
+        "filelist": "rtl/filelist_switch.f",
+        "params": {"N_SRC": n_src, "POLICY": policy},
+        "expect_message": f"switch_top: policy {policy_name} (POLICY={policy}) is not implemented",
+        "allowed_undriven": _SLOT_UNDRIVEN,
+        "allowed_unused": _SLOT_UNUSED,
+    }
+
+
+def _fixture_cocotb(params: dict) -> dict:
+    ts_en = bool(params["TS_EN"])
+    return {
+        "name": f"cxl_common_ctrl_n{params['N_SRC']}",
+        "top": "cxl_common_ctrl_fixture",
+        "filelist": _FIXTURE_FILELIST,
+        "params": params,
+        "default_params": _FIXTURE_DEFAULTS,
+        "test_dir": "sim/cxl_common_ctrl",
+        "test_module": "test_cxl_common_ctrl",
+        "seeds": _M2_SEEDS,
+        "env": {},
+        "expect_tests": _FIXTURE_EXPECT_TESTS,
+        "elab_checks": [
+            {
+                "glob": _GENERATED,
+                "pattern": r"held_source_q",
+                "expect": "present",
+                "why": "control: the real cxl_out_hold state is in the Verilated model",
+            },
+            {
+                "glob": _GENERATED,
+                "pattern": r"desc_mem_q",
+                "expect": "present",
+                "why": "control: the real cxl_desc_fifo storage is in the Verilated model",
+            },
+            {
+                "glob": _GENERATED,
+                "pattern": r"ts_mem_q",
+                "expect": "present" if ts_en else "absent",
+                "why": "arrival-metadata storage exists exactly when TS_EN=1 (spec 6)",
+            },
+        ],
+    }
+
+
+def _hold_cocotb(params: dict) -> dict:
+    return {
+        "name": f"cxl_out_hold_n{params['N_SRC']}_ctx{params['CTX_W']}",
+        "top": "cxl_out_hold",
+        "filelist": "rtl/filelist_common.f",
+        "params": params,
+        "default_params": _HOLD_DEFAULTS,
+        "test_dir": "sim/cxl_out_hold",
+        "test_module": "test_cxl_out_hold",
+        "seeds": _M2_SEEDS,
+        "env": {},
+        "expect_tests": _HOLD_EXPECT_TESTS,
+        "elab_checks": [
+            {
+                "glob": _GENERATED,
+                "pattern": r"held_source_q",
+                "expect": "present",
+                "why": "control: the held-grant registers are in the Verilated model",
+            },
+        ],
+    }
+
+
+# Status of a satisfied negative elaboration check. It is neither PASS nor a test.
+XREJECT = "XREJECT"
+XREJECT_LABEL = "expected rejection — not a simulation pass"
+_DIAG_RE = re.compile(r"^%(Warning|Error)(?:-([A-Z0-9_]+))?: (.*)$")
 
 MILESTONES: Dict[str, dict] = {
     "M1": {
@@ -154,8 +285,20 @@ MILESTONES: Dict[str, dict] = {
         ],
     },
     "M2": {
-        "description": "Common output hold controller + switch_top integration",
-        "implemented": False,
+        "description": "Common output hold controller + common FIFO integration (sim-only "
+        "candidate-injection fixture); switch_top policies rejected at elaboration",
+        "implemented": True,
+        "lint": [_hold_lint(c) for c in _HOLD_CONFIGS] + [_fixture_lint(c) for c in _FIXTURE_CONFIGS],
+        "elab_reject": [
+            _switch_reject(n, policy, pname)
+            for n in (4, 8, 16)
+            for policy, pname in enumerate(_POLICY_NAMES)
+        ],
+        "pytest": [
+            {"name": "refc_models", "target": "refc/tests", "min_tests": 1},
+        ],
+        "cocotb": [_fixture_cocotb(c) for c in _FIXTURE_CONFIGS]
+        + [_hold_cocotb(c) for c in _HOLD_CONFIGS],
     },
     "M3": {"description": "FCFS policy + independent Python model", "implemented": False},
     "M4": {"description": "RR policy + independent Python model", "implemented": False},
@@ -399,6 +542,9 @@ class Run:
             "counts": {
                 "steps": len(statuses),
                 "pass": statuses.count("PASS"),
+                # Negative elaboration checks: expected rejections, never simulation passes and
+                # never part of the test totals below.
+                "expected_rejection": statuses.count(XREJECT),
                 "fail": statuses.count("FAIL"),
                 "not_run": statuses.count("NOT_RUN"),
                 "tests": sum(s.get("tests", 0) for s in self.steps),
@@ -407,6 +553,7 @@ class Run:
                 "skipped": sum(s.get("skipped", 0) for s in self.steps),
             },
             "sim_build_relaxations": [list(r) for r in SIM_BUILD_RELAXATIONS],
+            "status_legend": {XREJECT: XREJECT_LABEL},
             "steps": sorted(self.steps, key=lambda s: s["order"]),
         }
         tmp = self.out / "summary.json.tmp"
@@ -451,6 +598,86 @@ class Run:
                 "reason": "; ".join(problems),
                 "exit_codes": {"verilator": code},
                 "diagnostics": len(diagnostics),
+                "params": cfg["params"],
+                "top": cfg["top"],
+                "filelist": cfg["filelist"],
+                "log": self.rel(log),
+                "wall_time_s": round(time.time() - t, 3),
+            }
+        )
+
+    def elab_reject_step(self, order: int, cfg: dict) -> None:
+        """Negative elaboration check: the strict lint command must be rejected for the declared
+        intentional reason and for nothing else. Never a test, never a simulation pass."""
+        name = f"elab_reject:{cfg['name']}"
+        log = self.out / "logs" / f"elab_reject_{cfg['name']}.log"
+        cmd = (
+            ["verilator"]
+            + LINT_FLAGS
+            + ["--top-module", cfg["top"]]
+            + self.gflags(cfg["params"])
+            + ["-f", cfg["filelist"]]
+        )
+        t = time.time()
+        code = self.exec(name, cmd, self.repo, log)
+        text = log.read_text(encoding="utf-8", errors="replace")
+        loc = r"\S+:\d+:\d+: "
+        fatal_re = re.compile("^" + loc + re.escape(cfg["expect_message"]) + "$")
+        undriven_re = re.compile("^" + loc + r"Signal is not driven: '(\w+)'$")
+        unused_re = re.compile("^" + loc + r"Signal is not used: '(\w+)'$")
+        exit_re = re.compile(r"^Exiting due to (\d+) warning\(s\)$")
+        fatal_hits = 0
+        coded = 0
+        exit_counts: List[int] = []
+        undriven: List[str] = []
+        unused: List[str] = []
+        unexpected: List[str] = []
+        for line in text.splitlines():
+            m = _DIAG_RE.match(line)
+            if not m:
+                continue
+            severity, diag_code, body = m.groups()
+            if diag_code is not None:
+                coded += 1
+            if severity == "Warning" and diag_code == "USERFATAL" and fatal_re.match(body):
+                fatal_hits += 1
+            elif severity == "Warning" and diag_code == "UNDRIVEN" and undriven_re.match(body):
+                sig = undriven_re.match(body).group(1)
+                undriven.append(sig)
+                if sig not in cfg["allowed_undriven"]:
+                    unexpected.append(line)
+            elif severity == "Warning" and diag_code == "UNUSEDSIGNAL" and unused_re.match(body):
+                sig = unused_re.match(body).group(1)
+                unused.append(sig)
+                if sig not in cfg["allowed_unused"]:
+                    unexpected.append(line)
+            elif severity == "Error" and diag_code is None and exit_re.match(body):
+                exit_counts.append(int(exit_re.match(body).group(1)))
+            else:
+                unexpected.append(line)
+        problems = []
+        if code == 0:
+            problems.append("elaboration was NOT rejected (exit code 0)")
+        if fatal_hits != 1:
+            problems.append(f"intentional USERFATAL message found {fatal_hits} time(s), exactly 1 required")
+        if unexpected:
+            problems.append(f"{len(unexpected)} diagnostic(s) outside the declared rejection: {unexpected[0]}")
+        if exit_counts != [coded]:
+            problems.append(f"exit line(s) {exit_counts} do not account for the {coded} diagnostics seen")
+        self.add_step(
+            {
+                "order": order,
+                "kind": "elab_reject",
+                "name": name,
+                "status": "FAIL" if problems else XREJECT,
+                "label": XREJECT_LABEL,
+                "reason": "; ".join(problems),
+                "exit_codes": {"verilator": code},
+                "expect_message": cfg["expect_message"],
+                "userfatal_hits": fatal_hits,
+                "undriven_policy_slot_pins": sorted(undriven),
+                "unused_policy_slot_pins": sorted(unused),
+                "unexpected_diagnostics": unexpected,
                 "params": cfg["params"],
                 "top": cfg["top"],
                 "filelist": cfg["filelist"],
@@ -663,6 +890,7 @@ class Run:
                 cocotb_jobs += [(cfg, seed) for seed in seeds]
         return {
             "lint": self.entry.get("lint", []),
+            "elab_reject": self.entry.get("elab_reject", []),
             "pytest": [] if self.args.lint_only else self.entry.get("pytest", []),
             "cocotb": cocotb_jobs,
         }
@@ -673,6 +901,7 @@ class Run:
         self.write_config(
             {
                 "lint": plan["lint"],
+                "elab_reject": plan["elab_reject"],
                 "pytest": plan["pytest"],
                 "cocotb": [{**cfg, "seeds": None, "seed": seed} for cfg, seed in plan["cocotb"]],
             }
@@ -691,6 +920,12 @@ class Run:
                 self.not_run(order, "lint", f"lint:{cfg['name']}", skip)
             else:
                 self.lint_step(order, cfg)
+        for cfg in plan["elab_reject"]:
+            order += 1
+            if self.abort.is_set():
+                self.not_run(order, "elab_reject", f"elab_reject:{cfg['name']}", skip)
+            else:
+                self.elab_reject_step(order, cfg)
         for cfg in plan["pytest"]:
             order += 1
             if self.abort.is_set():
@@ -731,6 +966,12 @@ class Run:
         for s in sorted(self.steps, key=lambda s: s["order"]):
             cols = [str(s.get(k, "-")) for k in ("tests", "failures", "errors", "skipped")]
             print(f"{s['name']:44s} {s['status']:8s} {cols[0]:>5s} {cols[1]:>5s} {cols[2]:>5s} {cols[3]:>5s}")
+        rejected = sum(1 for s in self.steps if s["status"] == XREJECT)
+        if rejected:
+            print(
+                f"\n{XREJECT} = {XREJECT_LABEL}: {rejected} negative elaboration check(s), "
+                "0 tests, not counted in any test total."
+            )
         scope = " (lint-only scope: NOT milestone acceptance)" if self.args.lint_only else ""
         if self.seeds_override is not None:
             scope += " (seed override: NOT the milestone seed set)"

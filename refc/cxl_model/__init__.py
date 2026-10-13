@@ -4,6 +4,18 @@ The models are written from the approved cycle-level contract in specs/CXL_SPEC.
 RTL. Only the abstract per-source FIFO exists so far; policy models are added by later milestones.
 """
 
+from .common_ctrl_model import (
+    NO_CANDIDATE,
+    Candidate,
+    CommonCtrlModel,
+    CtrlEdge,
+    CtrlView,
+    Delivery,
+    Grant,
+    HoldEdge,
+    Offer,
+    OutHoldModel,
+)
 from .fifo_model import (
     DESC_FIELDS,
     DESC_WIDTH,
@@ -18,6 +30,16 @@ from .fifo_model import (
 )
 
 __all__ = [
+    "NO_CANDIDATE",
+    "Candidate",
+    "CommonCtrlModel",
+    "CtrlEdge",
+    "CtrlView",
+    "Delivery",
+    "Grant",
+    "HoldEdge",
+    "Offer",
+    "OutHoldModel",
     "DESC_FIELDS",
     "DESC_WIDTH",
     "FIFO_DEPTH",
