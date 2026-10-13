@@ -1,16 +1,16 @@
 # Project Status
 
-Updated2026-10-13 (Asia/Taipei). Approved Spec v1.0: `1af80967bbc2fb83224f4725c4fb450889e69c62`; Project owner, Option A. Verified M1 source checkpoint: `d0f2989f20ead8e1866e94e67dfc0ca4d3a0acdb`. Existing repo/toolchain preserved.
+Updated2026-10-13 (Asia/Taipei). Approved Spec v1.0: `1af80967bbc2fb83224f4725c4fb450889e69c62`; Project owner, Option A. Verified M1 source checkpoint: `d0f2989f20ead8e1866e94e67dfc0ca4d3a0acdb`. Verified M2 source checkpoint: `7febabbb67584c0d5df65e8e77394127abfd8422`. Existing repo/toolchain preserved.
 
 ## Current execution state
 
-Claude RTL Agent Team is the implementer/verifier; Codex independently reviews. M1 completed. M2 stopped on actual Claude API HTTP429 session limit; CLI reports reset at11:20am (Asia/Taipei). No Codex replacement RTL and no advancement to M3/M4/FAI. See IMPLEMENTATION_RESULTS.md, RESUME_CLAUDE.md and reviews/phase-4-rtl/codex-common-review.md.
+Claude RTL Agent Team remains the implementer/verifier; Codex independently reviews. M1 and M2 completed, with actual full WSL tests and Codex independent review/rerun. Claude account session limit interrupted the final orchestration housekeeping; it reports the next reset at16:20 (Asia/Taipei) on2026-10-13. M3 FCFS and M4 RR were not started; no Codex replacement RTL. The user prefers asking Codex to continue after quota availability. See RESUME_CLAUDE.md.
 
 | Milestone | State | Observed evidence / remaining work |
 | --- | --- | --- |
 | M1 descriptor package/shared FIFO | COMPLETE_M1 | Strict TS_EN0/1 lint;20 Python +90 cocotb tests,5 seeds509..513; no failures/errors/skips. Claude full runs and independent Codex rerun agree. |
-| M2 common hold/output controller | IN_PROGRESS_BLOCKED | Initial source preserved; Codex strict lint N4/8/16 PASS. Cocotb NOT_RUN. |
-| M2 shared switch_top | IN_PROGRESS_BLOCKED | Shell preserved, all policies explicitly unsupported. Missing fifo_count_t/ts_t aliases must be resolved; no top functional verification. |
+| M2 common hold/output controller | COMPLETE_M2 | Strict lint and full367-test M2 scope pass, including independent Codex execution. |
+| M2 shared switch_top | SHELL_VERIFIED | Common wiring/type resolution and explicit rejection checks verified; all policies still unsupported, no top functional simulation. Aliases already existed in M1. |
 | M3 FCFS/model | NOT_STARTED | No scheduler or independent FCFS model. |
 | M4 RR/model | NOT_STARTED | No scheduler or independent RR model. |
 | Main FAI/model | NOT_STARTED | Frozen previous-class hysteresis; implementation awaits common/FCFS/RR review. |
@@ -24,24 +24,24 @@ Claude RTL Agent Team is the implementer/verifier; Codex independently reviews. 
 | Check | State | Scope |
 | --- | --- | --- |
 | Shared FIFO lint/cocotb/model tests | PASS_M1 | Independent Codex full rerun: artifacts/implementation/M1/20261013T004258Z_375;110 tests,13 steps, zero failure/error/skip. |
-| Partial hold-controller lint | PASS_LINT_ONLY | artifacts/independent/m2/lint-hold-n4/n8/n16.log; no functional pass implied. |
-| Output hold/top/policy simulation | NOT_RUN | M2 unfinished; policies not implemented. |
+| Common-control lint/cocotb/model tests | PASS_M2 | Codex full M2/20261013T063859Z_367:367 tests,0 failure/error/skip; twelve rejections separate. |
+| Output hold/top/policy simulation | NOT_RUN | Policies not implemented; common-control fixture simulations passed separately. |
 | Full180-run primary regression | NOT_RUN | Including FCFS/RR120 long runs; M1 unit seeds are separate. |
 | FAI stress/production windows | NOT_RUN | No FAI RTL/model. |
 | Formal/CDC/SystemC/UVM | NOT_RUN | Optional/deferred; single clock needs no CDC baseline. |
 | FastX access/preflight | NOT_VERIFIED | SSH/account/authentication/library paths not supplied. |
 | Scheduler synthesis/STA/power/PPA | NOT_RUN | No project remote invocation or numerical result. |
 
-First trial failures were verification-harness issues: redundant parameter overrides produced unused-package-parameter lint warnings; cocotb per-test derived seed was incorrectly compared to the global seed. Claude corrected these and full runs passed with zero warnings/no suppression. Expected negative/mutation checks are recorded separately; they do not indicate a failing final FIFO. The CLI600s wait ceiling interrupted the first authoring run, then supported invocation-local lifetime configuration repaired it. The later account quota block remains unresolved.
+First trial failures were verification-harness issues: redundant parameter overrides produced unused-package-parameter lint warnings; cocotb per-test derived seed was incorrectly compared to the global seed. Claude corrected these and full runs passed with zero warnings/no suppression. Expected negative/mutation checks are recorded separately; they do not indicate a failing final FIFO. The CLI600s wait ceiling interrupted the first authoring run, then supported invocation-local lifetime configuration repaired it. That earlier quota block was overcome by the user-requested continuation. The new reported account reset is16:20; M2 completed before it.
 
-Architecture approval is complete. Implementation acceptance remains gated by actual tests and independent review. The full common-framework review before FAI is NOT_COMPLETE because M2-M4 are unfinished. No unresolved correctness-critical Spec contradiction was discovered; incomplete code and missing execution prerequisites are not new owner architecture decisions.
+Architecture approval is complete. Implementation acceptance remains gated by actual tests and independent review. The full common-framework review before FAI is NOT_COMPLETE because M3-M4 are unfinished. No unresolved correctness-critical Spec contradiction was discovered. The earlier missing-alias finding was erroneous: aliases already existed in d0f2989, and the review is corrected. Account availability and FastX inputs are execution prerequisites.
 
 ## Documentation and setup record
 
 | Artifact | State |
 | --- | --- |
 | `specs/CXL_SPEC.md` | APPROVED v1.0 — Q1–Q3, Option A and common framework frozen; no completion claim. |
-| `specs/DECISIONS.md` | Five required provenance/review categories; Q1–Q3 isolate real missing details. Final explicit approved; implementation not started at freeze. |
+| `specs/DECISIONS.md` | Q1–Q3 and Option A resolved; source provenance retained. No active architecture decision remains from those questions. |
 | `docs/SPEC_REVIEW.md` | Source reconciliation, limitations, document-level checks and recommended defaults; not an RTL test/report. |
 | `docs/PROGRESS_TRACKER.md` | Created from local evidence/STATUS; prior file did not exist. M1 is now complete; remaining policy/integration work is separate. |
 | `docs/phase-2-architecture/architecture.md` | Approved common framework/policy contract; no implementation claim. |
@@ -62,4 +62,6 @@ The authorized lightweight WSL profile now passed version/pip/venv/runtime check
 
 ## Next milestone
 
-Resume Claude M2 after account availability: finish shared top/types, lint and cocotb hold/integration tests; then serial FCFS/model and RR/model. Preserve failures and repair before advancing. Codex independently reviews those actual results before FAI. FastX/PPA remains a later gate.
+After Claude account availability, resume M3 FCFS with shared modular oldest-head selector/arrival counter, independent Python model and N4/8/16 switch tests; then M4 RR/model/quantum tests. Update M2's obsolete rejection expectations when each policy is actually supported. Repair failed tests before advancement. Codex independently reviews common/FCFS/RR before FAI. FastX/PPA stays NOT_RUN.
+
+Latest M1 recheck: artifacts/implementation/M1/20261013T062852Z_2130,127 tests PASS (same90 FIFO cocotb +37 shared model tests; original M1 had20 model tests). No FIFO RTL/test change or extra FIFO coverage is inferred from the increased Python count.

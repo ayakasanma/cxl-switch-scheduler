@@ -35,9 +35,9 @@ Second trial M1/20261013T002733Z_352 reached cocotb but all9 cases per setting f
 
 A deliberately failing temporary pytest fixture proved fail-fast propagation: one failure, downstream steps NOT_RUN, exit1. The fixture was removed. Invalid/unimplemented/invalid-seed invocations were rejected. Mutated RTL copies outside rtl/ were used to verify sensitivity; a descriptor-MSB-dropping mutation initially survived the random subtest because a small serial filled Tag, leaving its upper bits untoggled. Claude randomized the full descriptor while reserving only Tag[23:0] for the serial, reran sensitivity, then reran the original full M1 successfully. Actual mutation logs/commands remain under artifacts/implementation/M1. The isolated manual mutation builds used warnings-nonfatal (-Wno-fatal) to exercise deliberate defects; they are diagnostics, not acceptance evidence. Required full M1 builds remain strict with no relaxation. No mutation was copied into project RTL, no required failure was waived.
 
-## M2 partial only
+## Historical M2 partial checkpoint (superseded by completed M2 below)
 
-Preserved cxl_out_hold.sv, switch_top.sv, filelist_switch.f and the common-filelist append. Codex strict lint of hold controller N4/8/16 exits0 without warnings; logs artifacts/independent/m2/lint-hold-n4.log, lint-hold-n8.log, lint-hold-n16.log. No M2 cocotb run exists. The switch shell references missing fifo_count_t/ts_t aliases and all policy branches explicitly fail until implemented. It is incomplete and intentionally not in the verified M1 commit. Review findings/next tests are in reviews/phase-4-rtl/codex-common-review.md.
+Preserved cxl_out_hold.sv, switch_top.sv, filelist_switch.f and the common-filelist append. Codex strict lint of hold controller N4/8/16 exits0 without warnings; logs artifacts/independent/m2/lint-hold-n4.log, lint-hold-n8.log, lint-hold-n16.log. No M2 cocotb run exists. The prior report incorrectly claimed missing fifo_count_t/ts_t aliases; they already existed in M1. All policy branches explicitly fail until implemented. It is incomplete and intentionally not in the verified M1 commit. Review findings/next tests are in reviews/phase-4-rtl/codex-common-review.md.
 
 M3 FCFS/model, M4 RR/model, FAI variants, integrated responses, full120 FCFS/RR random runs, all180 primary runs and FAI stress/production windows are NOT_STARTED/NOT_RUN. No full common-framework acceptance before FAI is claimed. No synthesis/STA/power/area/fairness/throughput result exists.
 
@@ -50,3 +50,17 @@ Reproduce on installed WSL: source scripts/wsl_env.sh, then bash scripts/run_ver
 Next required milestone is Claude M2 completion and real hold/top verification, then serial FCFS and RR. Account availability and future FastX connection/library inputs are execution prerequisites; no new owner architecture decision is required by current review.
 
 The cocotb wheel prints its compile-time Python3.12.12 banner; the installed/selected WSL interpreter and shared runtime remain3.12.3. The prior embedded-runtime check and explanation are preserved in docs/WSL_SETUP.md; no Python upgrade was installed or inferred from the banner.
+
+## User-requested continuation: M2 completed
+
+On2026-10-13 the user asked Codex to resume after quota availability. Native CLI/plugin checked unchanged; a fresh actual /rtl-agent-team:rat-p4p5-impl-verify bounded M2 task passed frozen-spec read/write/WSL preflight and delegated serial rtl-coder, testbench-dev and func-verifier agents. Native session d021e415-543a-48f4-882e-ee6567c18e1c. No conflicting writes or Spec modification.
+
+Completed M2 source commit: 7febabbb67584c0d5df65e8e77394127abfd8422. The held-valid expression now explicitly releases on fire/reset, and comments correctly permit reset/window/clear/empty-visit updates. Shared top/FIFO/controller timing, descriptor widths and ports are unchanged. Existing M1 aliases needed no change; the prior Codex finding was wrong and is retracted.
+
+Full acceptance M2/20261013T062752Z_279 and independent Codex run M2/20261013T063859Z_367 both PASS367:37 Python model tests +330 cocotb tests across N4/8/16 and documented context/metadata configurations, seeds509..513; no failures/errors/skips or warning relaxation. Six strict lint cases pass. Twelve explicit unsupported-policy rejections remain XREJECT and contribute zero simulation tests. Raw JUnit/seed/exit audit agrees. M1 recheck M1/20261013T062852Z_2130 PASS127; increase from110 is17 added common-control model tests, not new FIFO simulation cases.
+
+Detailed commands, limitations, directed/random coverage and deliberate negative controls are in docs/phase-5-verification/M2-results.md and reviews/phase-5-verification/M2-functional-verification.md. Codex independent review is updated in reviews/phase-4-rtl/codex-common-review.md. No production policy/integrated response/PPA result exists; TS_EN1 fixture is N8, not an unrun Cartesian matrix.
+
+The native orchestrator again reached account session limit during final housekeeping; reported reset16:20 Asia/Taipei, CLI exit1. Completed real test results survive this API interruption. M3/M4 were not delegated. Full logs, child transcripts, file hashes and Git patch are archived under .setup-logs/implementation/resume-20261013/m2-checkpoint. These include the native CLI permission-denial record for one initial shell matrix attempt; successful standard-tool lint/test evidence is recorded separately. No permission bypass or verification waiver was introduced.
+
+Next assignment: M3 FCFS/model and real switch tests, then M4 RR/model, then Codex review before FAI. Update M2's negative-policy registry as policies become supported; retain its actual common-control tests. User preference remains Codex continuation after account availability. No additional architecture approval is required.

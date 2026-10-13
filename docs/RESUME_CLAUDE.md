@@ -1,19 +1,23 @@
 # Resume the controlled Claude RTL workflow
 
-Current blocker: Claude Code API HTTP429 account session limit, reported reset2026-10-13 at11:20am Asia/Taipei. Both programmatic and interactive work need an available Claude account. Reauthentication succeeded earlier; this is not an authentication failure. No automatic recurring task has been scheduled.
+Current blocker: Claude Code account session limit, reported next reset2026-10-13 at16:20 (Asia/Taipei). M2 is complete despite the final orchestration API interruption. The user chose to ask Codex to resume after availability; no recurring/automatic task is scheduled. Reauthentication is not requested.
 
-Frozen approved Spec v1.0: 1af80967bbc2fb83224f4725c4fb450889e69c62. Verified M1 source: d0f2989f20ead8e1866e94e67dfc0ca4d3a0acdb. Working tree intentionally retains incomplete M2 files; preserve them. No additional Spec approval is needed for the existing bounded implementation scope.
+Approved frozen Spec v1.0:1af80967bbc2fb83224f4725c4fb450889e69c62. M1 source:d0f2989f20ead8e1866e94e67dfc0ca4d3a0acdb. Completed M2 source:7febabbb67584c0d5df65e8e77394127abfd8422. Preserve this existing repo and installed WSL/toolchain. No new Spec approval is needed.
 
-## Interactive continuation after account availability
+## Next controlled assignment: M3 then M4
 
-Open a terminal in C:\Users\jay92\Documents\Coding Space\CXL\cxl-scheduler and start claude (or resume session7c5ab510-95cc-42e3-8e4c-d7681740377a). Enter:
+Read AGENTS.md, approved Spec/APPROVAL, docs/STATUS.md, docs/phase-5-verification/M2-results.md and reviews/phase-4-rtl/codex-common-review.md. The old missing-alias finding is retracted: aliases were already in M1. M2 common control has367-test full verification and independent Codex rerun; all scheduler policies remain unsupported in switch_top.
+
+After Claude availability, invoke installed native workflow:
 
 ```text
-/rtl-agent-team:rat-p4p5-impl-verify resume controlled-common-fcfs-rr
+/rtl-agent-team:rat-p4p5-impl-verify M3-fcfs
 
-Read docs/RESUME_CLAUDE.md, docs/IMPLEMENTATION_RESULTS.md, reviews/phase-4-rtl/codex-common-review.md and the original .setup-logs/implementation/m1-m4-prompt.txt. Approved frozen Spec v1.0 is 1af80967bbc2fb83224f4725c4fb450889e69c62. M1 is verified/committed; preserve existing partial M2. Complete M2 aliases/shared output/top and real WSL Verilator lint+cocotb before proceeding. Then serial FCFS/model and RR/model, N4/8/16, exact approved105/D16/M1 timing and common framework. One writer at a time, foreground/blocking agents, preserve commands/config/seed/logs/JUnit/Git diff, stop and repair failures. No frozen-spec edits, reinitialization, rat-auto-design, heavy dependencies, commits or PPA sweep. Stop before FAI integration so Codex independently reviews actual common/FCFS/RR evidence. No verification waiver or marker before actual checks pass.
+Continue in C:\Users\jay92\Documents\Coding Space\CXL\cxl-scheduler. Read docs/RESUME_CLAUDE.md and approved v1.0. Implement M3 only: reusable modular oldest-head selector, conditional32-bit arrival cycle counter, FCFS policy in existing switch_top, independent Python model and actual WSL lint/cocotb tests N4/8/16. Preserve identical common FIFO/output/hold/timing/sink, full105, D16, M1; no extra pipeline/bypass/buffering/debug ports. Verify same-cycle source-ID ties, older-head order, true timestamp wrap by simulation-only internal initialization, reset/stalls/integrity/conservation and TB responses. Use reproducible intended traffic/ready traces for future RR comparison, record backpressure acceptance variation. Update M2's rejection registry: supported FCFS needs strict positive lint, RR/FAI still explicit unsupported until implemented; retain M2 common-control tests. Run milestone checks, repair failures before advancement. One writer, foreground plugin agents, preserve logs/JUnit/config/seed/hash/diff. No spec edits, rat-auto-design, reinitialization, heavy dependencies, commits or PPA. Return after actual M3 tests so Codex reviews before delegating M4.
 ```
 
-Use installed WSL profile via scripts/wsl_env.sh; fail-fast runner is scripts/run_verify.sh. Do not silently use generic make lint, which ignores errors. A programmatic continuation may set supported invocation-local CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 and wait for foreground completion; the initial default600s background ceiling already caused an interruption. No global settings need changing.
+M4 then implements RR with independent model, pointer0, quantum10/fire-only quota, post-edge push/pop occupancy, mandatory expiration advance, stalls preserving actual granted source/context, skip-empty/no bubbles and supplemental quantum1. RR must contain no timestamp bank/cycle counter/oldest selector. Actual N4/8/16 tests gate completion. Full20-seed100000-cycle primary regressions remain required; partial milestone runs must not claim those complete. Review M1-M4 before FAI integration.
 
-Return to Codex with the actual task completion/log path for independent review. FCFS/RR/FAI/PPA remain unrun until that work executes. FastX SSH/account/authentication/library paths remain later execution inputs; common clock/profile values are derived from real pilots, not a new arbitrary Spec question.
+Use native CLI foreground/blocking tasks and supported session-local CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 for programmatic runs; no global permission bypass/settings changes. Actual Linux checks source scripts/wsl_env.sh and use bash scripts/run_verify.sh in WSL. Pure lint, XREJECT, seed override or skipped runs do not count as full functional acceptance. Marker only after actual required checks; no waivers.
+
+Interactive Claude is an available fallback after account availability, from this same repo, using the prompt above. FastX SSH/account/library paths and pilot timing numbers remain later execution prerequisites; no remote/PPA result is claimed.

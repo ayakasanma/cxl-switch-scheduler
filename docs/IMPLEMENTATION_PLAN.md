@@ -28,4 +28,4 @@ Native CLI2.1.289 and installed/enabled plugin0.14.6 verified. A real noninterac
 
 ## Current bounded outcome
 
-M1 completed and independently verified; M2 partial source and lint only. Claude API HTTP429 session-limit block reported reset11:20am Asia/Taipei. M3/M4 and FAI NOT_STARTED. See IMPLEMENTATION_RESULTS.md and RESUME_CLAUDE.md; the original plan remains the authorized continuation scope.
+M1 and M2 completed and independently verified. M2 source:7febabbb67584c0d5df65e8e77394127abfd8422. Claude reached session limit again during final housekeeping; reported reset16:20 Asia/Taipei. M3/M4 and FAI NOT_STARTED. The next controlled task is M3 FCFS, then M4 RR; original approved plan persists.

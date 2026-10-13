@@ -4,7 +4,7 @@ Updated2026-10-13 (Asia/Taipei). This is a local execution record, not a recover
 
 ## Continuity
 
-Single existing repository: C:\Users\jay92\Documents\Coding Space\CXL\cxl-scheduler, branch main. Preserved initial scaffold e001b77, authorized WSL setup d1c9d02 and RC1 a518e1e. Approved Spec v1.0 frozen at `1af80967bbc2fb83224f4725c4fb450889e69c62`; reviewed controlled plan c10d19a. Verified M1 checkpoint `d0f2989f20ead8e1866e94e67dfc0ca4d3a0acdb`. Partial M2 remains visible in the working tree; nothing was discarded or recreated.
+Single existing repository: C:\Users\jay92\Documents\Coding Space\CXL\cxl-scheduler, branch main. Preserved initial scaffold e001b77, authorized WSL setup d1c9d02 and RC1 a518e1e. Approved Spec v1.0 frozen at `1af80967bbc2fb83224f4725c4fb450889e69c62`; reviewed controlled plan c10d19a. Verified M1 checkpoint `d0f2989f20ead8e1866e94e67dfc0ca4d3a0acdb`. M2 is now verified/committed at `7febabbb67584c0d5df65e8e77394127abfd8422`; nothing was discarded or recreated.
 
 Baseline full105, N4/8/16, D16, M1 output, TB responses, FCFS/RR10/Main FAI nine configurations. Q1-Q3 and Option A are approved; Algorithm-2 is a separately selected supplement. Commercial DC/PT/SAED32 stays on FastX; local checks use installed WSL Verilator/cocotb.
 
@@ -17,8 +17,8 @@ Baseline full105, N4/8/16, D16, M1 output, TB responses, FCFS/RR10/Main FAI nine
 | Native Claude/plugin preflight | PASS | CLI2.1.289, RAT0.14.6, frozen-spec read/write/WSL commands succeeded noninteractively. |
 | RAT Phase4/5 delegation | ACTUALLY_INVOKED | uarch-to-verify-orchestrator -> serial rtl-coder/testbench-dev; prompts/transcripts/diffs retained. |
 | Common descriptor/FIFO | COMPLETE_M1 |20 Python +90 cocotb per full run; strict TS_EN0/1 lint; independent Codex rerun PASS. |
-| Common hold/output | IN_PROGRESS_BLOCKED | Initial source; lint N4/8/16 PASS, functional tests NOT_RUN. |
-| Shared switch_top | IN_PROGRESS_BLOCKED | Shell; missing aliases, unsupported policies, no integrated functional result. |
+| Common hold/output | COMPLETE_M2 |367 tests PASS, strict lint, independent Codex full rerun; logs/review preserved. |
+| Shared switch_top | SHELL_VERIFIED | Existing aliases/wiring and explicit unsupported-policy rejection checked; actual policy simulation pending. |
 | FCFS/model | NOT_STARTED | Resume after M2 tests pass. |
 | RR/model | NOT_STARTED | Resume after FCFS milestone. |
 | Main FAI/model | NOT_STARTED | Review common/FCFS/RR before integration. |
@@ -26,7 +26,7 @@ Baseline full105, N4/8/16, D16, M1 output, TB responses, FCFS/RR10/Main FAI nine
 | Policy/integrated randomized verification | NOT_RUN | Full seed matrix and FAI windows pending. |
 | FastX/synthesis/STA/power | NOT_VERIFIED / NOT_RUN | No actual remote scheduler result. |
 
-Claude account HTTP429 session limit stopped M2; reported reset11:20am Asia/Taipei. This is an external execution blocker, not a Spec approval question. No Codex-generated replacement RTL. Exact continuation in docs/RESUME_CLAUDE.md.
+M2 completed after the requested continuation. Claude again hit its account session limit, reporting reset16:20 Asia/Taipei; M3/M4 remain NOT_STARTED. Codex did not replace Claude authorship. Earlier missing-alias review was incorrect and is retracted (aliases exist in M1 commit). Continue from M3 using docs/RESUME_CLAUDE.md.
 
 ## Nine primary synthesis configurations
 
