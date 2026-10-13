@@ -1,6 +1,6 @@
 # Project Status
 
-**Specification:** Spec v1.0 APPROVED,2026-10-13, Project owner, Option A. Frozen commit recorded after commit.
+**Specification:** Spec v1.0 APPROVED,2026-10-13, Project owner, Option A. Frozen specification commit: `1af80967bbc2fb83224f4725c4fb450889e69c62`.
 
 **Architecture approval:** APPROVED v1.0
 

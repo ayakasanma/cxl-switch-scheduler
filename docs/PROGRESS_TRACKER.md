@@ -49,3 +49,5 @@ Reports stating that FCFS/RR were already implemented or verified are not local 
 ## Current controlled implementation assignment
 
 At freeze, all implementation is still NOT_STARTED and scheduler checks/PPA NOT_RUN. Assign Claude RTL Agent Team sequential milestones: common FIFO/descriptor, common hold/output, FCFS/model, RR/model. Codex independently reviews before FAI integration. No concurrent conflicting writes. FAI and supplement are approved later milestones, not implemented yet. Any claim of progress below requires actual logs/files/test evidence.
+
+Frozen approved specification: `1af80967bbc2fb83224f4725c4fb450889e69c62`. Implementation evidence follows separately.
