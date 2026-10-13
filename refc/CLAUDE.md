@@ -1,6 +1,6 @@
 # C Reference Model
 
-Project override: Spec v1.0 RC restores independent Python reference models for each policy. This directory remains reserved; no model is implemented until explicit approval. The C11/DPI-C conventions below are inactive imported examples, not a project requirement. Models must follow the cycle-level RC independently rather than copy future RTL. No SystemC installation is required for this baseline.
+Project override: approved Spec v1.0 requires independent Python cycle-level models. The verified FIFO model now exists in cxl_model/; FCFS/RR/FAI models are NOT_STARTED. C11/DPI-C conventions below remain inactive imported examples. Preserve serial Claude authorship and real WSL verification; no SystemC installation is required.
 
 ## Standards
 

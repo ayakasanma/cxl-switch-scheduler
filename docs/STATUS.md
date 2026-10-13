@@ -1,41 +1,40 @@
 # Project Status
 
-**Specification:** Spec v1.0 APPROVED,2026-10-13, Project owner, Option A. Frozen specification commit: `1af80967bbc2fb83224f4725c4fb450889e69c62`.
+Updated2026-10-13 (Asia/Taipei). Approved Spec v1.0: `1af80967bbc2fb83224f4725c4fb450889e69c62`; Project owner, Option A. Verified M1 source checkpoint: `d0f2989f20ead8e1866e94e67dfc0ca4d3a0acdb`. Existing repo/toolchain preserved.
 
-**Architecture approval:** APPROVED v1.0
+## Current execution state
 
-**RTL implementation gate:** OPEN — controlled Claude Code milestones, tests and independent review required
+Claude RTL Agent Team is the implementer/verifier; Codex independently reviews. M1 completed. M2 stopped on actual Claude API HTTP429 session limit; CLI reports reset at11:20am (Asia/Taipei). No Codex replacement RTL and no advancement to M3/M4/FAI. See IMPLEMENTATION_RESULTS.md, RESUME_CLAUDE.md and reviews/phase-4-rtl/codex-common-review.md.
 
-## RTL implementation
-
-At specification freeze every implementation item remains NOT_STARTED. The approved common framework and policies now authorize controlled implementation; completion requires actual files and verification evidence.
-
-| Item | Status | Evidence / blocker |
+| Milestone | State | Observed evidence / remaining work |
 | --- | --- | --- |
-| FCFS scheduler RTL | NOT_STARTED | Timestamp/head/tie/modular semantics restored; authorized; implementation not started at freeze. |
-| RR scheduler RTL | NOT_STARTED | Quantum10/fire semantics restored; approved pointer/turn rules; implementation not started at freeze. |
-| FAI-inspired scheduler RTL | NOT_STARTED | Main state/threshold/window contract restored; approved Main/Algorithm-2 rules; implementation not started at freeze. |
-| Switch RTL and scheduler integration | NOT_STARTED | N4/8/16,D16,M1,full105/common FIFO/handshake specified; approved; implementation not started at freeze. |
-| Shared types/interfaces | NOT_STARTED | Approved full105 descriptor and MSB-first packing; not implemented at freeze. |
-| Queue/buffer RTL | NOT_STARTED | Common per-source D16 FIFO, no bypass, occupancy-based readiness; approved; implementation not started at freeze. |
-| Arbitration/support control RTL | NOT_STARTED | Fire/stall/cycle contract specified; implementation authorized but not started at freeze. |
-| Extra instrumentation RTL, if required | NOT_STARTED | No additional telemetry required or implemented; TB measurement separate. |
+| M1 descriptor package/shared FIFO | COMPLETE_M1 | Strict TS_EN0/1 lint;20 Python +90 cocotb tests,5 seeds509..513; no failures/errors/skips. Claude full runs and independent Codex rerun agree. |
+| M2 common hold/output controller | IN_PROGRESS_BLOCKED | Initial source preserved; Codex strict lint N4/8/16 PASS. Cocotb NOT_RUN. |
+| M2 shared switch_top | IN_PROGRESS_BLOCKED | Shell preserved, all policies explicitly unsupported. Missing fifo_count_t/ts_t aliases must be resolved; no top functional verification. |
+| M3 FCFS/model | NOT_STARTED | No scheduler or independent FCFS model. |
+| M4 RR/model | NOT_STARTED | No scheduler or independent RR model. |
+| Main FAI/model | NOT_STARTED | Frozen previous-class hysteresis; implementation awaits common/FCFS/RR review. |
+| Algorithm-2/model | NOT_STARTED | Approved separate target-priority interpretation, not substituted into Main. |
+| Integrated switch/random regression | NOT_STARTED | N4/8/16 policy tests and full seed matrix still pending. |
+| TB response/tag tracking | NOT_STARTED | FIFO scoreboard exists; integrated response scoreboard does not. |
+| Additional instrumentation/extensions | NOT_STARTED | Optional/deferred; no additional RTL authorized implicitly. |
 
 ## Verification and evaluation
 
-| Item | Status | Evidence / blocker |
+| Check | State | Scope |
 | --- | --- | --- |
-| Independent Python policy models | NOT_STARTED | Required by approved v1.0; approved; implementation not started at freeze. |
-| Directed and randomized testbenches | NOT_STARTED | Approved v1.0 requires directed cases,20 seeds/config and FAI stress/production windows; none implemented. |
-| Scheduler simulation regression | NOT_RUN | No scheduler RTL or testbench exists. |
-| Project lint/compile checks | NOT_RUN | No project RTL exists. |
-| Formal verification, if required | NOT_RUN | Scope and tool availability pending. |
-| CDC verification, if later required | NOT_RUN | OPTIONAL_OR_DEFERRED; the specified baseline is single-clock, with no CDC boundary. |
-| Project synthesis | NOT_RUN | Approved RTL, constraints, and verified FastX access required. |
-| Project static timing analysis | NOT_RUN | Synthesis output, constraints, and verified FastX access required. |
-| Scheduler policy comparison and PPA | NOT_RUN | Approved workloads/metrics and successful project runs required. |
+| Shared FIFO lint/cocotb/model tests | PASS_M1 | Independent Codex full rerun: artifacts/implementation/M1/20261013T004258Z_375;110 tests,13 steps, zero failure/error/skip. |
+| Partial hold-controller lint | PASS_LINT_ONLY | artifacts/independent/m2/lint-hold-n4/n8/n16.log; no functional pass implied. |
+| Output hold/top/policy simulation | NOT_RUN | M2 unfinished; policies not implemented. |
+| Full180-run primary regression | NOT_RUN | Including FCFS/RR120 long runs; M1 unit seeds are separate. |
+| FAI stress/production windows | NOT_RUN | No FAI RTL/model. |
+| Formal/CDC/SystemC/UVM | NOT_RUN | Optional/deferred; single clock needs no CDC baseline. |
+| FastX access/preflight | NOT_VERIFIED | SSH/account/authentication/library paths not supplied. |
+| Scheduler synthesis/STA/power/PPA | NOT_RUN | No project remote invocation or numerical result. |
 
-No project performance, correctness, synthesis, STA, power, or area results have been produced.
+First trial failures were verification-harness issues: redundant parameter overrides produced unused-package-parameter lint warnings; cocotb per-test derived seed was incorrectly compared to the global seed. Claude corrected these and full runs passed with zero warnings/no suppression. Expected negative/mutation checks are recorded separately; they do not indicate a failing final FIFO. The CLI600s wait ceiling interrupted the first authoring run, then supported invocation-local lifetime configuration repaired it. The later account quota block remains unresolved.
+
+Architecture approval is complete. Implementation acceptance remains gated by actual tests and independent review. The full common-framework review before FAI is NOT_COMPLETE because M2-M4 are unfinished. No unresolved correctness-critical Spec contradiction was discovered; incomplete code and missing execution prerequisites are not new owner architecture decisions.
 
 ## Documentation and setup record
 
@@ -44,9 +43,9 @@ No project performance, correctness, synthesis, STA, power, or area results have
 | `specs/CXL_SPEC.md` | APPROVED v1.0 — Q1–Q3, Option A and common framework frozen; no completion claim. |
 | `specs/DECISIONS.md` | Five required provenance/review categories; Q1–Q3 isolate real missing details. Final explicit approved; implementation not started at freeze. |
 | `docs/SPEC_REVIEW.md` | Source reconciliation, limitations, document-level checks and recommended defaults; not an RTL test/report. |
-| `docs/PROGRESS_TRACKER.md` | Created from local evidence/STATUS; prior file did not exist. No scheduler milestone completed. |
+| `docs/PROGRESS_TRACKER.md` | Created from local evidence/STATUS; prior file did not exist. M1 is now complete; remaining policy/integration work is separate. |
 | `docs/phase-2-architecture/architecture.md` | Approved common framework/policy contract; no implementation claim. |
-| `docs/STATUS.md` | Initial status record; implementation remains NOT_STARTED. |
+| `docs/STATUS.md` | Actual milestone/check record updated after Claude and Codex execution. |
 | RTL Agent Team plugin | Installed and enabled, version 0.14.6; verified during environment preparation. |
 | `/rtl-agent-team:rat-setup` | INITIAL_AUDIT_COMPLETED — invoked through Claude Code after reauthentication, pre-install verdict NOT READY. No ready marker/global deployment. The later authorized WSL installation is recorded separately below. |
 | `/rtl-agent-team:rat-init-project` | SCAFFOLD_DEPLOYED — invoked through Claude Code; directories, local coding/verification rules, guides, filelist/Makefiles and wrappers deployed. Generic SV module intentionally omitted. One optional diagram-rule write was denied as sensitive; see `docs/SETUP.md`. |
@@ -57,14 +56,10 @@ The user reports that a standalone registered-adder synthesis/STA smoke test pas
 
 ## Infrastructure verification
 
-The read-only environment audit ran on Windows and Ubuntu WSL. Remote orchestration passed nine local unit tests, Python syntax checks, and Bash syntax validation; Tcl checks used mocks rather than DC/PT. These are setup checks, not scheduler verification. No SSH, synthesis, or STA command was executed. All scheduler checks above remain NOT_RUN.
+The read-only environment audit ran on Windows and Ubuntu WSL. Remote orchestration passed nine local unit tests, Python syntax checks, and Bash syntax validation; Tcl checks used mocks rather than DC/PT. These are setup checks, not scheduler verification. No SSH, synthesis, or STA command was executed. Scheduler-policy checks remain NOT_RUN; shared FIFO checks are recorded separately above.
 
 The authorized lightweight WSL profile now passed version/pip/venv/runtime checks, Verilator lint, Verible lint, and real Verilator/cocotb VPI compilation and execution. One generic temporary eight-bit wire testcase passed with six data patterns, seed509, and no skipped tests. The actual embedded Python3.12.3 used the dedicated venv. The fixture and build were removed automatically. These infrastructure results do not complete scheduler verification; full RAT SystemC/CDC/formal dependencies remain outside the selected profile.
 
-## Next gate
+## Next milestone
 
-Spec v1.0 is approved; verify Claude frozen-spec/tool permissions, implement and test controlled milestones, then independently review common framework before FAI integration. No nine PPA sweep before integrated verification.
-
-## Current controlled implementation assignment
-
-At freeze, all implementation is still NOT_STARTED and scheduler checks/PPA NOT_RUN. Assign Claude RTL Agent Team sequential milestones: common FIFO/descriptor, common hold/output, FCFS/model, RR/model. Codex independently reviews before FAI integration. No concurrent conflicting writes. FAI and supplement are approved later milestones, not implemented yet. Any claim of progress below requires actual logs/files/test evidence.
+Resume Claude M2 after account availability: finish shared top/types, lint and cocotb hold/integration tests; then serial FCFS/model and RR/model. Preserve failures and repair before advancing. Codex independently reviews those actual results before FAI. FastX/PPA remains a later gate.

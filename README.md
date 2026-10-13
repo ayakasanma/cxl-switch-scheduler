@@ -2,7 +2,7 @@
 
 UIUC ECE509 CXL-inspired Switch Scheduler development environment.
 
-**Spec v1.0 is APPROVED by Project owner on 2026-10-13 (Asia/Taipei).** Baseline: N=4/8/16, D16, M1, full105, equal-cost atomic service and TB-only responses. Main FAI retains previous-class hysteresis; Algorithm-2 is a separate approved supplement. At freeze all RTL/models/tests are NOT_STARTED and PPA NOT_RUN.
+**Spec v1.0 is APPROVED by Project owner on 2026-10-13 (Asia/Taipei).** Baseline: N=4/8/16, D16, M1, full105, equal-cost atomic service and TB-only responses. Main FAI retains previous-class hysteresis; Algorithm-2 is a separate approved supplement. At freeze all RTL/models/tests were NOT_STARTED. Shared descriptor/FIFO M1 is now verified; M2 is partial and blocked by Claude account quota. FCFS/RR/FAI and all PPA remain unrun; see [actual results](docs/IMPLEMENTATION_RESULTS.md) and [continuation](docs/RESUME_CLAUDE.md).
 
 Start with [specification](specs/CXL_SPEC.md), [approval](specs/APPROVAL.md), [decisions](specs/DECISIONS.md), [source review](docs/SPEC_REVIEW.md), [progress](docs/PROGRESS_TRACKER.md) and [status](docs/STATUS.md). [Architecture](docs/phase-2-architecture/architecture.md) records the common contract. Claude RTL Agent Team implements and verifies; Codex independently reviews. First common blocks, FCFS and RR, with WSL lint/cocotb after each milestone and review before FAI integration. No rat-auto-design or unverified PPA claims.
 
@@ -22,9 +22,9 @@ Start with [specification](specs/CXL_SPEC.md), [approval](specs/APPROVAL.md), [d
 | Directory | Purpose |
 | --- | --- |
 | `specs/` | Specification review, decisions, approved specification record. |
-| `rtl/` | Future approved RTL; currently documentation/templates only. |
-| `sim/` | Future simulation/regression artifacts. |
-| `refc/` | Future approved reference model. |
+| `rtl/` | Shared FIFO implemented/verified; hold/top partial; policy RTL pending. |
+| `sim/` | Verified FIFO cocotb; integrated/policy regression pending. |
+| `refc/` | Independent Python FIFO model; policy models pending. |
 | `bfm/` | Reserved bus-functional model space. |
 | `syn/` | Synthesis orchestration/templates. |
 | `sta/` | PrimeTime analysis templates. |

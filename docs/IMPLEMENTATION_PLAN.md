@@ -25,3 +25,7 @@ FastX SSH/account/library path and pilot numerical constraints remain pending. N
 ## Observed preflight result
 
 Native CLI2.1.289 and installed/enabled plugin0.14.6 verified. A real noninteractive session read frozen approval/spec/AGENTS, confirmed commit, wrote the ignored probe file and successfully ran WSL setup_wsl.sh --check. Exit0, no permission denials. Focused Phase4/5 skills and plugin agent types were visible. Preflight did not generate RTL or count as scheduler verification.
+
+## Current bounded outcome
+
+M1 completed and independently verified; M2 partial source and lint only. Claude API HTTP429 session-limit block reported reset11:20am Asia/Taipei. M3/M4 and FAI NOT_STARTED. See IMPLEMENTATION_RESULTS.md and RESUME_CLAUDE.md; the original plan remains the authorized continuation scope.
