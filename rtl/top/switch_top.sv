@@ -15,13 +15,12 @@
 // Flattened ports: source h occupies bit h of i_in_valid/o_in_ready and bits
 // [h*105 +: 105] of i_in_desc.
 //
-// MILESTONE M2 STATUS: common shell only. The per-source FIFOs and the shared hold controller are
-// instantiated and connected; NO policy is implemented and the shared arrival counter is absent.
-// Every POLICY value (0..3 and any unknown encoding) fails elaboration with an explicit $fatal in
-// the policy slot below; there is no default, dummy or pass-through scheduler, so this top cannot
-// be simulated or synthesized yet. Lint of this file is a parse/type-resolution check that ends
-// in that intentional rejection; it is not functional verification. FCFS and RR are added by
-// milestones M3/M4, the FAI interpretations only after the common-architecture review.
+// MILESTONE M3 STATUS: POLICY_FCFS (POLICY=0) is implemented: the shared 32-bit arrival cycle
+// counter (policy slot part A, gen_arrival_ts.arrival_cnt_q) and the common oldest-eligible-head
+// selector cxl_fcfs_sel (policy slot part B, gen_policy_fcfs.u_fcfs_sel). POLICY_RR (M4) and both
+// FAI interpretations (only after the common-architecture review) are NOT implemented: those
+// POLICY values, and any unknown encoding, still fail elaboration with an explicit $fatal in the
+// policy slot below. There is no default, dummy or pass-through scheduler.
 module switch_top #(
   parameter int unsigned N_SRC  = 4,
   parameter int unsigned POLICY = 0
@@ -177,8 +176,23 @@ module switch_top #(
   // --- Policy slot part A: shared arrival metadata (FCFS / FAI only) ---
   generate
     if (L_TS_EN) begin : gen_arrival_ts
-      // The shared free-running cycle counter that drives arrival_ts belongs to milestone M3.
-      // It is intentionally absent: arrival_ts has no driver until it is added here.
+      // Shared free-running arrival cycle counter (spec 6, spec 5 reset). Synchronous active-low
+      // reset to 0; +1 on every non-reset edge, including output stalls; natural 32-bit wrap.
+      // arrival_ts is the current (pre-edge) value, so every push of a cycle stores the same
+      // timestamp. Stable hierarchical name for simulation-only access:
+      //   switch_top.gen_arrival_ts.arrival_cnt_q
+      // There is no synthesized preload/debug port.
+      ts_t arrival_cnt_q;
+
+      assign arrival_ts = arrival_cnt_q;
+
+      always_ff @(posedge clk) begin
+        if (!rst_n) begin
+          arrival_cnt_q <= '0;
+        end else begin
+          arrival_cnt_q <= arrival_cnt_q + 1'b1;
+        end
+      end
     end else begin : gen_no_arrival_ts
       // No arrival counter and no timestamp storage. The FIFOs ignore i_in_ts when TS_EN=0.
       assign arrival_ts = '0;
@@ -189,7 +203,29 @@ module switch_top #(
   generate
     case (POLICY)
       L_POLICY_FCFS: begin : gen_policy_fcfs
-        $fatal(1, "switch_top: policy POLICY_FCFS (POLICY=%0d) is not implemented", POLICY);
+        // FCFS: the oldest valid FIFO head wins, ascending source ID on equal timestamps (spec 6).
+        // The candidate is a combinational function of beginning-of-cycle head state only.
+        // Policy-slot inputs FCFS does not consume, reduced into a deliberately unused net
+        // (same idiom as cxl_desc_fifo gen_no_ts):
+        //   fifo_count : FCFS needs only head presence, not occupancy
+        //   push       : arrival order is carried entirely by the stored timestamps
+        //   fire       : FCFS keeps no service/quota accounting
+        //   grant_ctx  : FCFS uses no grant context (cand_ctx is constant 0)
+        //   grant_held : FCFS state is unaffected by a held grant (no per-grant state)
+        logic unused_fcfs;
+
+        assign cand_ctx    = '0;
+        assign unused_fcfs = &{1'b0, fifo_count, push, fire, grant_ctx, grant_held};
+
+        cxl_fcfs_sel #(
+          .N_SRC (N_SRC),
+          .TS_W  (L_TS_W)
+        ) u_fcfs_sel (
+          .i_eligible (head_valid),
+          .i_head_ts  (head_ts),
+          .o_valid    (cand_valid),
+          .o_source   (cand_source)
+        );
       end
       L_POLICY_RR: begin : gen_policy_rr
         $fatal(1, "switch_top: policy POLICY_RR (POLICY=%0d) is not implemented", POLICY);

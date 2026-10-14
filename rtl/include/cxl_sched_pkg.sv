@@ -29,6 +29,7 @@ package cxl_sched_pkg;
   // --- Types derived from the storage constants (shared by switch_top and the policy slot) ---
   typedef logic [$clog2(L_FIFO_DEPTH+1)-1:0] fifo_count_t;  // per-source occupancy, 0..D
   typedef logic [L_TS_W-1:0]                 ts_t;          // arrival timestamp
+  typedef logic [L_DESC_W-1:0]               desc_vec_t;    // flat 105-bit descriptor vector
 
   // --- Descriptor: first member is the most significant, so desc_t is bit-identical to a
   //     logic [L_DESC_W-1:0] vector using the slices above ---
