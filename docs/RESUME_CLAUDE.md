@@ -1,6 +1,10 @@
 # Resume the controlled Claude RTL workflow
 
-Current blocker: Claude Code account session limit, reported next reset2026-10-13 at16:20 (Asia/Taipei). M2 is complete despite the final orchestration API interruption. The user chose to ask Codex to resume after availability; no recurring/automatic task is scheduled. Reauthentication is not requested.
+Current checkpoint: resumed2026-10-15 (Asia/Taipei). Native Claude Code2.1.299 and RTL Agent Team0.14.6 are installed; frozen-spec access, ignored artifact write permission and WSL checks passed. Two fresh native Phase4/5 sessions stopped with API `invalid_request` / `[reasoning_extraction]` before implementation. No RTL/model/test change or new scheduler test resulted. This is not a newly observed quota or login failure; the2026-10-13 reset time is historical.
+
+The user settings currently route Claude requests through a localhost proxy, with custom model mapping and authentication configuration. `claude auth status` reports a logged-in OAuth account, but the invocation also warns that another authentication source takes precedence. No credential values were printed or changed. Codex asked which route to use next: an invocation-only official OAuth route, retain the proxy after the owner repairs it, or interactive Claude execution. Global configuration is preserved. Do not silently reroute, waive verification, or replace Claude with Codex-authored RTL. Logs and clean source/hash/diff evidence: `.setup-logs/implementation/resume-20261015/blocked-checkpoint/`.
+
+M2 remains complete despite the earlier final orchestration API interruption. No recurring/automatic task is scheduled. Reauthentication is not requested absent a real authentication error.
 
 Approved frozen Spec v1.0:1af80967bbc2fb83224f4725c4fb450889e69c62. M1 source:d0f2989f20ead8e1866e94e67dfc0ca4d3a0acdb. Completed M2 source:7febabbb67584c0d5df65e8e77394127abfd8422. Preserve this existing repo and installed WSL/toolchain. No new Spec approval is needed.
 

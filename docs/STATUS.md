@@ -1,10 +1,10 @@
 # Project Status
 
-Updated2026-10-13 (Asia/Taipei). Approved Spec v1.0: `1af80967bbc2fb83224f4725c4fb450889e69c62`; Project owner, Option A. Verified M1 source checkpoint: `d0f2989f20ead8e1866e94e67dfc0ca4d3a0acdb`. Verified M2 source checkpoint: `7febabbb67584c0d5df65e8e77394127abfd8422`. Existing repo/toolchain preserved.
+Updated2026-10-15 (Asia/Taipei). Approved Spec v1.0: `1af80967bbc2fb83224f4725c4fb450889e69c62`; Project owner, Option A. Verified M1 source checkpoint: `d0f2989f20ead8e1866e94e67dfc0ca4d3a0acdb`. Verified M2 source checkpoint: `7febabbb67584c0d5df65e8e77394127abfd8422`. Existing repo/toolchain preserved.
 
 ## Current execution state
 
-Claude RTL Agent Team remains the implementer/verifier; Codex independently reviews. M1 and M2 completed, with actual full WSL tests and Codex independent review/rerun. Claude account session limit interrupted the final orchestration housekeeping; it reports the next reset at16:20 (Asia/Taipei) on2026-10-13. M3 FCFS and M4 RR were not started; no Codex replacement RTL. The user prefers asking Codex to continue after quota availability. See RESUME_CLAUDE.md.
+Claude RTL Agent Team remains the implementer/verifier; Codex independently reviews. M1 and M2 completed, with actual full WSL tests and Codex independent review/rerun. On2026-10-15 Codex actually invoked the installed Phase4/5 workflow twice in fresh native sessions. Frozen-spec/read/write/WSL preflight passed, but API invalid_request / reasoning_extraction stopped agents before any RTL/model/test change. The configured localhost proxy route is preserved pending the owner's route preference. No new quota reset or authentication failure was observed; October13 quota messages are historical. M3 FCFS and M4 RR remain NOT_STARTED; no Codex replacement RTL. See RESUME_CLAUDE.md.
 
 | Milestone | State | Observed evidence / remaining work |
 | --- | --- | --- |
@@ -32,9 +32,9 @@ Claude RTL Agent Team remains the implementer/verifier; Codex independently revi
 | FastX access/preflight | NOT_VERIFIED | SSH/account/authentication/library paths not supplied. |
 | Scheduler synthesis/STA/power/PPA | NOT_RUN | No project remote invocation or numerical result. |
 
-First trial failures were verification-harness issues: redundant parameter overrides produced unused-package-parameter lint warnings; cocotb per-test derived seed was incorrectly compared to the global seed. Claude corrected these and full runs passed with zero warnings/no suppression. Expected negative/mutation checks are recorded separately; they do not indicate a failing final FIFO. The CLI600s wait ceiling interrupted the first authoring run, then supported invocation-local lifetime configuration repaired it. That earlier quota block was overcome by the user-requested continuation. The new reported account reset is16:20; M2 completed before it.
+First trial failures were verification-harness issues: redundant parameter overrides produced unused-package-parameter lint warnings; cocotb per-test derived seed was incorrectly compared to the global seed. Claude corrected these and full runs passed with zero warnings/no suppression. Expected negative/mutation checks are recorded separately; they do not indicate a failing final FIFO. The CLI600s wait ceiling interrupted the first authoring run, then supported invocation-local lifetime configuration repaired it. That earlier quota block was overcome by the user-requested continuation. The then-reported account reset was16:20 on2026-10-13; M2 completed before it. It is not a current reset estimate.
 
-Architecture approval is complete. Implementation acceptance remains gated by actual tests and independent review. The full common-framework review before FAI is NOT_COMPLETE because M3-M4 are unfinished. No unresolved correctness-critical Spec contradiction was discovered. The earlier missing-alias finding was erroneous: aliases already existed in d0f2989, and the review is corrected. Account availability and FastX inputs are execution prerequisites.
+Architecture approval is complete. Implementation acceptance remains gated by actual tests and independent review. The full common-framework review before FAI is NOT_COMPLETE because M3-M4 are unfinished. No unresolved correctness-critical Spec contradiction was discovered. The earlier missing-alias finding was erroneous: aliases already existed in d0f2989, and the review is corrected. Resolving the current Claude API/route blocker and FastX inputs are execution prerequisites.
 
 ## Documentation and setup record
 
@@ -62,6 +62,6 @@ The authorized lightweight WSL profile now passed version/pip/venv/runtime check
 
 ## Next milestone
 
-After Claude account availability, resume M3 FCFS with shared modular oldest-head selector/arrival counter, independent Python model and N4/8/16 switch tests; then M4 RR/model/quantum tests. Update M2's obsolete rejection expectations when each policy is actually supported. Repair failed tests before advancement. Codex independently reviews common/FCFS/RR before FAI. FastX/PPA stays NOT_RUN.
+After resolving the current Claude API/route blocker, resume M3 FCFS with shared modular oldest-head selector/arrival counter, independent Python model and N4/8/16 switch tests; then M4 RR/model/quantum tests. Update M2's obsolete rejection expectations when each policy is actually supported. Repair failed tests before advancement. Codex independently reviews common/FCFS/RR before FAI. FastX/PPA stays NOT_RUN.
 
 Latest M1 recheck: artifacts/implementation/M1/20261013T062852Z_2130,127 tests PASS (same90 FIFO cocotb +37 shared model tests; original M1 had20 model tests). No FIFO RTL/test change or extra FIFO coverage is inferred from the increased Python count.
