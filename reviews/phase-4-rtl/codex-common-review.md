@@ -1,6 +1,6 @@
 # Codex independent common-framework review
 
-Reviewer: Codex,2026-10-13 (Asia/Taipei). Authority: approved v1.0 at 1af80967bbc2fb83224f4725c4fb450889e69c62. Scope: actual Claude-authored M1 and partial M2; not a review of unimplemented FCFS/RR/FAI.
+Reviewer: Codex,2026-10-13 (Asia/Taipei). Authority: approved v1.0 at 1af80967bbc2fb83224f4725c4fb450889e69c62. Scope: completed Claude-authored M1/M2 and October15 partial M3 RTL; no review of unimplemented RR/FAI.
 
 ## M1 verdict: PASS_M1
 
@@ -18,6 +18,16 @@ Correction to prior review: the claimed missing fifo_count_t/ts_t aliases were a
 
 ## Remaining gate
 
-M3 FCFS/model and M4 RR/model are NOT_STARTED. switch_top still deliberately refuses every policy; no baseline switch simulation is claimed. Common-framework acceptance before FAI remains NOT_COMPLETE until FCFS/RR independent models, N4/8/16 integration and required directed/random checks pass. No new correctness-critical Spec contradiction or owner architecture decision found.
+M3 FCFS RTL is now PARTIAL_RTL_LINT; its independent model/cocotb/runner remain NOT_STARTED. M4 RR/model is NOT_STARTED. switch_top supports FCFS0 at elaboration and still refuses RR/FAI; no baseline switch simulation is claimed. Common-framework acceptance before FAI remains NOT_COMPLETE until FCFS/RR independent models, N4/8/16 integration and required directed/random checks pass. No new correctness-critical Spec contradiction or owner architecture decision found.
 
-M3 must implement actual FCFS while retaining common timing/storage and update the M2 rejection registry so the supported FCFS branch receives strict positive lint instead of an obsolete rejection expectation. RR/FAl remain explicitly unsupported until their own milestones. M4 must omit all unused timestamp storage/counter/selector, preserve post-edge occupancy and held actual-fire accounting, and verify quantum10/quantum1. No synthesis/STA/power result is implied by M2.
+M3 must complete actual FCFS functional verification while retaining common timing/storage and update the M2 rejection registry so the supported FCFS branch receives strict positive lint instead of an obsolete rejection expectation. RR/FAl remain explicitly unsupported until their own milestones. M4 must omit all unused timestamp storage/counter/selector, preserve post-edge occupancy and held actual-fire accounting, and verify quantum10/quantum1. No synthesis/STA/power result is implied by M2.
+
+## October15 M3 static review: LINT_ONLY, functional gate open
+
+Partial Claude-authored source99124df75bf28532760601414c62f4f376fc6b6c reviewed by Codex after the repaired-proxy run. Balanced comparator tree has valid-mask propagation and contiguous source ranges; right wins only when valid and left absent or right strictly older by unsigned width-limited subtraction. Ties retain the left, hence smallest source ID. Under the approved outstanding-age half-range bound this matches absolute arrival order. Invalid timestamps do not defeat eligible heads. This reasoning is static review, not a simulated wrap result.
+
+The optional counter resets0 and advances every non-reset edge, including idle/stalls; FIFOs capture its pre-edge value. The same existing FIFO and common hold controller serve FCFS; their files/ports/behavior are unchanged. No extra storage stage, bypass or debug port. The added descriptor-vector type alias has no hardware state and enables standalone-selector strict lint without warning suppression. Independent strict selector/top lint at N4/8/16 passes six configurations; logs/audit artifacts/independent/m3/lint/.
+
+No correctness-critical source contradiction was found in this bounded static review. Functional acceptance is NOT_COMPLETE: no independent FCFS model, producer/response scoreboard, cocotb/real-wrap/random test or primary60-run regression exists. Testbench-dev was interrupted before writing by HTTP429 weekly quota, reported reset2026-10-15 at15:00 Asia/Taipei. func-verifier was not invoked. No marker waiver or failed-test bypass.
+
+Known integration bookkeeping issue: M2 runner still expects FCFS rejection despite its now-supported branch; the next Claude testbench task must update this to positive lint and preserve actual common-control cases and RR/FAI rejection diagnostics. M3's runner entry still correctly refuses unimplemented verification. Historical M1/M2 test counts are not new M3 evidence. Resume verification before RR; common-framework acceptance before FAI remains NOT_COMPLETE. See docs/phase-5-verification/M3-results.md and docs/RESUME_CLAUDE.md.
