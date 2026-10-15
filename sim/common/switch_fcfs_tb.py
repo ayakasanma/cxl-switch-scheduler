@@ -27,7 +27,13 @@ Independent layers on EVERY cycle of EVERY test:
    or duplication, per-source order, fire wait >= 1 (no bypass);
 4. TB-only tagged responses (``tag_response.TagResponder``): each fire issues one outstanding
    (epoch, tag); responses return after seeded random delays (reordered) and must match exactly one
-   outstanding request exactly once. The responder never drives the DUT.
+   outstanding request exactly once. The responder never drives the DUT;
+5. spec 4 input (producer) hold from the OBSERVED input pins (``input_hold.InputHoldChecker``):
+   once in_valid[h]=1 is refused (in_ready[h]=0) in a non-reset cycle, the next cycle must keep
+   in_valid[h]=1 and all 105 descriptor bits until push or a reset cycle. Unconditional (no switch),
+   on every cycle including measurement -> drain entry, drain and drain completion. ``drain()``
+   keeps exactly these already-offered descriptors driven until they are pushed and offers nothing
+   new (C1 repair).
 """
 
 from __future__ import annotations
@@ -51,6 +57,7 @@ if str(_REPO_ROOT / "refc") not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT / "refc"))
 
 from cxl_model import FcfsSwitchModel  # noqa: E402
+from input_hold import InputHoldChecker  # noqa: E402
 from tag_response import TagResponder  # noqa: E402
 from traffic_trace import Producers, Trace, make_trace, mean, nearest_rank_p99, tag_of  # noqa: E402
 
@@ -188,6 +195,7 @@ class SwitchFcfsTb:
         self.in_reset_run = False
         self.on_fire: Optional[Callable[[int, SbEntry, int], None]] = None
         self.on_reset_drop: Optional[Callable[[int, SbEntry], None]] = None
+        self.in_hold = InputHoldChecker(self.n)  # spec 4 producer hold, always active
         # internal handles (read-only except the counter deposit)
         self.h_cnt = dut.gen_arrival_ts.arrival_cnt_q
         self.h_head_valid = dut.head_valid
@@ -281,6 +289,7 @@ class SwitchFcfsTb:
         await FallingEdge(dut.clk)
         await ReadOnly()
         o = self._sample(rst_n, out_ready, in_valid, in_desc)
+        self._input_hold_check(o)
         self._check_against_model(o)
         self._pin_checks(o, meta or {})
 
@@ -320,6 +329,22 @@ class SwitchFcfsTb:
             i_cand_source=int(self.h_cand_source.value),
             i_counter=int(self.h_cnt.value),
         )
+
+    # ----- layer 5: spec 4 input hold from the observed pins -----------------------------------------
+
+    def _input_hold_check(self, o: Obs) -> None:
+        """Read rst_n / i_in_valid / i_in_desc back from the DUT pins (not the requested values) and
+        step the unconditional producer-hold checker with them."""
+        dut, n = self.dut, self.n
+        pin_rst_n = int(dut.rst_n.value)
+        pin_valid = int(dut.i_in_valid.value)
+        pin_vec = int(dut.i_in_desc.value)
+        pin_desc = [(pin_vec >> (h * DESC_W)) & DESC_MASK for h in range(n)]
+        w = f"cycle {o.cycle} [input pins]"
+        assert pin_rst_n == o.rst_n, f"{w}: rst_n pin {pin_rst_n}, driven {o.rst_n}"
+        assert pin_valid == o.in_valid, f"{w}: i_in_valid pin {pin_valid:#x}, driven {o.in_valid:#x}"
+        assert pin_desc == o.in_desc, f"{w}: i_in_desc pins differ from the driven descriptors"
+        self.in_hold.step(o.cycle, pin_rst_n, pin_valid, o.in_ready, pin_desc)
 
     # ----- layer 1: reference model ----------------------------------------------------------------
 
@@ -531,16 +556,30 @@ class SwitchFcfsTb:
         assert self.cov.pushes == self.total_accepted and self.cov.fires == self.total_delivered
         assert self.resp.issued == self.total_delivered
 
-    async def drain(self, guard_extra: int = 8) -> List[Tuple[int, int]]:
-        """ready=1, no pushes, until every FIFO is empty. Returns [(source, desc)] in fire order."""
+    async def drain(
+        self, guard_extra: int = 8, on_cycle: Optional[Callable[[Obs], None]] = None
+    ) -> List[Tuple[int, int]]:
+        """ready=1 until every FIFO is empty. Returns [(source, desc)] in fire order.
+
+        Inputs (spec 4 producer hold, C1 repair): a descriptor that was offered and refused in the
+        cycle before the drain (and each drain cycle) is kept driven, valid with identical bits,
+        until it is pushed; nothing else is ever offered. Each source owes at most one such push,
+        so the drain is bounded by n * (depth + 1) fire cycles. ``on_cycle`` sees every drain cycle's
+        observation (used by run_trace to account drain-only pushes)."""
         got: List[Tuple[int, int]] = []
-        guard = self.n * self.depth + guard_extra
-        while self.outstanding():
+        guard = self.n * (self.depth + 1) + guard_extra
+        while self.outstanding() or self.in_hold.pending:
             assert guard > 0, "drain did not complete"
             guard -= 1
-            o = await self.cycle(out_ready=1)
+            work = self.outstanding()
+            # A refused offer outside reset means a full FIFO, so there is always work here.
+            assert work > 0, f"cycle {self.cycle_no}: input hold obligation {self.in_hold.pending} with empty FIFOs"
+            o = await self.cycle(push=self.in_hold.obligations(), out_ready=1)
+            if on_cycle is not None:
+                on_cycle(o)
             assert o.fire == 1, f"cycle {o.cycle}: drain cycle without fire (bubble) while work exists"
             got.append((o.out_source, o.out_desc))
+        assert not self.in_hold.pending
         o = await self.cycle(out_ready=1)
         assert o.out_valid == 0 and o.i_head_valid == 0 and o.i_held == 0
         assert o.i_count == [0] * self.n and o.in_ready == self.all_src
@@ -583,20 +622,32 @@ async def run_trace(dut, tb: SwitchFcfsTb, trace: Trace, log_every: int = 0) -> 
     """Replay ``trace`` (intended generation + ready + reset) on the DUT, then drain.
 
     Measurement interval = trace cycles 0..cycles-1 (no warmup). Producers present their oldest
-    pending generated descriptor with valid held until push. At the end of the measurement the
-    producers stop presenting: requests still pending there were generated but never accepted and
-    are reported as such. Drain phase: ready=1 and no pushes until every FIFO is empty, then idle
-    until every TB response has returned. Returns the spec 10 metrics (JSON-ready dict)."""
+    pending generated descriptor with valid held until push. Every measurement metric (push/fire
+    counts and rates over the measured cycles, generation-to-acceptance, generated-but-unaccepted,
+    coverage snapshot) is taken at the measurement boundary and is not changed by the drain.
+
+    Drain phase (C1 repair, spec 4 producer hold; chosen design = "hold the boundary offers, release
+    nothing else"): ready=1. A request that was presented and refused in the last measured cycle
+    (observed pins: in_valid=1, in_ready=0, rst_n=1) stays driven with identical bits until it is
+    pushed; no further producer backlog is ever presented. Those boundary pushes and their fires
+    are accounted separately as drain-only accepts (``drain_only``) and are excluded from every
+    measurement population (rates, measured-accept waits, generation-to-acceptance). Then idle
+    until every TB response has returned (each fired tag, including drain-only ones, exactly once).
+    Returns the spec 10 metrics (JSON-ready dict)."""
     n = tb.n
     prod = Producers(n)
     base = tb.cycle_no  # TB cycle of trace cycle 0
     meas_end = base + trace.cycles  # first drain cycle
     waits_meas: List[int] = []  # accepted in measurement, fired in measurement
     waits_drain: List[int] = []  # accepted in measurement, fired in drain (drain-completed)
+    waits_drain_only: List[int] = []  # accepted in drain (boundary hold), fired in drain
     fires_meas = [0] * n
-    fires_drain = [0] * n
+    fires_drain = [0] * n  # fires in drain of requests accepted during measurement
+    fires_drain_only = [0] * n  # fires of requests accepted only in drain
     pushes_src = [0] * n
+    drain_pushes_src = [0] * n
     gen_to_accept: List[int] = []
+    gen_to_accept_drain: List[int] = []
     dropped_meas = 0
 
     def on_fire(src: int, e: SbEntry, cycle: int) -> None:
@@ -604,9 +655,12 @@ async def run_trace(dut, tb: SwitchFcfsTb, trace: Trace, log_every: int = 0) -> 
         if cycle < meas_end:
             fires_meas[src] += 1
             waits_meas.append(w)
-        else:
+        elif e.accept_cycle < meas_end:
             fires_drain[src] += 1
             waits_drain.append(w)
+        else:
+            fires_drain_only[src] += 1
+            waits_drain_only.append(w)
 
     def on_drop(_src: int, _e: SbEntry) -> None:
         nonlocal dropped_meas
@@ -639,9 +693,33 @@ async def run_trace(dut, tb: SwitchFcfsTb, trace: Trace, log_every: int = 0) -> 
     resp_at_meas_end = len(tb.resp.outstanding)
     backlog = prod.backlog()
     cov_meas = tb.cov.as_dict()
+    # Already-offered, refused requests at the boundary, from the observed pins of the last
+    # measured cycle. They must be the producers' current offers (oldest pending per source).
+    boundary = tb.in_hold.obligations()
+    offers_now = prod.offers()
+    boundary_offers: Dict[int, Tuple[int, int]] = {}
+    for h, d in boundary.items():
+        assert h in offers_now and offers_now[h][1] == d, f"boundary offer of source {h} is not its producer head"
+        boundary_offers[h] = offers_now[h]
+    unoffered_at_boundary = backlog - len(boundary_offers)
+    hold_checked_at_meas_end = tb.in_hold.checked
+
+    def on_drain_cycle(o: Obs) -> None:
+        assert o.cycle >= meas_end
+        for h in range(n):
+            if not (o.in_valid >> h) & 1:
+                continue
+            assert h in boundary_offers and drain_pushes_src[h] == 0, (
+                f"cycle {o.cycle}: drain offered source {h}, which owed no boundary hold"
+            )
+            if (o.push >> h) & 1:
+                rec = prod.accept(h, o.cycle - base)
+                assert (rec.gen_cycle, rec.desc) == boundary_offers[h] and rec.desc == o.in_desc[h]
+                drain_pushes_src[h] += 1
+                gen_to_accept_drain.append(rec.push_cycle - rec.gen_cycle)
 
     drain_start = tb.cycle_no
-    await tb.drain()
+    await tb.drain(on_cycle=on_drain_cycle)
     drain_fire_cycles = tb.cycle_no - drain_start
     resp_wait_start = tb.cycle_no
     await tb.finish()
@@ -650,11 +728,17 @@ async def run_trace(dut, tb: SwitchFcfsTb, trace: Trace, log_every: int = 0) -> 
     measured_cycles = trace.cycles - sum(trace.reset)
     fires_m = sum(fires_meas)
     pushes_m = sum(pushes_src)
-    assert pushes_m == len(prod.accepted)
+    pushes_d = sum(drain_pushes_src)
+    assert pushes_m + pushes_d == len(prod.accepted)
     assert prod.generated == trace.generated == pushes_m + backlog, "generation/acceptance bookkeeping"
     assert fires_m + sum(fires_drain) + dropped_meas == pushes_m
     assert len(waits_drain) == outstanding_at_meas_end
-    completed = waits_meas + waits_drain
+    # Every boundary-held offer was pushed exactly once in the drain, then fired exactly once.
+    assert [h for h in range(n) if drain_pushes_src[h]] == sorted(boundary_offers), "boundary offer not pushed"
+    assert fires_drain_only == drain_pushes_src and len(waits_drain_only) == pushes_d == len(boundary_offers)
+    assert prod.backlog() == backlog - pushes_d == unoffered_at_boundary
+    assert tb.resp.issued == tb.resp.completed == fires_m + sum(fires_drain) + pushes_d
+    completed = waits_meas + waits_drain  # measured-accept population only (no drain-only accepts)
     return {
         "trace": trace.summary(),
         "phases": {
@@ -666,7 +750,9 @@ async def run_trace(dut, tb: SwitchFcfsTb, trace: Trace, log_every: int = 0) -> 
             "drain_cycles_total": drain_cycles,
             "drain_fire_phase_cycles": drain_fire_cycles,
             "drain_response_wait_cycles": tb.cycle_no - resp_wait_start,
-            "drain_policy": "ready=1, no input pushes (producers stop at the measurement boundary)",
+            "drain_policy": "ready=1; spec 4 hold: each request presented and refused in the last "
+            "measured cycle stays driven (identical bits) until pushed (drain-only accept); no "
+            "further producer backlog is presented",
         },
         "accepted_transfer_rate": fires_m / measured_cycles if measured_cycles else None,
         "fires_measurement": fires_m,
@@ -693,8 +779,32 @@ async def run_trace(dut, tb: SwitchFcfsTb, trace: Trace, log_every: int = 0) -> 
         },
         "generated": prod.generated,
         "generated_but_unaccepted": backlog,
+        "generated_but_unaccepted_note": "snapshot at the measurement boundary; includes the "
+        "boundary-held offers that are pushed only in the drain (see drain_only)",
+        "drain_only": {
+            "definition": "requests presented and refused in the last measured cycle, kept driven "
+            "(spec 4 hold) and accepted only in the drain; excluded from every measurement metric",
+            "boundary_held_offers": len(boundary_offers),
+            "boundary_held_sources": sorted(boundary_offers),
+            "unoffered_backlog_at_boundary": unoffered_at_boundary,
+            "pushes": pushes_d,
+            "per_source_pushes": drain_pushes_src,
+            "fires": sum(fires_drain_only),
+            "per_source_fires": fires_drain_only,
+            "wait_acceptance_to_fire": _stats(waits_drain_only),
+            "generation_to_acceptance": _stats(gen_to_accept_drain),
+            "generated_never_accepted": prod.backlog(),
+        },
+        "input_hold": {
+            "rule": "spec 4: in_valid=1 refused in a non-reset cycle must keep valid and all 105 bits "
+            "until push or reset (observed pins, every cycle, unconditional)",
+            "obligation_checks_total": tb.in_hold.checked,
+            "obligation_checks_measurement": hold_checked_at_meas_end,
+            "obligation_checks_drain": tb.in_hold.checked - hold_checked_at_meas_end,
+        },
         "responses": {
             "issued": tb.resp.issued,
+            "issued_for_drain_only_accepts": sum(fires_drain_only),
             "completed": tb.resp.completed,
             "outstanding_at_measurement_end": resp_at_meas_end,
             "reordered": tb.resp.reordered,

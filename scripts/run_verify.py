@@ -193,7 +193,7 @@ def _fcfs_sel_lint(n_src: int) -> dict:
 # ----- M3 ---------------------------------------------------------------------------------------
 _M3_SEEDS = [509, 510, 511, 512, 513]
 _M3_SEL_EXPECT_TESTS = 7
-_M3_SWITCH_EXPECT_TESTS = 13
+_M3_SWITCH_EXPECT_TESTS = 14  # 13 + test_14_measurement_boundary_input_hold (C1 regression)
 # Primary FCFS random regression (spec 9): 20 seeds 509..528 x N 4/8/16 x 100,000 cycles = 60 runs.
 _PRIMARY_SEEDS = list(range(509, 529))
 _PRIMARY_CYCLES = 100000
@@ -444,7 +444,7 @@ MILESTONES: Dict[str, dict] = {
         "elab_reject": _switch_rejects(),
         "pytest": [
             {"name": "refc_models", "target": "refc/tests", "min_tests": 1, "expect_tests": 54},
-            {"name": "tb_trace_utils", "target": "sim/common/tests", "min_tests": 1, "expect_tests": 18},
+            {"name": "tb_trace_utils", "target": "sim/common/tests", "min_tests": 1, "expect_tests": 23},
         ],
         "cocotb": [_fcfs_sel_cocotb(n) for n in (4, 8, 16)] + [_switch_fcfs_cocotb(n) for n in (4, 8, 16)],
     },

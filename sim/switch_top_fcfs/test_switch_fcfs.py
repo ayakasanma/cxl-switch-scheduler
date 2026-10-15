@@ -28,6 +28,7 @@ from cocotb.triggers import ReadOnly, Timer
 TAG_LSB, ADDR_LSB, OPCODE_LSB, LENGTH_LSB = 73, 41, 40, 32
 TS_MOD = 1 << 32
 SHORT_RANDOM_CYCLES = 12000
+DEPTH_D16 = 16  # spec: D16 FIFO per source
 
 
 def mk_desc(tag: int, addr: int, opcode: int, length: int, payload: int) -> int:
@@ -521,3 +522,90 @@ async def test_13_short_random_trace(dut):
     assert tb.resp.reordered > 0 and tb.resp.cross_epoch_completions > 0, "response reorder/epoch bins"
     assert metrics["generation_to_acceptance"]["max"] > 0, "backpressure must delay some acceptance"
     assert metrics["wait_acceptance_to_fire"]["outstanding_after_drain"] == 0
+
+
+# Covers: SPEC §4 (producer retains its valid descriptor until push: an offer refused by a full D16
+#         FIFO in the last measured cycle stays valid with identical bits across measurement -> drain
+#         until pushed; full-plus-pop refusal on the drain edge), §9/§10 (measurement snapshots frozen
+#         at the boundary, drain-only accepts counted separately, every tag answered exactly once).
+#         Deterministic regression of Codex finding C1 (reviews/phase-4-rtl/codex-fcfs-review.md).
+@cocotb.test()
+async def test_14_measurement_boundary_input_hold(dut):
+    from switch_fcfs_tb import run_trace
+    from traffic_trace import Trace, trace_sha256
+
+    tb = await new_tb(dut, "t14", unique_tags=True)
+    n = tb.n
+    a, z, mid = 0, n - 1, 1  # two sources fill their FIFOs; one source has unoffered backlog
+    cycles = 20
+    serial = iter(range(1000))
+
+    def tdesc() -> int:
+        i = next(serial)
+        return mk_desc(tag=0xC1000000 + i, addr=0x40000000 + i, opcode=i & 1, length=i & 0xFF, payload=0xDEAD0000 + i)
+
+    tr = Trace(run_seed(), n, cycles, "primary")
+    tr.gen = [[(a, tdesc()), (z, tdesc())] for _ in range(cycles)]
+    tr.gen[cycles - 1] += [(mid, tdesc()), (mid, tdesc())]  # first accepted at the last edge, second never offered
+    tr.ready = bytearray(cycles)  # downstream stalled for the whole measurement
+    tr.reset = bytearray(cycles)
+    tr.phases = [(0, cycles, "directed-boundary")]
+    tr.sha256 = trace_sha256(tr)
+    held = {a: tr.gen[16][0][1], z: tr.gen[16][1][1]}  # 17th descriptor: refused from cycle 16 on
+
+    seen = []  # (TB cycle, in_valid, in_ready, desc[a], desc[z]) from the last measured cycle on
+    orig_cycle = tb.cycle
+
+    async def spy(*args, **kw):
+        o = await orig_cycle(*args, **kw)
+        seen.append((o.cycle, o.in_valid, o.in_ready, o.in_desc[a], o.in_desc[z], o.push))
+        return o
+
+    tb.cycle = spy
+    base = tb.cycle_no
+    m = await run_trace(dut, tb, tr)
+    tb.cycle = orig_cycle
+
+    # Measurement snapshot (frozen at the boundary).
+    assert m["phases"]["measured_non_reset_cycles"] == cycles
+    assert m["input_push_count"] == 2 * DEPTH_D16 + 1 and m["fires_measurement"] == 0
+    assert m["accepted_transfer_rate"] == 0 and m["input_push_rate"] == (2 * DEPTH_D16 + 1) / cycles
+    assert m["per_source_pushes"][a] == m["per_source_pushes"][z] == DEPTH_D16 and m["per_source_pushes"][mid] == 1
+    assert m["generated"] == 2 * cycles + 2 and m["generated_but_unaccepted"] == 2 * (cycles - DEPTH_D16) + 1
+    assert m["generation_to_acceptance"]["count"] == 2 * DEPTH_D16 + 1
+    assert m["coverage_measurement"]["pushes"] == 2 * DEPTH_D16 + 1 and m["coverage_measurement"]["fires"] == 0
+    w = m["wait_acceptance_to_fire"]
+    assert w["censored_at_measurement_end"] == 2 * DEPTH_D16 + 1 and w["fired_in_measurement"]["count"] == 0
+    assert w["drain_completed"]["count"] == w["all_completed"]["count"] == 2 * DEPTH_D16 + 1, "drain-only accepts excluded"
+    assert m["fires_drain"] == 2 * DEPTH_D16 + 1 and w["outstanding_after_drain"] == 0
+
+    # Boundary: both full sources were offering and refused in the last measured cycle ...
+    meas_end = base + cycles
+    last = [s for s in seen if s[0] == meas_end - 1][0]
+    for h in (a, z):
+        assert (last[1] >> h) & 1 and not (last[2] >> h) & 1
+    assert (last[3], last[4]) == (held[a], held[z])
+    # ... and kept valid with identical bits in the drain until pushed: a at the first drain edge
+    # is refused (full + pop), pushed at the second; z (served second) is pushed at the third.
+    drain = [s for s in seen if s[0] >= meas_end]
+    push_at = {h: next(s[0] for s in drain if (s[5] >> h) & 1) for h in (a, z)}
+    assert push_at == {a: meas_end + 1, z: meas_end + 2}, f"boundary pushes at {push_at}"
+    for cyc, valid, _rdy, da, dz, _push in drain:
+        for h, d in ((a, da), (z, dz)):
+            owed = cyc <= push_at[h]
+            assert ((valid >> h) & 1) == int(owed), f"cycle {cyc}: source {h} valid={(valid >> h) & 1}, owed={owed}"
+            if owed:
+                assert d == held[h], f"cycle {cyc}: source {h} descriptor changed while held"
+        assert not (valid >> mid) & 1, "unoffered backlog must not be released in the drain"
+
+    d = m["drain_only"]
+    assert d["boundary_held_sources"] == sorted({a, z}) and d["boundary_held_offers"] == 2
+    assert d["pushes"] == d["fires"] == 2 and d["per_source_pushes"] == d["per_source_fires"]
+    assert d["generation_to_acceptance"]["count"] == 2 and d["generation_to_acceptance"]["min"] == cycles + 1 - 16
+    assert d["wait_acceptance_to_fire"]["count"] == 2 and d["wait_acceptance_to_fire"]["min"] >= 1
+    assert d["unoffered_backlog_at_boundary"] == d["generated_never_accepted"] == 2 * (cycles - DEPTH_D16 - 1) + 1
+    assert m["input_hold"]["obligation_checks_drain"] >= 3 and m["input_hold"]["obligation_checks_measurement"] >= 6
+    r = m["responses"]
+    assert r["issued"] == r["completed"] == 2 * DEPTH_D16 + 1 + 2 and r["issued_for_drain_only_accepts"] == 2
+    assert tb.cov.full_refused >= 2 and tb.cov.ready_after_full_fire == tb.cov.full_refused
+    assert not tb.in_hold.pending and tb.outstanding() == 0
