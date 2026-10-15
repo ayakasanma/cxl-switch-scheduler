@@ -4,19 +4,19 @@ Updated2026-10-15 (Asia/Taipei). Approved Spec v1.0: `1af80967bbc2fb83224f4725c4
 
 ## Current execution state
 
-Claude RTL Agent Team remains the implementer/verifier; Codex independently reviews. M1/M2 passed at their recorded source checkpoints. FCFS RTL99124df passed strict lint, not simulation. Current model checkpoint:7014a1e2ffa87f88050c68351aa6c63fc50ea2df: independent absolute-time FCFS oracle,17 FCFS unit tests and draft traffic generator. Claude and Codex each PASS54 pure Python tests (37 existing +17 FCFS), zero failure/error/skip. Codex's model age-boundary reproducer was repaired by Claude and now passes. Two fresh native workflows stopped with API safeguards reasoning_extraction before cocotb/runner authoring. Current M3 status PARTIAL_MODEL_UNIT; RR/FAI remain untouched. The earlier weekly quota message is historical; current API blocker has no reset estimate. Global routing preserved; no Codex replacement RTL or waiver. See RESUME_CLAUDE.md.
+Claude RTL Agent Team remains the implementer/verifier; Codex independently reviews. Current testbench/runner source:7a81dc0182aef4df59ca5449688c38b45828e893. Native session1674e596-4f46-44d3-a0d6-24b6426e67b4 completed real M3 PASS372, primary60-run FCFS matrix and M1/M2 rechecks, with actual func-verifier rerun/audit, then stopped on HTTP429 session limit (reported2026-10-15 at21:40 Asia/Taipei). Codex independently audited raw evidence and reproduced C1: offered blocked input is withdrawn when run_trace enters drain. M3 is REVIEW_CHANGES_REQUIRED, not complete; existing passes are provisional until handshake repair/rerun. No RTL/spec/global setting change, verification waiver or Codex RTL fallback. RR/FAI/PPA remain pending. See RESUME_CLAUDE.md and reviews/phase-4-rtl/codex-fcfs-review.md.
 
 | Milestone | State | Observed evidence / remaining work |
 | --- | --- | --- |
 | M1 descriptor package/shared FIFO | COMPLETE_M1 | Strict TS_EN0/1 lint;20 Python +90 cocotb tests,5 seeds509..513; no failures/errors/skips. Claude full runs and independent Codex rerun agree. |
 | M2 common hold/output controller | COMPLETE_M2 | Strict lint and full367-test M2 scope pass, including independent Codex execution. |
-| Shared switch_top | FCFS_RTL_LINT_ONLY | FCFS0 and shared timestamp counter now elaborate; RR/FAI still explicitly unsupported. No actual top functional simulation yet. |
-| M3 FCFS/model | PARTIAL_MODEL_UNIT | RTL99124df lint-clean; absolute-time oracle7014a1e,17 FCFS Python tests added,54 total pytest PASS. Cocotb/runner/primary matrix NOT_STARTED; API safeguards block. |
+| Shared switch_top | FCFS_SIMULATED_REVIEW_OPEN | Actual N4/8/16 FCFS simulation/scoreboard passes exist; C1 testbench input-hold finding open. RR/FAI unsupported. |
+| M3 FCFS/model | REVIEW_CHANGES_REQUIRED | RTL/model, selector/top cocotb, strict runner and60-run evidence present. Codex C1 boundary diagnostic FAIL; Claude repair and reruns required before acceptance. |
 | M4 RR/model | NOT_STARTED | No scheduler or independent RR model. |
 | Main FAI/model | NOT_STARTED | Frozen previous-class hysteresis; implementation awaits common/FCFS/RR review. |
 | Algorithm-2/model | NOT_STARTED | Approved separate target-priority interpretation, not substituted into Main. |
-| Integrated switch/random regression | NOT_STARTED | Draft trace generator exists; actual N4/8/16 playback, scoreboard and full seed matrix pending. |
-| TB response/tag tracking | NOT_STARTED | FIFO scoreboard exists; integrated response scoreboard does not. |
+| Integrated switch/random regression | FCFS_PROVISIONAL |60 FCFS runs completed; C1 repair/rerun required. Other120 primary runs and FAI stress/production windows pending. |
+| TB response/tag tracking | IMPLEMENTED_FCFS_REVIEW_OPEN | TB-only epoch/tag issue/response checks run; C1 drain-only acceptance populations need repair. |
 | Additional instrumentation/extensions | NOT_STARTED | Optional/deferred; no additional RTL authorized implicitly. |
 
 ## Verification and evaluation
@@ -25,8 +25,8 @@ Claude RTL Agent Team remains the implementer/verifier; Codex independently revi
 | --- | --- | --- |
 | Shared FIFO lint/cocotb/model tests | PASS_M1 | Independent Codex full rerun: artifacts/implementation/M1/20261013T004258Z_375;110 tests,13 steps, zero failure/error/skip. |
 | Common-control lint/cocotb/model tests | PASS_M2 | Codex full M2/20261013T063859Z_367:367 tests,0 failure/error/skip; twelve rejections separate. |
-| Output hold/top/policy simulation | NOT_RUN | FCFS RTL and pure model exist; no selector/top cocotb. Common-control results remain historical M2 evidence. |
-| Full180-run primary regression | NOT_RUN | Including FCFS/RR120 long runs; M1 unit seeds are separate. |
+| Output hold/top/policy simulation | FCFS_RAW_PASS_REVIEW_OPEN | M3/20261015T101013Z_277 PASS372; Codex C1 independently reproduced, no final M3 signoff. |
+| Full180-run primary regression | INCOMPLETE |60 FCFS runs x100000cycles passed raw checks; C1 repair/rerun required. RR/FAI120 runs NOT_RUN. |
 | FAI stress/production windows | NOT_RUN | No FAI RTL/model. |
 | Formal/CDC/SystemC/UVM | NOT_RUN | Optional/deferred; single clock needs no CDC baseline. |
 | FastX access/preflight | NOT_VERIFIED | SSH/account/authentication/library paths not supplied. |
@@ -34,7 +34,7 @@ Claude RTL Agent Team remains the implementer/verifier; Codex independently revi
 
 First trial failures were verification-harness issues: redundant parameter overrides produced unused-package-parameter lint warnings; cocotb per-test derived seed was incorrectly compared to the global seed. Claude corrected these and full runs passed with zero warnings/no suppression. Expected negative/mutation checks are recorded separately; they do not indicate a failing final FIFO. The CLI600s wait ceiling interrupted the first authoring run, then supported invocation-local lifetime configuration repaired it. That earlier quota block was overcome by the user-requested continuation. The then-reported account reset was16:20 on2026-10-13; M2 completed before it. It is not a current reset estimate.
 
-Architecture approval is complete. Implementation acceptance remains gated by actual tests and independent review. The full common-framework review before FAI is NOT_COMPLETE because M3-M4 are unfinished. No unresolved correctness-critical Spec contradiction was discovered. The earlier missing-alias finding was erroneous: aliases already existed in d0f2989, and the review is corrected. Resolving the current Claude API safeguard blocker and supplying later FastX inputs are execution prerequisites.
+Architecture approval is complete. Implementation acceptance remains gated by actual tests and independent review. The full common-framework review before FAI is NOT_COMPLETE because M3-M4 are unfinished. No unresolved correctness-critical Spec contradiction was discovered. The earlier missing-alias finding was erroneous: aliases already existed in d0f2989, and the review is corrected. Claude account availability and later FastX inputs are execution prerequisites. C1 is an implementation/testbench repair; it does not reopen Spec approval.
 
 ## Documentation and setup record
 
@@ -62,10 +62,8 @@ The authorized lightweight WSL profile now passed version/pip/venv/runtime check
 
 ## Next milestone
 
-After the current API blocker is resolved, finish M3 trace/producer validation, TB responses, N4/8/16 selector/top cocotb, runner and primary regression. Existing FCFS RTL is lint-clean and Python model has54-test evidence. Then M4 RR/model/quantum tests. Update M2's obsolete rejection expectations when each policy is actually supported. Repair failed tests before advancement. Codex independently reviews common/FCFS/RR before FAI. FastX/PPA stays NOT_RUN.
+After account availability, have Claude repair C1 producer hold at measurement/drain boundary, add unconditional input-hold checks and directed boundary regression, separate drain-only accepts from measured populations, and rerun M3/full60 FCFS using unchanged intended traces. Codex independently verifies closure before M4 RR. Retain the saturated workload as labelled finite-run traffic; no new owner architecture decision required. FastX/PPA stays NOT_RUN.
 
 Latest M1 recheck: artifacts/implementation/M1/20261013T062852Z_2130,127 tests PASS (same90 FIFO cocotb +37 shared model tests; original M1 had20 model tests). No FIFO RTL/test change or extra FIFO coverage is inferred from the increased Python count.
 
-Current runner limitation: M2 still has twelve historical rejection entries including now-supported FCFS. The next Claude testbench task must replace its three FCFS negative checks with positive lint and retain RR/FAI checks. No current M2 full run is claimed after this partial M3 source change; the recorded M1/M2 PASS values refer to their source checkpoints. M3 remains unimplemented in run_verify.py and intentionally cannot report PASS. No failed hardware test was waived; no M3 functional test has run.
-
-Latest independent model check: artifacts/independent/m3/model-review/post-fix-pytest.xml PASS54; original age-boundary reproducer passes after Claude's fix. This does not increase FIFO/hold RTL test coverage or complete FCFS functional acceptance. Traffic trace is a draft, response tracking still absent, final func-verifier agent not invoked.
+Current runner now implements M3/M3-primary, replaces obsolete FCFS rejections with positive lint, retains9 RR/FAI XREJECT and rejects incomplete primary scopes. Current M1 rerun144 =54 model +90 FIFO cocotb; M2 rerun384 =54 model +330 common cocotb. M3 raw372 =54 reference pytest +18 trace/response pytest +105 selector cocotb +195 top cocotb. These scopes are separate and repeated runs do not add distinct coverage. C1 diagnostic M3-review-boundary/20261015T101752Z_358 FAIL1 is an unresolved testbench failure, not a scheduler RTL mismatch. No waiver or acceptance despite that finding.

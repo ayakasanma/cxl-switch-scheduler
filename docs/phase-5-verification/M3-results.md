@@ -1,4 +1,109 @@
-# M3 FCFS checkpoint — PARTIAL_MODEL_UNIT
+# M3 FCFS functional verification results
+
+## Codex acceptance checkpoint: REVIEW_CHANGES_REQUIRED
+
+Reviewed source7a81dc0182aef4df59ca5449688c38b45828e893. Claude's raw M3 PASS372 and primary60-run results below are real, and Codex independently audited their JUnit/seed/exit/accounting evidence. They are provisional, not project signoff: Codex reproduced a Spec4 input-hold violation at the measurement/drain boundary. The producer drops a request's valid before push/reset. Independent actual cocotb diagnostic M3-review-boundary/20261015T101752Z_358 has1 failure at the intended assertion. See reviews/phase-4-rtl/codex-fcfs-review.md C1 for the concrete repair and required reruns. Do not start RR until C1 is fixed and independently reviewed.
+
+Native session1674e596-4f46-44d3-a0d6-24b6426e67b4 actually ran testbench-dev and func-verifier, then stopped with HTTP429 session limit, reported reset2026-10-15 at21:40 Asia/Taipei. Global settings/RTL/spec remain unchanged; no waiver. The full primary trace hash record is preserved in reviews/evidence/M3-primary-v2-trace-hashes.tsv. Retain this saturated profile as a labelled workload; no new owner decision or silent primary-profile retuning is required. All PPA remains NOT_RUN.
+
+## Claude reported status before Codex C1 review: blocks B-E pass
+
+This section records the results from the M3-cocotb-resume session. The sections below it keep the
+earlier PARTIAL_MODEL_UNIT and RTL-only checkpoints unchanged as history.
+
+- Frozen spec: specs/CXL_SPEC.md v1.0 at 1af80967bbc2fb83224f4725c4fb450889e69c62. Source tree: HEAD b3459680ea3e47256faed05785005a91a3bb5636 plus uncommitted testbench/runner work (listed below). No commit was made.
+- RTL under test: rtl/ is unchanged from 99124df (FCFS RTL checkpoint). The sha256 of every rtl/*.sv and filelist was the same before and after testbench-dev and func-verifier (.setup-logs/implementation/resume-20261015/m3-cocotb-resume/func-verifier/rtl-sha256-{before,after}.txt).
+- Tools (WSL Ubuntu, sourced through scripts/wsl_env.sh): Verilator 5.052, Python 3.12.3, cocotb 2.1.0, pytest 9.1.1. Strict flags are the same as in M1/M2. SIM_BUILD_RELAXATIONS is empty. There are no -Wno-*, lint_off, skip/xfail or waivers.
+- Claude functional verdict: PASS for its blocks B-E scope. Codex independent review subsequently requires C1 input-hold repair; project M3 acceptance is not complete and M4 cannot begin.
+
+### Files written for M3 (testbench-dev; func-verifier only audited them)
+
+New: sim/common/switch_fcfs_tb.py, sim/common/tag_response.py, sim/common/tests/test_traffic_trace.py, sim/cxl_fcfs_sel/test_cxl_fcfs_sel.py, sim/switch_top_fcfs/test_switch_fcfs.py, sim/switch_top_fcfs/test_switch_fcfs_primary.py. Modified: sim/common/traffic_trace.py (generator v2), scripts/run_verify.py (M2 registry update, M3 and M3-primary entries, full-scope gate). Committed earlier: refc/cxl_model/fcfs_model.py and refc/tests/test_fcfs_model.py.
+
+### Commands
+
+Every command ran as `wsl.exe -d Ubuntu --exec bash -c 'set -euo pipefail; cd "/mnt/c/Users/jay92/Documents/Coding Space/CXL/cxl-scheduler"; source scripts/wsl_env.sh; <cmd>'`:
+
+- `bash scripts/run_verify.sh M3`
+- `bash scripts/run_verify.sh M1` and `bash scripts/run_verify.sh M2` (regression runs after the registry/filelist change)
+- `bash scripts/run_verify.sh M3-primary -j <N>` (testbench-dev, run_in_background)
+
+### Acceptance runs (artifacts/implementation/)
+
+| Run | Who | Exit | Steps | Tests | fail/err/skip | Notes |
+| --- | --- | ---: | --- | ---: | --- | --- |
+| M3/20261015T101013Z_277 | func-verifier independent rerun | 0 | 47 (38 PASS + 9 XREJECT) | 372 | 0/0/0 | 45.1 s; JUnit parsed independently: 32 XML files, 372 testcases, 0 bad. No %Warning/%Error/Traceback outside the declared-rejection logs. |
+| M3/20261015T100746Z_3720 | testbench-dev, final tree | 0 | 47 (38 + 9 XREJECT) | 372 | 0/0/0 | Same independent parse result. |
+| M3/20261015T095912Z_273 | testbench-dev | 0 | 47 (38 + 9 XREJECT) | 372 | 0/0/0 | Same independent parse result. |
+| M3-primary/20261015T100412Z_272 | testbench-dev | 0 | 64 (3 lint + 60 cocotb + scope gate) | 60 | 0/0/0 | Wall time 198.0 s. Scope gate PASS, milestone_acceptance_scope=true. |
+| M1/20261015T100009Z_2120 | testbench-dev | 0 | 13 | 144 | 0/0/0 | 90 cocotb + 54 pytest. |
+| M2/20261015T100022Z_2712 | testbench-dev | 0 | 49 (40 PASS incl. 3 FCFS positive lint + 9 XREJECT) | 384 | 0/0/0 | |
+
+M3 contents (372 tests): 6 strict lint (switch_top POLICY=0 and cxl_fcfs_sel, N4/8/16); 9 XREJECT steps (RR/FAI_MAIN/FAI_ALG2 at N4/8/16), counted as 0 tests; pytest refc/tests 54; pytest sim/common/tests 18; selector cocotb 7 tests x 3 N x seeds 509..513 = 105; switch_top FCFS cocotb 13 tests x 3 N x 5 seeds = 195. Each XREJECT log contains exactly the declared 10 diagnostics: 1 USERFATAL, UNDRIVEN cand_valid/cand_source/cand_ctx, and UNUSEDSIGNAL head_ts/fifo_count/push/grant_ctx/grant_held/fire. The runner enforces this set exactly. The func-verifier inspected it again.
+
+### Primary random regression (M3-primary/20261015T100412Z_272)
+
+- Scope: switch_top FCFS, N = 4/8/16 x seeds 509..528 x exactly 100,000 measured non-reset cycles, profile "primary", no warmup = 60 runs. Each run is followed by a separately reported drain/response-completion phase (93-300 cycles).
+- Independent completeness audit (.setup-logs/.../func-verifier/audit_evidence.py, output audit-evidence.txt):
+  - 60 metrics JSON files cover exactly the 60 distinct (N, seed) pairs.
+  - Every run has requested_cycles = measured_cycles = 100,000, warmup 0, outstanding_after_drain 0 and dropped_by_reset 0.
+  - In every run, responses completed = issued = fires = pushes, and generated = pushed + unaccepted.
+  - Every source received service in every run. The minimum wait is >= 1 in all runs.
+  - trace_hashes.tsv has 60 rows, and each row matches its JSON.
+  - JUnit has 60 testcases and 0 bad results. The logs contain no %Warning/%Error/Traceback.
+- Trace-hash recomputation (func-verifier, WSL python, generator only, no simulation; hash-recompute.txt): N4/509 98db926f..0a477e, N8/518 ae581f86..2d97f3 and N16/528 3436a357..1decb2 all equal trace_hashes.tsv. The pytest golden hashes (3000-cycle traces) are pinned in sim/common/tests/test_traffic_trace.py.
+
+Per-N metrics over 20 runs each, shown as min / mean / max (4 significant digits; source: primary_summary.json):
+
+| Metric | N4 | N8 | N16 |
+| --- | --- | --- | --- |
+| Accepted-transfer rate (fires / measured cycles, drain excluded) | 0.6811 / 0.7267 / 0.7630 | 0.6839 / 0.7386 / 0.8080 | 0.6778 / 0.7323 / 0.7863 |
+| Input push rate | 0.6817 / 0.7274 / 0.7636 | 0.6852 / 0.7398 / 0.8093 | 0.6804 / 0.7348 / 0.7889 |
+| Mean wait, acceptance to fire (all completed, incl. drain-completed) | 80.41 / 84.47 / 88.52 | 156.1 / 164.8 / 177.2 | 294.9 / 332.4 / 353.8 |
+| P99 wait (nearest rank) | 363 / 447.1 / 618 | 623 / 797.4 / 1184 | 1291 / 1569 / 2128 |
+| Max wait | 1265 / 1604 / 2417 | 1164 / 2006 / 2793 | 1591 / 2474 / 4092 |
+| Censored at measurement end (completed in drain) | 63 / 63.2 / 64 | 127 / 127.2 / 128 | 223 / 253.7 / 256 |
+| Generation-to-acceptance mean | 8896 / 13230 / 18000 | 6814 / 12020 / 16030 | 5930 / 12020 / 15450 |
+| Generation-to-acceptance P99 | 24310 / 32230 / 41540 | 26050 / 36720 / 52460 | 33610 / 44350 / 56350 |
+| Generated but unaccepted | 15547 / 26160 / 37758 | 15848 / 24160 / 34799 | 13824 / 25960 / 34960 |
+| Fires in measurement, total | 1,453,461 | 1,477,138 | 1,464,584 |
+| Input pushes, total | 1,454,725 | 1,479,681 | 1,469,658 |
+| Minimum per-source service count (any run) | 16622 | 8056 | 4121 |
+| TB responses completed, total | 1,454,725 | 1,479,681 | 1,469,658 |
+
+Load characterization (Claude F1; Codex retains this profile as saturated finite-run traffic, no owner architecture decision needed):
+- Offered generation is 0.907-1.074 descriptors/cycle against a downstream ready of 0.705-0.808/cycle.
+- At least one FIFO is full in 92-99.97 % of measured cycles, and all FIFOs are full in 14-29 %.
+- Mean waits are therefore close to Little's-law saturation values (about N*16/rate).
+- Generation-to-acceptance delay and the unaccepted backlog grow with run length; they are not steady-state values.
+- The profile was not changed.
+
+### Failures encountered and kept as evidence (all were testbench/runner defects; no RTL defect)
+
+| Run | Exit | What it shows |
+| --- | ---: | --- |
+| M3/20261015T095808Z_386 | 0 | Lint-only run. summary.json labels it lint-only with milestone_acceptance_scope=false. It is not acceptance evidence. |
+| M3/20261015T095816Z_474 | 1 | Debug run with seed override 509 and --keep-going: 7 failures (F1 ts_mem_q generate-scope path; F2 test_12 checked head ts of unpushed sources at N16; F3 test_13 bin miscount when a full fire is followed by a reset cycle). Repairs were audited (see review). |
+| M3-primary/20261015T100116Z_4475 | 1 | Sizing run with seed 509. Cocotb 3/3 passed, then the scope step crashed (runner KeyError 'log', F4). summary.json stayed at overall=RUNNING with milestone_acceptance_scope=false, so it was not labelled a pass. Fixed. |
+| M3-primary/20261015T100158Z_4684 | 1 | Sizing rerun with seed override [509]. The scope gate failed by design ("seed override ... missing"). |
+| M3-primary/20261015T100230Z_4891 | 1 | --lint-only. The scope gate failed by design. |
+| M3-primary/20261015T100236Z_4922 | 1 | Full run #1, stopped by fail-fast after N4 seed 518 failed the primary bin `min_wait == 1` (observed 10). All model, pin and scoreboard checks passed. Repair: the primary test now asserts min_wait >= 1, while the exact 1-cycle minimum remains mandatory in the directed test_06 and the short random test_13. In the final run, min_wait > 1 occurs in 9 of 60 runs (N4: 518; N8: 514, 515, 518; N16: 519, 521, 522, 526, 528). |
+
+### Not run / not claimed
+
+- Block F mutation sanity was not requested and not run, so the tests have not been shown to fail on targeted RTL mutations.
+- No code or functional coverage was measured, so no coverage numbers are reported.
+- Formal/SVA, CDC, UVM and SystemC were not run.
+- RR/FAI_MAIN/FAI_ALG2 simulation was not run; only the 9 expected elaboration rejections exist.
+- FAI stress and W=5,000,000 tests were not run. Integration across policies, the nine-configuration sweep, synthesis/STA/power/PPA and the remote scheduler were not run.
+- The func-verifier did not rerun the 60-run primary campaign. It audited its evidence and recomputed 3 hashes instead.
+- Codex review found open C1; repair and rerun are required before M4.
+
+Func-verifier notes, command log and audit outputs: .setup-logs/implementation/resume-20261015/m3-cocotb-resume/func-verifier/. Testbench-dev notes: .setup-logs/implementation/resume-20261015/m3-cocotb-resume/testbench-dev/notes.md. Note: the independent rerun updated the ignored file artifacts/implementation/M3/latest.txt to 20261015T101013Z_277.
+
+---
+
+# History: M3 FCFS checkpoint — PARTIAL_MODEL_UNIT (superseded by the section above)
 
 ## Current model checkpoint2026-10-15
 
