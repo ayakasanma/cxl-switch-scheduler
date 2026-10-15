@@ -17,6 +17,15 @@ Every step is a real tool invocation whose exit code AND result file are checked
             with the declared intentional message AND no diagnostic other than the declared
             consequences of the absent logic. Its status is XREJECT ("expected rejection - not a
             simulation pass"); it never has a test count and adds nothing to the test totals.
+            With ``expect_undriven``/``expect_unused`` the reported pin sets must match exactly.
+* scope   : full-scope gate of a primary random-regression milestone (``primary_scope``). FAILS
+            unless every declared (N, seed) run passed with the declared measured length, no
+            ``--seeds`` override and no ``--lint-only`` were used, and each run's metrics JSON
+            carries the trace SHA-256 that the runner regenerates independently. Never a test.
+
+Per-run result files a cocotb test writes into its run directory (``artifacts``: trace hashes,
+metrics JSON) are copied into ``results/`` of the evidence directory; a required file that is
+missing fails the step.
 
 A missing or empty XML is a FAIL. The runner stops at the first failing step (remaining steps are
 recorded as NOT_RUN) unless ``--keep-going`` is given; either way a failure gives exit status 1.
@@ -113,10 +122,17 @@ _HOLD_CONFIGS = [
 _HOLD_DEFAULTS = {"DESC_W": 105}
 _HOLD_EXPECT_TESTS = 7
 _POLICY_NAMES = ["POLICY_FCFS", "POLICY_RR", "POLICY_FAI_MAIN", "POLICY_FAI_ALG2"]
-# Pins of the absent policy slot of switch_top: the only signals that may be reported undriven /
-# unused while every policy branch is an intentional $fatal.
-_SLOT_UNDRIVEN = ["cand_valid", "cand_source", "cand_ctx", "arrival_ts"]
+# M3: POLICY_FCFS (0) is implemented and gets STRICT POSITIVE lint. The policies that are still
+# unimplemented (RR, FAI_MAIN, FAI_ALG2) remain explicit negative elaboration checks.
+_UNIMPLEMENTED_POLICIES = [(1, "POLICY_RR"), (2, "POLICY_FAI_MAIN"), (3, "POLICY_FAI_ALG2")]
+# Pins of the absent policy-slot part B of switch_top: exactly these signals, and nothing else, are
+# reported undriven / unused while the selected policy branch is an intentional $fatal. Since M3
+# the arrival timestamp (policy-slot part A) is always driven (counter for FCFS/FAI, '0 for RR),
+# so arrival_ts is no longer undriven.
+_SLOT_UNDRIVEN = ["cand_valid", "cand_source", "cand_ctx"]
 _SLOT_UNUSED = ["head_ts", "fifo_count", "push", "grant_ctx", "grant_held", "fire"]
+_SWITCH_FILELIST = "rtl/filelist_switch.f"
+_SWITCH_DEFAULTS = {"DEPTH": 16, "DESC_W": 105, "TS_W": 32}
 
 
 def _hold_lint(params: dict) -> dict:
@@ -141,11 +157,132 @@ def _switch_reject(n_src: int, policy: int, policy_name: str) -> dict:
     return {
         "name": f"switch_top_n{n_src}_policy{policy}",
         "top": "switch_top",
-        "filelist": "rtl/filelist_switch.f",
+        "filelist": _SWITCH_FILELIST,
         "params": {"N_SRC": n_src, "POLICY": policy},
         "expect_message": f"switch_top: policy {policy_name} (POLICY={policy}) is not implemented",
         "allowed_undriven": _SLOT_UNDRIVEN,
         "allowed_unused": _SLOT_UNUSED,
+        # exact sets: every declared consequence must actually be reported, once
+        "expect_undriven": _SLOT_UNDRIVEN,
+        "expect_unused": _SLOT_UNUSED,
+    }
+
+
+def _switch_rejects() -> List[dict]:
+    return [_switch_reject(n, policy, pname) for n in (4, 8, 16) for policy, pname in _UNIMPLEMENTED_POLICIES]
+
+
+def _switch_fcfs_lint(n_src: int) -> dict:
+    return {
+        "name": f"switch_top_n{n_src}_fcfs",
+        "top": "switch_top",
+        "filelist": _SWITCH_FILELIST,
+        "params": {"N_SRC": n_src, "POLICY": 0},
+    }
+
+
+def _fcfs_sel_lint(n_src: int) -> dict:
+    return {
+        "name": f"cxl_fcfs_sel_n{n_src}",
+        "top": "cxl_fcfs_sel",
+        "filelist": "rtl/filelist_common.f",
+        "params": {"N_SRC": n_src},
+    }
+
+
+# ----- M3 ---------------------------------------------------------------------------------------
+_M3_SEEDS = [509, 510, 511, 512, 513]
+_M3_SEL_EXPECT_TESTS = 7
+_M3_SWITCH_EXPECT_TESTS = 13
+# Primary FCFS random regression (spec 9): 20 seeds 509..528 x N 4/8/16 x 100,000 cycles = 60 runs.
+_PRIMARY_SEEDS = list(range(509, 529))
+_PRIMARY_CYCLES = 100000
+_PRIMARY_METRICS = "fcfs_primary_metrics.json"
+
+
+def _switch_fcfs_elab_checks() -> List[dict]:
+    return [
+        {
+            "glob": _GENERATED,
+            "pattern": r"arrival_cnt_q",
+            "expect": "present",
+            "why": "FCFS: the shared 32-bit arrival counter is in the Verilated model (spec 6)",
+        },
+        {
+            "glob": _GENERATED,
+            "pattern": r"ts_mem_q",
+            "expect": "present",
+            "why": "FCFS: per-entry timestamp storage exists (spec 6, 11)",
+        },
+        {
+            "glob": _GENERATED,
+            "pattern": r"held_source_q",
+            "expect": "present",
+            "why": "control: the common hold controller state is in the model",
+        },
+        {
+            "glob": _GENERATED,
+            "pattern": r"u_fcfs_sel",
+            "expect": "present",
+            "why": "FCFS: the shared oldest-head selector instance is in the model",
+        },
+    ]
+
+
+def _fcfs_sel_cocotb(n_src: int) -> dict:
+    return {
+        "name": f"cxl_fcfs_sel_n{n_src}",
+        "top": "cxl_fcfs_sel",
+        "filelist": "rtl/filelist_common.f",
+        "params": {"N_SRC": n_src},
+        "default_params": {"TS_W": 32},
+        "test_dir": "sim/cxl_fcfs_sel",
+        "test_module": "test_cxl_fcfs_sel",
+        "seeds": _M3_SEEDS,
+        "env": {},
+        "expect_tests": _M3_SEL_EXPECT_TESTS,
+        "elab_checks": [
+            {
+                "glob": _GENERATED,
+                "pattern": r"i_eligible",
+                "expect": "present",
+                "why": "control: the selector ports are in the Verilated model",
+            },
+        ],
+    }
+
+
+def _switch_fcfs_cocotb(n_src: int) -> dict:
+    return {
+        "name": f"switch_top_fcfs_n{n_src}",
+        "top": "switch_top",
+        "filelist": _SWITCH_FILELIST,
+        "params": {"N_SRC": n_src, "POLICY": 0},
+        "default_params": _SWITCH_DEFAULTS,
+        "test_dir": "sim/switch_top_fcfs",
+        "test_module": "test_switch_fcfs",
+        "seeds": _M3_SEEDS,
+        "env": {},
+        "expect_tests": _M3_SWITCH_EXPECT_TESTS,
+        "elab_checks": _switch_fcfs_elab_checks(),
+        "artifacts": [{"file": "fcfs_short_random.json", "required": True}],
+    }
+
+
+def _switch_fcfs_primary_cocotb(n_src: int) -> dict:
+    return {
+        "name": f"switch_top_fcfs_primary_n{n_src}",
+        "top": "switch_top",
+        "filelist": _SWITCH_FILELIST,
+        "params": {"N_SRC": n_src, "POLICY": 0},
+        "default_params": _SWITCH_DEFAULTS,
+        "test_dir": "sim/switch_top_fcfs",
+        "test_module": "test_switch_fcfs_primary",
+        "seeds": _PRIMARY_SEEDS,
+        "env": {"CXL_PRIMARY_CYCLES": _PRIMARY_CYCLES},
+        "expect_tests": 1,
+        "elab_checks": _switch_fcfs_elab_checks(),
+        "artifacts": [{"file": _PRIMARY_METRICS, "required": True}],
     }
 
 
@@ -286,21 +423,50 @@ MILESTONES: Dict[str, dict] = {
     },
     "M2": {
         "description": "Common output hold controller + common FIFO integration (sim-only "
-        "candidate-injection fixture); switch_top policies rejected at elaboration",
+        "candidate-injection fixture); switch_top FCFS strict positive lint, RR/FAI rejected at "
+        "elaboration",
         "implemented": True,
-        "lint": [_hold_lint(c) for c in _HOLD_CONFIGS] + [_fixture_lint(c) for c in _FIXTURE_CONFIGS],
-        "elab_reject": [
-            _switch_reject(n, policy, pname)
-            for n in (4, 8, 16)
-            for policy, pname in enumerate(_POLICY_NAMES)
-        ],
+        "lint": [_hold_lint(c) for c in _HOLD_CONFIGS]
+        + [_fixture_lint(c) for c in _FIXTURE_CONFIGS]
+        + [_switch_fcfs_lint(n) for n in (4, 8, 16)],
+        "elab_reject": _switch_rejects(),
         "pytest": [
             {"name": "refc_models", "target": "refc/tests", "min_tests": 1},
         ],
         "cocotb": [_fixture_cocotb(c) for c in _FIXTURE_CONFIGS]
         + [_hold_cocotb(c) for c in _HOLD_CONFIGS],
     },
-    "M3": {"description": "FCFS policy + independent Python model", "implemented": False},
+    "M3": {
+        "description": "FCFS policy: switch_top POLICY=0 + shared selector + independent Python "
+        "model; directed + short random cocotb N4/8/16 (unit scope, seeds 509..513)",
+        "implemented": True,
+        "lint": [_switch_fcfs_lint(n) for n in (4, 8, 16)] + [_fcfs_sel_lint(n) for n in (4, 8, 16)],
+        "elab_reject": _switch_rejects(),
+        "pytest": [
+            {"name": "refc_models", "target": "refc/tests", "min_tests": 1, "expect_tests": 54},
+            {"name": "tb_trace_utils", "target": "sim/common/tests", "min_tests": 1, "expect_tests": 18},
+        ],
+        "cocotb": [_fcfs_sel_cocotb(n) for n in (4, 8, 16)] + [_switch_fcfs_cocotb(n) for n in (4, 8, 16)],
+    },
+    "M3-primary": {
+        "description": "FCFS primary random regression: switch_top POLICY=0, N4/8/16 x 20 seeds "
+        "509..528 x 100,000 measured cycles = 60 runs (spec 9/10)",
+        "implemented": True,
+        "lint": [_switch_fcfs_lint(n) for n in (4, 8, 16)],
+        "cocotb": [_switch_fcfs_primary_cocotb(n) for n in (4, 8, 16)],
+        # Full-scope gate: the runner FAILS unless exactly these runs all pass with this length,
+        # the table's own seeds (no --seeds override), not lint-only, with a metrics JSON whose
+        # trace hash the runner recomputes independently.
+        "primary_scope": {
+            "expected_runs": 60,
+            "seeds": _PRIMARY_SEEDS,
+            "n_src": [4, 8, 16],
+            "cycles": _PRIMARY_CYCLES,
+            "profile": "primary",
+            "metrics_file": _PRIMARY_METRICS,
+            "schema": "cxl-m3-fcfs-primary-v1",
+        },
+    },
     "M4": {"description": "RR policy + independent Python model", "implemented": False},
 }
 
@@ -531,11 +697,15 @@ class Run:
         else:
             overall = "PASS"
         full_scope = not self.args.lint_only and self.seeds_override is None
+        if "primary_scope" in self.entry:
+            scope_steps = [s for s in self.steps if s.get("kind") == "scope"]
+            full_scope = full_scope and bool(scope_steps) and all(s["status"] == "PASS" for s in scope_steps)
         summary = {
             "milestone": self.milestone,
             "run_id": self.run_id,
             "overall": overall,
             "scope": "lint-only" if self.args.lint_only else "full",
+            "declared_scope": self.entry["primary_scope"] if "primary_scope" in self.entry else None,
             # Only a full-scope run with the table's own seeds is milestone acceptance evidence.
             "milestone_acceptance_scope": full_scope,
             "wall_time_s": round(time.time() - self.t0, 3),
@@ -664,6 +834,10 @@ class Run:
             problems.append(f"{len(unexpected)} diagnostic(s) outside the declared rejection: {unexpected[0]}")
         if exit_counts != [coded]:
             problems.append(f"exit line(s) {exit_counts} do not account for the {coded} diagnostics seen")
+        if "expect_undriven" in cfg and sorted(undriven) != sorted(cfg["expect_undriven"]):
+            problems.append(f"undriven pins {sorted(undriven)} != declared {sorted(cfg['expect_undriven'])}")
+        if "expect_unused" in cfg and sorted(unused) != sorted(cfg["expect_unused"]):
+            problems.append(f"unused pins {sorted(unused)} != declared {sorted(cfg['expect_unused'])}")
         self.add_step(
             {
                 "order": order,
@@ -718,7 +892,7 @@ class Run:
             counts = junit_counts(xml)
             counts.pop("xml_random_seed")
             step.update(counts)
-            problems += judge_counts(counts, min_tests=cfg.get("min_tests", 1))
+            problems += judge_counts(counts, expect_tests=cfg.get("expect_tests"), min_tests=cfg.get("min_tests", 1))
         except ValueError as exc:
             problems.append(str(exc))
         step["status"] = "FAIL" if problems else "PASS"
@@ -872,11 +1046,152 @@ class Run:
                     problems.append(f"results XML random_seed={xml_seed}, requested {seed}")
             except ValueError as exc:
                 problems.append(str(exc))
+            # Per-run result files written by the test into its run directory (trace hash,
+            # metrics). Copied into the evidence directory; a declared required file must exist.
+            step["artifacts"] = []
+            for art in cfg.get("artifacts", []):
+                src = run_dir / art["file"]
+                dst = self.out / "results" / f"cocotb_{job}__{art['file']}"
+                if src.is_file():
+                    dst.parent.mkdir(exist_ok=True)
+                    shutil.copyfile(src, dst)
+                    step["artifacts"].append(self.rel(dst))
+                elif art.get("required"):
+                    problems.append(f"required result file {art['file']} was not written by the test")
 
         step["status"] = "FAIL" if problems else "PASS"
         step["reason"] = "; ".join(problems)
         step["wall_time_s"] = round(time.time() - t, 3)
         self.add_step(step)
+
+    def primary_scope_step(self, order: int, scope: dict) -> None:
+        """Full-scope gate of a primary random-regression milestone (never a test).
+
+        FAILS unless: no --seeds override, not lint-only, every (N, seed) of the declared matrix
+        has a PASS cocotb step (exactly ``expected_runs``), and every run's metrics JSON records the
+        requested seed/N/profile, exactly ``cycles`` measured cycles and a trace SHA-256 equal to
+        the runner's own independent regeneration of the intended trace."""
+        name = "scope:primary_full_matrix"
+        t = time.time()
+        problems: List[str] = []
+        if self.args.lint_only:
+            problems.append("lint-only run: the primary regression did not run")
+        if self.seeds_override is not None:
+            problems.append(f"seed override {self.seeds_override}: not the declared seed set {scope['seeds'][0]}..{scope['seeds'][-1]}")
+        sys.path.insert(0, str(self.repo / "sim" / "common"))
+        import traffic_trace  # the same generator the tests use
+
+        runs = []
+        by_key = {}
+        for s in self.steps:
+            if s.get("kind") == "cocotb":
+                by_key[(s.get("params", {}).get("N_SRC"), s.get("seed"))] = s
+        for n_src in scope["n_src"]:
+            for seed in scope["seeds"]:
+                st = by_key.get((n_src, seed))
+                if st is None:
+                    problems.append(f"run N{n_src} seed {seed} missing")
+                    continue
+                if st["status"] != "PASS":
+                    problems.append(f"run N{n_src} seed {seed} status {st['status']}")
+                    continue
+                path = self.out / "results" / f"cocotb_{st['name'].split(':', 1)[1]}__{scope['metrics_file']}"
+                try:
+                    data = json.loads(path.read_text(encoding="utf-8"))
+                except (OSError, ValueError) as exc:
+                    problems.append(f"run N{n_src} seed {seed}: metrics unreadable: {exc}")
+                    continue
+                expect_hash = traffic_trace.make_trace(seed, n_src, scope["cycles"], scope["profile"]).sha256
+                checks = {
+                    "schema": (data.get("schema"), scope["schema"]),
+                    "seed": (data.get("seed"), seed),
+                    "n_src": (data.get("n_src"), n_src),
+                    "profile": (data.get("profile"), scope["profile"]),
+                    "requested_cycles": (data.get("requested_cycles"), scope["cycles"]),
+                    "measured_cycles": (data.get("measured_cycles"), scope["cycles"]),
+                    "trace_sha256": (data.get("trace_sha256"), expect_hash),
+                    "trace.sha256": (data.get("trace", {}).get("sha256"), expect_hash),
+                    "outstanding_after_drain": (data.get("wait_acceptance_to_fire", {}).get("outstanding_after_drain"), 0),
+                }
+                bad = [f"{k}={got!r} (expected {exp!r})" for k, (got, exp) in checks.items() if got != exp]
+                if bad:
+                    problems.append(f"run N{n_src} seed {seed}: " + ", ".join(bad))
+                    continue
+                runs.append((n_src, seed, data, self.rel(path)))
+        if len(runs) != scope["expected_runs"]:
+            problems.append(f"{len(runs)} valid full-length runs, exactly {scope['expected_runs']} required")
+        self._write_primary_summary(scope, runs, problems)
+        self.add_step(
+            {
+                "order": order,
+                "kind": "scope",
+                "name": name,
+                "status": "FAIL" if problems else "PASS",
+                "reason": "; ".join(problems[:6]) + (f"; ... {len(problems) - 6} more" if len(problems) > 6 else ""),
+                "valid_runs": len(runs),
+                "expected_runs": scope["expected_runs"],
+                "cycles_per_run": scope["cycles"],
+                "summary": "primary_summary.json",
+                "log": "primary_summary.json",
+                "wall_time_s": round(time.time() - t, 3),
+            }
+        )
+
+    def _write_primary_summary(self, scope: dict, runs: list, problems: List[str]) -> None:
+        def agg(vals):
+            vals = [v for v in vals if v is not None]
+            if not vals:
+                return None
+            return {"min": min(vals), "mean": sum(vals) / len(vals), "max": max(vals), "count": len(vals)}
+
+        per_n = {}
+        for n_src in scope["n_src"]:
+            rs = [d for n, _s, d, _p in runs if n == n_src]
+            w = [d["wait_acceptance_to_fire"] for d in rs]
+            per_n[f"N{n_src}"] = {
+                "runs": len(rs),
+                "accepted_transfer_rate": agg([d["accepted_transfer_rate"] for d in rs]),
+                "input_push_rate": agg([d["input_push_rate"] for d in rs]),
+                "wait_mean_all_completed": agg([x["all_completed"]["mean"] for x in w]),
+                "wait_p99_all_completed": agg([x["all_completed"]["p99_nearest_rank"] for x in w]),
+                "wait_max_all_completed": agg([x["all_completed"]["max"] for x in w]),
+                "censored_at_measurement_end": agg([x["censored_at_measurement_end"] for x in w]),
+                "gen_to_accept_mean": agg([d["generation_to_acceptance"]["mean"] for d in rs]),
+                "gen_to_accept_p99": agg([d["generation_to_acceptance"]["p99_nearest_rank"] for d in rs]),
+                "generated_but_unaccepted": agg([d["generated_but_unaccepted"] for d in rs]),
+                "fires_measurement_total": sum(d["fires_measurement"] for d in rs),
+                "input_push_count_total": sum(d["input_push_count"] for d in rs),
+                "min_per_source_service": min((min(d["per_source_service_measurement"]) for d in rs), default=None),
+                "responses_completed_total": sum(d["responses"]["completed"] for d in rs),
+            }
+        summary = {
+            "scope": f"{scope['expected_runs']} runs = N {scope['n_src']} x seeds {scope['seeds'][0]}..{scope['seeds'][-1]} "
+            f"x {scope['cycles']} measured cycles, profile {scope['profile']}",
+            "full_scope": not problems,
+            "problems": problems,
+            "valid_runs": len(runs),
+            "per_n": per_n,
+            "runs": [
+                {
+                    "n_src": n,
+                    "seed": s,
+                    "trace_sha256": d["trace_sha256"],
+                    "measured_cycles": d["measured_cycles"],
+                    "accepted_transfer_rate": d["accepted_transfer_rate"],
+                    "input_push_rate": d["input_push_rate"],
+                    "wait_mean": d["wait_acceptance_to_fire"]["all_completed"]["mean"],
+                    "wait_p99": d["wait_acceptance_to_fire"]["all_completed"]["p99_nearest_rank"],
+                    "censored_at_measurement_end": d["wait_acceptance_to_fire"]["censored_at_measurement_end"],
+                    "generated_but_unaccepted": d["generated_but_unaccepted"],
+                    "per_source_service_measurement": d["per_source_service_measurement"],
+                    "metrics_json": p,
+                }
+                for n, s, d, p in sorted(runs, key=lambda r: (r[0], r[1]))
+            ],
+        }
+        (self.out / "primary_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+        lines = [f"{n}\t{s}\t{d['trace_sha256']}" for n, s, d, _p in sorted(runs, key=lambda r: (r[0], r[1]))]
+        (self.out / "trace_hashes.tsv").write_text("n_src\tseed\ttrace_sha256\n" + "\n".join(lines) + "\n", encoding="utf-8")
 
     # ----- orchestration ------------------------------------------------------------------------
 
@@ -955,6 +1270,10 @@ class Run:
                                 "seed": seed,
                             }
                         )
+
+        if "primary_scope" in self.entry:
+            order += 1
+            self.primary_scope_step(order, self.entry["primary_scope"])
 
         overall = self.write_summary(final=True)
         self.print_table(overall)
