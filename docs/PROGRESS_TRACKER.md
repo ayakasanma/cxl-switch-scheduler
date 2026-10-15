@@ -24,7 +24,7 @@ Owner reauthenticated; native C1 task completed exit0. Corrected source07d12ca5b
 | Common hold/output | COMPLETE_M2 |367 tests PASS, strict lint, independent Codex full rerun; logs/review preserved. |
 | Shared switch_top | FCFS_VERIFIED_RR_LINT | FCFS accepted; RR RTL now elaborates/lints. FAI unsupported, RR functional tests pending. |
 | FCFS/model | COMPLETE_M3 | Corrected source07d12ca, Codex PASS392 + original diagnostic PASS1,60 corrected primary runs; C1 CLOSED. |
-| RR/model | PARTIAL_RTL_LINT | Sourcee727eba lint-clean; no independent RR model/cocotb/60-run evidence yet. API stopped before testbench-dev. |
+| RR/model | PARTIAL_MODEL_UNIT | RTLe727eba lint-clean; oracled09db33,39RR/93total model tests PASS. Cocotb/runner/60-run still NOT_STARTED, session-limit block. |
 | Main FAI/model | NOT_STARTED | Review common/FCFS/RR before integration. |
 | Algorithm-2/model | NOT_STARTED | Separate later variant; comparisons after primary nine. |
 | Policy/integrated randomized verification | FCFS_COMPLETE |60 FCFS primary runs accepted; RR/FAI120 and production windows NOT_RUN. |
@@ -45,3 +45,5 @@ The prior registered-adder FastX result is user-provided environment evidence on
 October16 C1 closure supersedes the previous provisional/quota record above: owner auth succeeded and serial Claude testbench-dev/func-verifier completed. Codex acceptance source07d12ca; same60 traces/measurement stats,516 drain-only accepts separately completed. Next M4 RR; no new architecture decision.
 
 Latest M4 checkpoint:e727ebaae310a2a039ee2592f564f894f9668c2a. Actual native rtl-coder ran in second fresh session and strict lint passed; root no-lint summary was inaccurate. Codex independently PASS15 Verilator configs. Metadata structural checks and FCFS generated-model comparison retained; no RR simulation/model. Two M4 orchestrator safety stops prevent remaining delegation; no current auth/quota estimate. Current runner RR rejection registry stale, M4 unimplemented; interactive verification task in RESUME_CLAUDE.md. No fallback author/waiver/new architecture decision. Spec/common FIFO/hold unchanged.
+
+Latest owner-requested retry supersedes the previous no-model/safeguards checkpoint: native session24a5679a-23ab-420d-925a-85573a8b1d61 actually ran testbench-dev. Oracle/model sourced09db3330ff8d59f4a1735d905ac3243b9e0efca with39new RR pytest; Claude39PASS and independent Codex93totalPASS,0failure/error/skip. Current M4 PARTIAL_MODEL_UNIT; HTTP429 session limit reported06:30 on2026-10-16 Asia/Taipei. No RR RTL simulation/runner/primary60/final func-verifier yet, no Spec/RTL/settings change or waiver. Next preserve model and complete cocotb/runner/primary after availability; common gate before FAI still pending M4.

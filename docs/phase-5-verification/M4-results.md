@@ -1,4 +1,16 @@
-# M4 RR checkpoint — PARTIAL_RTL_LINT
+# M4 RR checkpoint — PARTIAL_MODEL_UNIT
+
+## Current model checkpoint2026-10-16
+
+Sourced09db3330ff8d59f4a1735d905ac3243b9e0efca adds Claude-authored RrSwitchModel/turn-record oracle, model export and39 pytest cases. RR RTL e727ebaae310a2a039ee2592f564f894f9668c2a unchanged. Model derives polling from abstract open turn/source/fire count, reviewed common deques/hold and post-edge queue occupancy; it uses no timestamp representation. Tests include manually specified sequences, held actual-source mismatch, replacement/expiry boundaries, closed-form preloaded queue drains and model-free randomized service bounds/conservation. Generic model quanta3 are additional unit checks; approved RTL/top configurations remain10/1.
+
+Native CLI2.1.301/plugin0.14.6 session24a5679a-23ab-420d-925a-85573a8b1d61 actually invoked rtl-p5s-func-verify and serial testbench-dev. Spec/read-write/WSL preflight passed. Claude ran39 RR pytest PASS (exit0); Codex independently ran all refc/tests with JUnit:93 =54existing +39RR, zero failure/error/skip. This is pure Python unit evidence, not RTL/reference comparison or new FIFO coverage. Codex's bounded model review found no new correctness-critical Spec contradiction; M4 acceptance remains pending actual simulation.
+
+The native API then returned HTTP429 session limit, CLI exit1; reported reset2026-10-16T06:30:00+08:00. No current safeguards/authentication error or permission denial. Actual completed files/tests survive orchestration interruption. No RR cocotb/harness/runner/primary60 or final func-verifier exists yet. Global settings/RTL/spec/common tests unchanged; no waiver or fallback author. The runner's reference-test expected counts also need93 instead of54 when extending M4, alongside the previously recorded stale RR rejection registry.
+
+Evidence: .setup-logs/implementation/resume-20261016/m4-verify-1/checkpoint/ and m4-verify-resume/testbench-dev/01-pytest-rr-model.log; independent artifacts/independent/m4/model-review/pytest.{xml,log}. Next task: preserve this model, finish RR cocotb/runner and real60-run primary matrix on unchanged intended traces; then independent common/FCFS/RR review before FAI. No new architecture decision, timing/area/power or measured RTL performance claim.
+
+## Historical RTL-only checkpoint
 
 Date2026-10-16 (Asia/Taipei). Frozen Spec v1.0:1af80967bbc2fb83224f4725c4fb450889e69c62. Partial RR source:e727ebaae310a2a039ee2592f564f894f9668c2a. M3/C1 is accepted at07d12ca/6bbc4bf; M4 is not functionally accepted.
 
