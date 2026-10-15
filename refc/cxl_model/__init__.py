@@ -16,6 +16,7 @@ from .common_ctrl_model import (
     Offer,
     OutHoldModel,
 )
+from .fcfs_model import MAX_OUTSTANDING_AGE, FcfsEdge, FcfsEntry, FcfsSwitchModel
 from .fifo_model import (
     DESC_FIELDS,
     DESC_WIDTH,
@@ -40,6 +41,10 @@ __all__ = [
     "HoldEdge",
     "Offer",
     "OutHoldModel",
+    "MAX_OUTSTANDING_AGE",
+    "FcfsEdge",
+    "FcfsEntry",
+    "FcfsSwitchModel",
     "DESC_FIELDS",
     "DESC_WIDTH",
     "FIFO_DEPTH",
