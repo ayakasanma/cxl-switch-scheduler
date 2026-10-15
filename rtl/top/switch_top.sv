@@ -7,23 +7,29 @@
 //   Only the arrival-metadata option of the FIFOs (TS_EN) and the contents of the policy slot
 //   depend on POLICY. There is no policy-dependent pipeline, bypass or buffering.
 //
-// Parameters (both overridable with Verilator -G, e.g. -GN_SRC=8 -GPOLICY=1):
-//   N_SRC  : number of request sources, 4, 8 or 16.
-//   POLICY : integer encoding of cxl_sched_pkg::policy_e
-//            0 = POLICY_FCFS, 1 = POLICY_RR, 2 = POLICY_FAI_MAIN, 3 = POLICY_FAI_ALG2.
+// Parameters (all overridable with Verilator -G, e.g. -GN_SRC=8 -GPOLICY=1 -GRR_QUANTUM=1):
+//   N_SRC      : number of request sources, 4, 8 or 16.
+//   POLICY     : integer encoding of cxl_sched_pkg::policy_e
+//                0 = POLICY_FCFS, 1 = POLICY_RR, 2 = POLICY_FAI_MAIN, 3 = POLICY_FAI_ALG2.
+//   RR_QUANTUM : RR successful transfers per source turn (spec 7): 10 = primary configuration,
+//                1 = supplementary variant (D32). Any other value fails elaboration. It is checked
+//                for every POLICY but only the POLICY_RR branch consumes it.
 //
 // Flattened ports: source h occupies bit h of i_in_valid/o_in_ready and bits
 // [h*105 +: 105] of i_in_desc.
 //
-// MILESTONE M3 STATUS: POLICY_FCFS (POLICY=0) is implemented: the shared 32-bit arrival cycle
-// counter (policy slot part A, gen_arrival_ts.arrival_cnt_q) and the common oldest-eligible-head
-// selector cxl_fcfs_sel (policy slot part B, gen_policy_fcfs.u_fcfs_sel). POLICY_RR (M4) and both
-// FAI interpretations (only after the common-architecture review) are NOT implemented: those
+// MILESTONE M4 STATUS: POLICY_FCFS (POLICY=0, M3) and POLICY_RR (POLICY=1, M4) are implemented.
+//   FCFS: the shared 32-bit arrival cycle counter (policy slot part A, gen_arrival_ts.arrival_cnt_q)
+//         and the common oldest-eligible-head selector cxl_fcfs_sel (gen_policy_fcfs.u_fcfs_sel).
+//   RR  : cxl_rr_sched (gen_policy_rr.u_rr_sched; state ptr_q / used_q). RR has no arrival
+//         metadata: gen_no_arrival_ts, FIFOs with TS_EN=0, no cxl_fcfs_sel.
+// Both FAI interpretations (only after the common-architecture review) are NOT implemented: those
 // POLICY values, and any unknown encoding, still fail elaboration with an explicit $fatal in the
 // policy slot below. There is no default, dummy or pass-through scheduler.
 module switch_top #(
-  parameter int unsigned N_SRC  = 4,
-  parameter int unsigned POLICY = 0
+  parameter int unsigned N_SRC      = 4,
+  parameter int unsigned POLICY     = 0,
+  parameter int unsigned RR_QUANTUM = 10
 ) (
   input  logic                                     clk,
   input  logic                                     rst_n,
@@ -59,6 +65,10 @@ module switch_top #(
   // class/quota context needs here; the hold controller itself does not change.
   localparam int unsigned L_CTX_W = 1;
 
+  // Supported RR quanta (spec 7): primary 10, supplementary 1 (D32)
+  localparam int unsigned L_RR_QUANTUM_PRIMARY = 10;
+  localparam int unsigned L_RR_QUANTUM_SUPP    = 1;
+
   // --- Signal declarations ---
   // FIFO status, beginning-of-cycle state (source h occupies the h-th slice)
   logic [N_SRC-1:0]          head_valid;
@@ -90,6 +100,11 @@ module switch_top #(
   generate
     if ((N_SRC != 4) && (N_SRC != 8) && (N_SRC != 16)) begin : gen_bad_n_src
       $fatal(1, "switch_top: N_SRC=%0d is not supported (4, 8 or 16)", N_SRC);
+    end
+    if ((RR_QUANTUM != L_RR_QUANTUM_PRIMARY) && (RR_QUANTUM != L_RR_QUANTUM_SUPP))
+    begin : gen_bad_rr_quantum
+      $fatal(1, "switch_top: RR_QUANTUM=%0d is not supported (10 primary or 1 supplementary)",
+             RR_QUANTUM);
     end
   endgenerate
 
@@ -228,7 +243,39 @@ module switch_top #(
         );
       end
       L_POLICY_RR: begin : gen_policy_rr
-        $fatal(1, "switch_top: policy POLICY_RR (POLICY=%0d) is not implemented", POLICY);
+        // RR: first nonempty head circularly from the polling pointer, at most RR_QUANTUM fires
+        // per source turn, advance on quantum expiry or post-edge emptiness (spec 7, Q2/D26).
+        // The candidate depends on beginning-of-cycle head_valid and RR state only; the state is
+        // charged with fire to grant_source (the grant actually offered, possibly held).
+        // L_TS_EN=0 for RR: gen_no_arrival_ts, no timestamp storage, no arrival counter and no
+        // oldest-head selector. cand_ctx stays 0 (L_CTX_W=1).
+        // Policy-slot inputs RR does not consume, reduced into a deliberately unused net
+        // (same idiom as gen_policy_fcfs):
+        //   head_ts    : constant 0 (TS_EN=0); RR uses no arrival metadata
+        //   grant_ctx  : RR uses no grant context (cand_ctx is constant 0)
+        //   grant_held : RR charges only fire; a held grant changes nothing until it fires
+        // Stable simulation-only state names:
+        //   switch_top.gen_policy_rr.u_rr_sched.ptr_q, switch_top.gen_policy_rr.u_rr_sched.used_q
+        logic unused_rr;
+
+        assign cand_ctx  = '0;
+        assign unused_rr = &{1'b0, head_ts, grant_ctx, grant_held};
+
+        cxl_rr_sched #(
+          .N_SRC   (N_SRC),
+          .QUANTUM (RR_QUANTUM),
+          .CNT_W   (L_CNT_W)
+        ) u_rr_sched (
+          .clk            (clk),
+          .rst_n          (rst_n),
+          .i_head_valid   (head_valid),
+          .i_fifo_count   (fifo_count),
+          .i_push         (push),
+          .i_fire         (fire),
+          .i_grant_source (grant_source),
+          .o_cand_valid   (cand_valid),
+          .o_cand_source  (cand_source)
+        );
       end
       L_POLICY_FAI_MAIN: begin : gen_policy_fai_main
         $fatal(1, "switch_top: policy POLICY_FAI_MAIN (POLICY=%0d) is not implemented", POLICY);

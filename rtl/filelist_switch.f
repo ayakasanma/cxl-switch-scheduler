@@ -10,6 +10,7 @@ rtl/include/cxl_sched_pkg.sv
 rtl/common/cxl_desc_fifo.sv
 rtl/common/cxl_out_hold.sv
 rtl/common/cxl_fcfs_sel.sv
+rtl/common/cxl_rr_sched.sv
 
 // --- Top ---
 rtl/top/switch_top.sv
