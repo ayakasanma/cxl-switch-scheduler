@@ -17,6 +17,14 @@ from .common_ctrl_model import (
     OutHoldModel,
 )
 from .fcfs_model import MAX_OUTSTANDING_AGE, FcfsEdge, FcfsEntry, FcfsSwitchModel
+from .rr_model import (
+    RR_QUANTUM_PRIMARY,
+    RR_QUANTUM_SUPPLEMENTARY,
+    RrEdge,
+    RrSwitchModel,
+    Turn,
+    TurnRecord,
+)
 from .fifo_model import (
     DESC_FIELDS,
     DESC_WIDTH,
@@ -45,6 +53,12 @@ __all__ = [
     "FcfsEdge",
     "FcfsEntry",
     "FcfsSwitchModel",
+    "RR_QUANTUM_PRIMARY",
+    "RR_QUANTUM_SUPPLEMENTARY",
+    "RrEdge",
+    "RrSwitchModel",
+    "Turn",
+    "TurnRecord",
     "DESC_FIELDS",
     "DESC_WIDTH",
     "FIFO_DEPTH",
