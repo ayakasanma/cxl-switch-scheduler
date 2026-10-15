@@ -4,15 +4,15 @@ Updated2026-10-16 (Asia/Taipei). Approved Spec v1.0: `1af80967bbc2fb83224f4725c4
 
 ## Current execution state
 
-Owner reauthenticated after the initial October16 OAuth failure. Native session65bc0850-526f-4996-bcac-e271a535cb2e completed serial testbench-dev C1 repair and func-verifier; CLI exit0. M3 COMPLETE at07d12ca5b8e997d93a49c20c54c08b2bb55e9f9e. Codex independently reviewed repair, reran full M3 PASS392 and exact prior failing boundary diagnostic PASS1, and audited60 corrected primary runs and unchanged hashes/measurement statistics. C1 CLOSED;516 drain-only accepts are separately accounted/completed. No active auth/quota blocker is inferred from historical messages; global settings/RTL/Spec/model/generator unchanged. M4 RR/model is next; common-framework gate before FAI still requires M4. No PPA result.
+Owner reauthenticated successfully. C1 CLOSED, M3 COMPLETE at07d12ca with Codex PASS392/original diagnostic PASS1 and accepted60 corrected FCFS runs. RR sourcee727ebaae310a2a039ee2592f564f894f9668c2a now adds lint-clean policy logic; no RR model/cocotb/runner/primary regression exists. Native M4 sessions stopped on API safeguards, the second after rtl-coder completion before testbench-dev. Current blocker is that API stop, not old OAuth/quota messages. No global settings/Spec/common FIFO/hold change or waiver. M4 PARTIAL_RTL_LINT; no functional acceptance. Interactive focused M4 verification requested; see RESUME_CLAUDE.md. FAI/PPA remain pending.
 
 | Milestone | State | Observed evidence / remaining work |
 | --- | --- | --- |
 | M1 descriptor package/shared FIFO | COMPLETE_M1 | Strict TS_EN0/1 lint;20 Python +90 cocotb tests,5 seeds509..513; no failures/errors/skips. Claude full runs and independent Codex rerun agree. |
 | M2 common hold/output controller | COMPLETE_M2 | Strict lint and full367-test M2 scope pass, including independent Codex execution. |
-| Shared switch_top | FCFS_VERIFIED | Shared FCFS timing/storage/hold and descriptor105 verified; RR/FAI remain unsupported until next milestones. |
+| Shared switch_top | FCFS_VERIFIED_RR_LINT | RR now elaborates alongside FCFS; common FIFO/hold unchanged, no extra stage/bypass. FAI unsupported; no RR simulation yet. |
 | M3 FCFS/model | COMPLETE_M3 | Corrected source07d12ca, Codex PASS392 + original diagnostic PASS1;60 corrected primary runs/hash/accounting audited; C1 CLOSED. |
-| M4 RR/model | NOT_STARTED | No scheduler or independent RR model. |
+| M4 RR/model | PARTIAL_RTL_LINT | Sourcee727eba; standalone/top N4/8/16,Q10/Q1 strict lint, independent Codex15 configs PASS. Model/cocotb/runner/primary NOT_STARTED; API stopped. |
 | Main FAI/model | NOT_STARTED | Frozen previous-class hysteresis; implementation awaits common/FCFS/RR review. |
 | Algorithm-2/model | NOT_STARTED | Approved separate target-priority interpretation, not substituted into Main. |
 | Integrated switch/random regression | FCFS_COMPLETE |60 FCFS runs x100000cycles accepted after C1 repair; other120 primary runs and FAI windows pending. |
@@ -34,7 +34,7 @@ Owner reauthenticated after the initial October16 OAuth failure. Native session6
 
 First trial failures were verification-harness issues: redundant parameter overrides produced unused-package-parameter lint warnings; cocotb per-test derived seed was incorrectly compared to the global seed. Claude corrected these and full runs passed with zero warnings/no suppression. Expected negative/mutation checks are recorded separately; they do not indicate a failing final FIFO. The CLI600s wait ceiling interrupted the first authoring run, then supported invocation-local lifetime configuration repaired it. That earlier quota block was overcome by the user-requested continuation. The then-reported account reset was16:20 on2026-10-13; M2 completed before it. It is not a current reset estimate.
 
-Architecture approval is complete. Implementation acceptance remains gated by actual tests and independent review. The full common-framework review before FAI is NOT_COMPLETE because M3-M4 are unfinished. No unresolved correctness-critical Spec contradiction was discovered. The earlier missing-alias finding was erroneous: aliases already existed in d0f2989, and the review is corrected. Current Claude invocation succeeded after owner reauthentication; later FastX inputs remain prerequisites. C1 is closed and did not change Spec approval.
+Architecture approval is complete. Implementation acceptance remains gated by actual tests and independent review. The full common-framework review before FAI is NOT_COMPLETE because M4 functional verification is unfinished; M3 is accepted. No unresolved correctness-critical Spec contradiction was discovered. The earlier missing-alias finding was erroneous: aliases already existed in d0f2989, and the review is corrected. Current Claude invocation succeeded after owner reauthentication; later FastX inputs remain prerequisites. C1 is closed and did not change Spec approval.
 
 ## Documentation and setup record
 
@@ -62,10 +62,12 @@ The authorized lightweight WSL profile now passed version/pip/venv/runtime check
 
 ## Next milestone
 
-Delegate M4 RR/model with shared FIFO/output/timing, no timestamp bank/counter/selector, pointer0/quantum10 and post-edge occupancy/held-fire accounting; verify N4/8/16, quantum1 supplement and same intended trace hashes. Independently review before FAI. No new owner architecture decision. FastX/PPA NOT_RUN.
+Complete M4 independent RR model/cocotb/runner/60-run primary verification using the existing lint-clean RTL. First update obsolete RR rejection entries to positive lint; only six FAI XREJECT remain. Keep C1 input hold and shared drain populations, Q10/Q1 and same intended hashes. Independently review common/FCFS/RR before FAI. Current API safeguard stop needs successful interactive/CLI execution; no new architecture decision. FastX/PPA NOT_RUN.
 
 Latest M1 recheck: artifacts/implementation/M1/20261013T062852Z_2130,127 tests PASS (same90 FIFO cocotb +37 shared model tests; original M1 had20 model tests). No FIFO RTL/test change or extra FIFO coverage is inferred from the increased Python count.
 
 Current runner now implements M3/M3-primary, replaces obsolete FCFS rejections with positive lint, retains9 RR/FAI XREJECT and rejects incomplete primary scopes. Current M1 rerun144 =54 model +90 FIFO cocotb; M2 rerun384 =54 model +330 common cocotb. M3 raw372 =54 reference pytest +18 trace/response pytest +105 selector cocotb +195 top cocotb. These scopes are separate and repeated runs do not add distinct coverage. C1 diagnostic M3-review-boundary/20261015T101752Z_358 FAIL1 is an unresolved testbench failure, not a scheduler RTL mismatch. No waiver or acceptance despite that finding.
 
 Latest C1 closure supersedes the historical FAIL1 note above: unchanged diagnostic M3-review-boundary/20261015T175123Z_362 PASS1; Codex M3 PASS392; corrected60-run matrix and all516 drain-only requests audited. Source07d12ca. No current blocker remains from old OAuth/quota reports.
+
+Current post-M4 runner caveat: accepted M3 runs above refer to their recorded source. After RR support, M2/M3 rejection registries are stale; lint-only M3/20261015T181142Z_503 FAILs at obsolete RR rejection, not at FCFS positive lint. M4 runner still implemented=false. No current RR simulation or blanket full-regression PASS. Verible default style failures are recorded separately from strict Verilator PASS in M4-results.md.

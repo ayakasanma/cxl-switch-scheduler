@@ -18,7 +18,7 @@ Correction to prior review: the claimed missing fifo_count_t/ts_t aliases were a
 
 ## Remaining gate
 
-M3 is now REVIEW_CHANGES_REQUIRED: actual cocotb/runner/full60 FCFS results exist, but Codex independently reproduced C1 input-hold violation entering drain. See codex-fcfs-review.md. M4 RR/model is NOT_STARTED. switch_top supports FCFS0 at elaboration and still refuses RR/FAI; no baseline switch simulation is claimed. Common-framework acceptance before FAI remains NOT_COMPLETE until FCFS/RR independent models, N4/8/16 integration and required directed/random checks pass. No new correctness-critical Spec contradiction or owner architecture decision found.
+M3 is now COMPLETE_M3 and C1 CLOSED after October16 correction/independent reruns (see codex-fcfs-review.md). M4 RR RTL is PARTIAL_RTL_LINT at e727eba, with no model/cocotb yet. switch_top supports FCFS/RR at elaboration and rejects FAI; FCFS simulation accepted, RR functional verification pending. Common-framework acceptance before FAI remains NOT_COMPLETE until FCFS/RR independent models, N4/8/16 integration and required directed/random checks pass. No new correctness-critical Spec contradiction or owner architecture decision found.
 
 M3 must complete actual FCFS functional verification while retaining common timing/storage and update the M2 rejection registry so the supported FCFS branch receives strict positive lint instead of an obsolete rejection expectation. RR/FAl remain explicitly unsupported until their own milestones. M4 must omit all unused timestamp storage/counter/selector, preserve post-edge occupancy and held actual-fire accounting, and verify quantum10/quantum1. No synthesis/STA/power result is implied by M2.
 
@@ -49,3 +49,9 @@ Source7a81dc0182aef4df59ca5449688c38b45828e893 includes Claude M3 cocotb/runner 
 ## 2026-10-16 M3 acceptance
 
 C1 CLOSED at source07d12ca5b8e997d93a49c20c54c08b2bb55e9f9e: Codex full M3 PASS392, original boundary diagnostic PASS1, all60 corrected primary traces/measurement/accounting audited. Detailed verdict in codex-fcfs-review.md. M3 COMPLETE; M4 RR is next, and the full common-framework gate before FAI remains pending M4. No RTL/spec/model/generator change in the C1 repair.
+
+## 2026-10-16 M4 RTL static review: PARTIAL_RTL_LINT
+
+Reviewed partial RR sourcee727ebaae310a2a039ee2592f564f894f9668c2a. Shared FIFO/hold/FCFS selector unchanged. RR candidate is circular first valid from pointer and independent of same-edge handshake; only actualfire updates ptr/used, post-edge occupancy includes accepted replacement, expiry always advances. Actual held source accounting is used even when candidate changes. Q10/Q1 widths and power-of-two wrap reviewed. No new correctness-critical Spec contradiction found; this is static reasoning, not RR functional acceptance.
+
+Codex independently PASS15 strict Verilator configs (RR standalone/top,N4/8/16,Q10/Q1 andFCFS controls), logs artifacts/independent/m4/lint/. Claude structural logs show absent RR timestamp bank/counter/oldest selector with FCFS-present control, and generated FCFS C++ equality vs preceding source. Scope/Verible style limitations in M4-results.md. The API stopped after rtl-coder and before model/testbench; root summary saying no lint was wrong. RR model/cocotb/primary60/final func-verifier NOT_RUN, current rejection registry stale. Common-framework gate before FAI remains NOT_COMPLETE; next task focused Claude M4 verification.
