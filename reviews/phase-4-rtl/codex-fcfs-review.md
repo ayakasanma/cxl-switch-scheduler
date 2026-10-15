@@ -1,6 +1,6 @@
 # Codex FCFS independent review
 
-Date2026-10-15 (Asia/Taipei). Frozen Spec v1.0:1af80967bbc2fb83224f4725c4fb450889e69c62. Reviewed source7a81dc0182aef4df59ca5449688c38b45828e893; RTL99124df unchanged; Python model7014a1e unchanged. Verdict: REVIEW_CHANGES_REQUIRED. Do not start M4 RR until C1 is repaired and relevant checks pass.
+Date2026-10-15 (Asia/Taipei). Frozen Spec v1.0:1af80967bbc2fb83224f4725c4fb450889e69c62. Reviewed source7a81dc0182aef4df59ca5449688c38b45828e893; RTL99124df unchanged; Python model7014a1e unchanged. Historical verdict at7a81dc0: REVIEW_CHANGES_REQUIRED. Superseded by the October16 C1 closure below.
 
 ## Observed evidence
 
@@ -44,3 +44,15 @@ The primary profile is strongly saturated (Claude review F1). Keep its existing 
 The60 recorded primary trace hashes are copied verbatim into reviews/evidence/M3-primary-v2-trace-hashes.tsv for durable cross-policy comparison. M4 should compare intended hashes against this record, not only regenerate using whichever generator version is current. No new mandatory mutation/coverage threshold is introduced; none was measured. The future-exception RUNNING-summary limitation noted by func-verifier is recorded and does not create a false PASS.
 
 All nine-configuration PPA, FastX scheduler synthesis/STA/power, RR/FAI simulation, FAI stress/production windows and integrated180-run acceptance remain incomplete/unrun. No owner architecture decision is needed for C1; continue the authorized Claude repair after account availability.
+
+## 2026-10-16 independent acceptance: C1 CLOSED, M3 COMPLETE
+
+Reviewed corrected source07d12ca5b8e997d93a49c20c54c08b2bb55e9f9e. Claude native session65bc0850-526f-4996-bcac-e271a535cb2e actually delegated serial testbench-dev then func-verifier and returned CLI exit0. Owner reauthentication repaired the initial expired-OAuth attempt; no global settings/route changes. Source scope is TB/runner only; RTL99124df, Python oracle, approved frozen Spec1af8096 and generator/response code unchanged.
+
+The always-active InputHoldChecker reads observed input pins each cycle, including phase transitions. drain keeps only refused offers until accepted, adds no new unoffered backlog, and terminates with no obligation. run_trace snapshots measured counts and separates drain-only push/fire/wait/generation populations and responses. A deterministic two-full-source boundary test asserts literal expected counts and push edges, and five pure checker cases test valid/data violations/reset/acceptance. No bypass/disable/skip/waiver introduced. Static review finds C1 repaired without architecture change.
+
+Codex independently reran full M3/20261015T175123Z_363 PASS392 (54reference pytest +23trace/hold/response pytest +105selector cocotb +210top cocotb), zero failure/error/skip,47steps (38PASS +9 separate XREJECT), no warning suppression. The exact unchanged original failing diagnostic rerun M3-review-boundary/20261015T175123Z_362 now PASS1. Claude func-verifier separate M3/20261015T175152Z_1799 PASS392 and independent primary/20261015T175309Z_4038 PASS60 agree; testbench primary/20261015T174542Z_2220 also PASS60. Repeated runs are the same scope, not extra distinct coverage.
+
+Codex audited raw JUnit counts/seed properties/process exits/positive lint and all60 primary metrics. All intended trace hashes equal tracked reviews/evidence/M3-primary-v2-trace-hashes.tsv; measured counts/rates/waits/generation/unaccepted snapshots equal old pre-C1 results. All516 drain-only pushes across60 runs have separate matching fires and responses; measured-accept wait population excludes them. No uncompleted request/response after drain. Independent audit .setup-logs/implementation/resume-20261016/c1-repair-2/codex-review/c1-audit.json and copied session/diff/hash manifest checkpoint preserve the evidence.
+
+Verdict PASS_M3; C1 CLOSED. Authorized next milestone M4 RR in the same shared framework with identical intended traces, independent RR oracle and actual WSL tests; no new owner decision needed. Full common/FCFS/RR review before FAI still awaits M4. No FastX/PPA result or numerical coverage/mutation claim.

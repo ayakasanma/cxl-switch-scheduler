@@ -45,3 +45,7 @@ Common-framework gate before FAI remains NOT_COMPLETE. Next task is actual Claud
 ## Current M3 functional checkpoint: REVIEW_CHANGES_REQUIRED
 
 Source7a81dc0182aef4df59ca5449688c38b45828e893 includes Claude M3 cocotb/runner work. Native func-verifier actually ran; raw372-test rerun and60 FCFS primary runs pass, independently audited by Codex. However independent diagnostic M3-review-boundary/20261015T101752Z_358 fails the Spec4 producer-hold assertion at measurement/drain transition. This is open C1 in reviews/phase-4-rtl/codex-fcfs-review.md. Fix pending input preservation, unconditional input pin hold checks and drain-only accept accounting, then rerun before RR. No RTL/spec/common-control change or demonstrated RTL mismatch. Raw passes are provisional and do not close the common-framework gate before FAI. Reported Claude session-limit reset2026-10-15 at21:40 Asia/Taipei; no waiver/fallback author. No owner architecture decision needed.
+
+## 2026-10-16 M3 acceptance
+
+C1 CLOSED at source07d12ca5b8e997d93a49c20c54c08b2bb55e9f9e: Codex full M3 PASS392, original boundary diagnostic PASS1, all60 corrected primary traces/measurement/accounting audited. Detailed verdict in codex-fcfs-review.md. M3 COMPLETE; M4 RR is next, and the full common-framework gate before FAI remains pending M4. No RTL/spec/model/generator change in the C1 repair.

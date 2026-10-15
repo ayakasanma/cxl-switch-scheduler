@@ -109,8 +109,16 @@ The native API subsequently returned HTTP429 session limit, CLI exit1, reported 
 
 The strongly saturated primary profile remains labelled finite-run saturation/backpressure traffic; no Spec load level is fixed, so no new owner decision is necessary and no hashes are silently retuned. No accepted comparative scheduler conclusions, formal coverage, RR/FAI functionality or remote synthesis/STA/power results. Next milestone: Claude C1 repair after availability, corrected M3/full60 reruns and Codex independent closure before RR.
 
-## October16 C1 retry: OAuth expired before delegation
+## 2026-10-16 C1 retry: OAuth expired before delegation
 
 At clean HEADffafe00 the owner asked to continue. Native CLI2.1.299/plugin0.14.6 and existing WSL setup_wsl.sh --check passed; git diff against frozen1af8096/specs was empty. Actual rtl-p5s-func-verify M3-C1-repair session474fa895-8857-40f3-84fb-41a7c266927c exited1 immediately: OAuth session expired and could not be refreshed. Result is_error=true;0 subagents spawned; permission denials empty. Subsequent read-only auth status reported loggedIn=false/authMethod=none. No current quota/safeguards error was inferred from historical messages.
 
 No implementation/source/settings change or scheduler test ran. C1 remains open and M3 REVIEW_CHANGES_REQUIRED; RR/FAI/PPA remain untouched. Owner was asked to run claude auth login --claudeai and complete browser authentication before retry. No credential-file access or routing workaround. Prompt/stream/stderr/exit/native transcript and clean-source manifest preserved under .setup-logs/implementation/resume-20261016/c1-repair-1/. Next task remains the concrete C1 repair in RESUME_CLAUDE.md; no new architecture decision required.
+
+## 2026-10-16 C1 closure: M3 accepted
+
+After the owner reauthenticated, native session65bc0850-526f-4996-bcac-e271a535cb2e invoked rtl-p5s-func-verify and serial testbench-dev/func-verifier, exit0. C1 repair source07d12ca5b8e997d93a49c20c54c08b2bb55e9f9e changes only TB/runner. Unconditional observed-pin input hold checks plus deterministic boundary regression preserve already offered blocked descriptors; drain-only accepts are separate from measured populations. No RTL/spec/oracle/trace-generator/global settings change or waiver.
+
+Codex independent full M3/20261015T175123Z_363 PASS392 (54model +23utils +105selector +210top),47steps with9 separate XREJECT; exact original diagnostic M3-review-boundary/20261015T175123Z_362 PASS1. Claude verifier full M3/20261015T175152Z_1799 also PASS392 and primary/20261015T175309Z_4038 PASS60; testbench primary/20261015T174542Z_2220 PASS60. Zero failures/errors/skips. Repeated runs are the same scope.
+
+Codex audited raw XML/seeds/exits/lint and all60 corrected primary metrics: tracked trace hashes and measured counts/rates/waits/generation snapshots equal pre-C1 runs; all516 drain-only pushes/fire/responses complete separately. C1 CLOSED, M3 COMPLETE. Evidence .setup-logs/implementation/resume-20261016/c1-repair-2/{checkpoint,codex-review}/; detailed review in reviews/phase-4-rtl/codex-fcfs-review.md. Initial documentation check required an ISO date in this record; corrected before final consistency check. Next authorized task M4 RR/model and real WSL verification, no fresh owner decision required. Common/FCFS/RR review gates FAI; no FastX/PPA claim.

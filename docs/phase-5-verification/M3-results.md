@@ -1,5 +1,91 @@
 # M3 FCFS functional verification results
 
+## Codex project acceptance2026-10-16: COMPLETE_M3, C1 CLOSED
+
+Corrected source07d12ca5b8e997d93a49c20c54c08b2bb55e9f9e. Codex independently reviewed the input-hold/drain-only repair, reran full M3 PASS392 and unchanged original boundary diagnostic PASS1, and audited all60 corrected primary runs/hash/accounting. Measured statistics and intended traces are unchanged;516 drain-only accepts are separately completed. See reviews/phase-4-rtl/codex-fcfs-review.md October16 closure. M4 RR may now begin. Earlier review/quota notes below are historical. No Spec/RTL/model/generator change or PPA result.
+
+
+## 2026-10-16 C1 repair: independent func-verifier rerun (Claude). Codex acceptance still pending
+
+Date: 2026-10-16 (Asia/Taipei). Run timestamps in the run IDs are UTC, so 20261015T17xxZ means 2026-10-16 01:xx Taipei. Tree: HEAD 764a074 plus uncommitted testbench-dev changes. No commit was made. RTL, spec, refc and the trace generator have no diff against HEAD. `git diff --stat HEAD -- rtl specs refc sim/common/traffic_trace.py sim/common/tag_response.py` is empty. The only changed source files are the harness and the runner. Codex independent acceptance of C1 is still pending, and M4 (RR) must not start until Codex accepts.
+
+### Repair under test (testbench-dev; func-verifier reviewed it and did not change it)
+
+- `sim/common/input_hold.py` (new) adds `InputHoldChecker`, a pure-Python Spec 4 producer-hold checker with no enable switch. In a non-reset cycle, a request with in_valid[h]=1 and in_ready[h]=0 creates an obligation for the next cycle: valid=1 and an identical 105-bit descriptor. The obligation repeats until the request is pushed or a reset cycle occurs. A reset cycle releases all obligations and creates none.
+- `sim/common/switch_fcfs_tb.py`:
+  - `cycle()` calls `_input_hold_check` on every cycle of every test, including bring-up reset, measurement, drain entry, drain, the drain-completion idle and the response wait. It does this before the model and pin checks.
+  - The check reads `rst_n`, `i_in_valid` and `i_in_desc` back from the DUT pins and asserts that they equal the driven values. It steps the checker with the pin values and with the sampled `o_in_ready`.
+  - `drain()` drives only `in_hold.obligations()`. These are the descriptors that were already offered and refused. It loops while FIFOs are non-empty or obligations are pending, with a bound of n*(D+1)+8.
+  - `run_trace()` snapshots the boundary obligations and asserts that each one is that source's producer head. A drain callback asserts that any valid seen in the drain belongs to a boundary-held source that has not been pushed yet. Nothing else is ever offered.
+- `sim/switch_top_fcfs/test_switch_fcfs.py` adds `test_14_measurement_boundary_input_hold`, a deterministic C1 regression:
+  - Two sources fill their D16 FIFOs while ready=0, and a third source has backlog that is never offered.
+  - At the first drain edge the FIFO is full and pops, so the offer is refused. The boundary offers are then pushed at drain cycles +1 and +2 with identical bits.
+  - The test checks the frozen measurement snapshot, the drain-only accounting and that responses are issued exactly once.
+- `sim/common/tests/test_input_hold.py` (new) adds 5 pytest cases: hold until push, withdraw rejected, changed bits rejected, reset release, and no obligation after acceptance.
+- `scripts/run_verify.py`: the expected switch tests per run went from 13 to 14, and the expected trace/util pytest count went from 18 to 23. No other runner change.
+- The Codex diagnostic files under `.setup-logs/implementation/resume-20261015/cocotb-resume-1/codex-review/` are unmodified. Their mtimes are 2026-10-15 18:17:50 +0800, before the failing run 20261015T101752Z_358. The sha256 values were recorded before and after this rerun:
+  - `run_boundary_diagnostic.py` 8fb97c49…0985
+  - `test_input_hold_boundary.py` ab2c2d81…db63
+  - The assertion is not suppressed.
+
+### Drain accounting design ("hold the boundary offers, release nothing else")
+
+Measurement metrics are snapshotted at the measurement boundary, and the drain does not change them:
+- trace cycles 0..99,999;
+- push/fire counts and rates (denominator = measured non-reset cycles);
+- `per_source_*`;
+- `generation_to_acceptance`;
+- `wait_acceptance_to_fire` (measured-accept population only: `all_completed` = `fired_in_measurement` + `drain_completed`);
+- `generated_but_unaccepted` (boundary snapshot, including the boundary-held offers);
+- `coverage_measurement`.
+
+Drain-only accepts are reported separately under `drain_only`:
+- boundary-held offers and sources;
+- pushes/fires per source;
+- their own acceptance-to-fire and generation-to-acceptance stats;
+- `unoffered_backlog_at_boundary` = `generated_never_accepted`.
+
+Drain-only accepts are excluded from every measured population. `responses.issued == completed == fires_measurement + fires_drain + drain_only.fires`, and `issued_for_drain_only_accepts` is reported. The `input_hold` block reports the obligation checks for measurement and drain separately.
+
+### Commands (log: .setup-logs/implementation/resume-20261016/c1-repair-2/func-verifier-commands.log)
+
+All commands ran as `wsl.exe -e bash -lc 'cd /mnt/c/.../cxl-scheduler && source scripts/wsl_env.sh && …'`. No -Wno, waiver, skip/xfail or gate-marker reset was used.
+1. `bash scripts/run_verify.sh M3`
+2. `PYTHONDONTWRITEBYTECODE=1 python .setup-logs/implementation/resume-20261015/cocotb-resume-1/codex-review/run_boundary_diagnostic.py` (the unchanged Codex launcher)
+3. `bash scripts/run_verify.sh M3-primary`
+4. `python -I .setup-logs/implementation/resume-20261016/c1-repair-2/fv_compare_primary.py artifacts/implementation/M3-primary/20261015T175309Z_4038`. This is func-verifier's own comparison. It reads the raw JUnit XML and the per-run metrics JSON; it does not use summary.json.
+
+### Results (func-verifier independent rerun, artifacts/implementation/)
+
+| Run | Raw result (independently parsed JUnit) |
+| --- | --- |
+| M3/20261015T175152Z_1799 | PASS. Strict lint 6/6 PASS; 9 XREJECT (0 tests, not counted). pytest 77 = 54 refc + 23 trace/util/input-hold. cocotb 105 selector (7 x 3N x 5 seeds) + 210 switch_top (14 x 3N x 5 seeds). **392 tests, 0 failure / 0 error / 0 skip.** |
+| M3-review-boundary/20261015T175255Z_3947 | Codex diagnostic, unchanged: strict lint PASS, **1/1 PASS**, 0 failure/error/skip. It failed at cycle 22 in 20261015T101752Z_358 before the repair. |
+| M3-primary/20261015T175309Z_4038 | Strict lint 3/3 PASS, scope:primary_full_matrix PASS. **60 JUnit files, 60 tests, 0 failure / 0 error / 0 skip.** The `random_seed` property matches the file in every case. 60 distinct (N, seed) = N4/8/16 x 509..528 at 100,000 measured cycles each, **6,000,000 measured cycles**. Wall time 239.1 s. |
+
+testbench-dev's earlier runs (M3/20261015T174434Z_380, M3-review-boundary/20261015T174531Z_2133, M3-primary/20261015T174542Z_2220) reported the same counts. The func-verifier runs above are a separate rerun, not a repeat count.
+
+### Trace-hash and metric comparison (fv_compare_primary.py)
+
+- Intended trace hashes (`trace.sha256` in each metrics JSON) match reviews/evidence/M3-primary-v2-trace-hashes.tsv for **60/60**. The runner's trace_hashes.tsv also matches 60/60.
+- Measurement metrics vs the pre-repair run M3-primary/20261015T100412Z_272: **0 differences** over all 60 runs. Every key was compared except the new `drain_only`/`input_hold`/`responses` blocks, `phases` (drain cycle counts), `coverage_total`, `wall_time_s` and the note string. The comparison therefore covers rates, push/fire counts, per-source service, generation-to-acceptance, all wait-population stats, generated / generated_but_unaccepted, coverage_measurement and the trace summary.
+- Full metrics JSON vs testbench-dev's post-repair run 20261015T174542Z_2220: 0 differences, excluding wall time. The results are deterministic.
+- Per-run invariants asserted for all 60 runs:
+  - drain_only pushes == fires == boundary-held offers, with at most 1 per source;
+  - generated_but_unaccepted == boundary-held + unoffered backlog;
+  - responses issued == completed == fires_measurement + fires_drain + drain-only fires;
+  - all_completed count == measured pushes - dropped_by_reset;
+  - outstanding_after_drain == 0.
+- Aggregate over 60 runs:
+  - 516 boundary-held offers: 516 drain-only pushes and 516 fires/responses;
+  - 1,525,154 generated requests never offered and never accepted;
+  - 48,607,548 input-hold obligation checks in measurement and 8,918 in drain;
+  - 4,404,580 responses issued and completed exactly once.
+
+### Func-verifier conclusion
+
+C1 repair functional evidence: PASS (details and minor observations in reviews/phase-5-verify/M3-functional-verification.md, "C1-repair verification addendum"). This is not project acceptance. **Codex independent acceptance is still pending before M4.** RR/FAI simulation, FAI stress/W5M, the nine-configuration sweep and all PPA remain NOT_RUN.
+
 ## Codex acceptance checkpoint: REVIEW_CHANGES_REQUIRED
 
 Reviewed source7a81dc0182aef4df59ca5449688c38b45828e893. Claude's raw M3 PASS372 and primary60-run results below are real, and Codex independently audited their JUnit/seed/exit/accounting evidence. They are provisional, not project signoff: Codex reproduced a Spec4 input-hold violation at the measurement/drain boundary. The producer drops a request's valid before push/reset. Independent actual cocotb diagnostic M3-review-boundary/20261015T101752Z_358 has1 failure at the intended assertion. See reviews/phase-4-rtl/codex-fcfs-review.md C1 for the concrete repair and required reruns. Do not start RR until C1 is fixed and independently reviewed.

@@ -160,3 +160,54 @@ The func-verifier did not rerun the 60-run primary campaign; it audited the evid
 ## Verdict
 
 PASS for M3 FCFS functional verification within the B-E scope. The basis is the independent rerun (372/372), the audited 60-run primary campaign and 3 recomputed trace hashes. The three post-failure assertion changes are legitimate corrections. F1 is open as a measurement-design decision. The Codex independent review is pending and must be completed before M4 begins.
+
+---
+
+## C1-repair verification addendum (2026-10-16, Asia/Taipei)
+
+- Reviewer: Claude RTL Agent Team `func-verifier`. This is an independent Tier 3 rerun and review of the testbench-dev C1 repair. func-verifier did not author the repair.
+- Upper Spec: specs/CXL_SPEC.md v1.0 (1af8096), section 4 (input/output hold) and sections 9/10 (measurement). Requirement source: reviews/phase-4-rtl/codex-fcfs-review.md C1, "Required focused Claude repair".
+- Tree: HEAD 764a074 plus uncommitted changes to `sim/common/switch_fcfs_tb.py`, `sim/switch_top_fcfs/test_switch_fcfs.py` and `scripts/run_verify.py`, and the new files `sim/common/input_hold.py` and `sim/common/tests/test_input_hold.py`. `docs/IMPLEMENTATION_RESULTS.md` has an edit by Codex that this review did not touch. RTL, spec, refc and the trace generator (`traffic_trace.py`, `tag_response.py`) have no diff against HEAD.
+- Data and commands: docs/phase-5-verification/M3-results.md, section "2026-10-16 C1 repair". Command log: .setup-logs/implementation/resume-20261016/c1-repair-2/func-verifier-commands.log.
+
+### C1 requirement check (diff review)
+
+| C1 requirement | Evidence in the diff | Status |
+| --- | --- | --- |
+| Input valid/data stability is tracked from observed pins over every non-reset cycle, including drain entry and completion, and the assertion stays active | `SwitchFcfsTb.cycle()` calls `_input_hold_check` on every cycle and has no switch. The check reads `dut.rst_n` / `i_in_valid` / `i_in_desc` in ReadOnly, asserts they equal the driven values, and steps `InputHoldChecker` with the pin values and the sampled `o_in_ready`. Every other input-driving path goes through `cycle()`; the only direct pin writes are in `start()`, during reset. Drain entry is checked: the first drain cycle checks the last measured cycle's obligations, with 44 drain checks for N4/509 and 8,918 over 60 runs. Drain exit is checked too: the loop runs while obligations are pending, `assert not in_hold.pending` follows, and the idle and response-wait cycles are still checked. The existing tests 1-13 run with the checker on and pass without stimulus changes. | MET |
+| The already-offered, blocked request is held until push, and no new backlog is released | `drain()` drives only `in_hold.obligations()`. `run_trace` asserts that each obligation is that source's producer head, and `on_drain_cycle` rejects any drain-cycle valid from a source that owed nothing or was already pushed. test_14 checks this pin by pin, including a refusal on a full FIFO with a pop at the first drain edge, and checks that the never-offered source stays at valid=0. | MET |
+| Measurement statistics are frozen, drain pushes are recorded separately, measured accepts are distinguished from drain-only accepts, and generated-but-unaccepted is snapshotted at the boundary | `pushes_src` / `gen_to_accept` are appended only in the trace loop. `on_fire` classifies each fire as measured, drain-completed (accepted in measurement) or drain-only. `completed = waits_meas + waits_drain`. The new `drain_only` block is reported separately. Independently confirmed with 0 measurement-metric differences against the pre-repair run in all 60 runs. | MET |
+| Every tag response is resolved exactly once without mixing populations | `tb.resp.issued == completed == fires_m + fires_drain + pushes_d` is asserted in every run_trace, and TagResponder checks for exactly-once responses. Confirmed in all 60 JSONs: 4,404,580 issued = completed, including 516 drain-only. | MET |
+| A deterministic boundary regression is added, and the independent diagnostic is reused | test_14 runs in every M3 switch run (15 runs). The unchanged Codex diagnostic now passes; it previously failed at cycle 22. | MET |
+| M3 and the 60-run primary matrix are rerun, and the intended hashes stay identical | See the next section. | MET |
+| Codex diagnostic is not modified, its assertion is not suppressed, and the protocol is not waived | The file mtimes come before the failing Codex run, and the sha256 values were recorded before and after this rerun. Its wrapper intercepts `tb.cycle`, which `drain()` uses through the instance attribute, so the assertion is exercised. | MET |
+| The trace generator and measurement stimulus are unchanged | `traffic_trace.py` has no diff. The trace-loop push/ready/reset code in `run_trace` is unchanged. Hashes match 60/60, and measured metrics are bit-identical to the pre-repair run. | MET |
+
+### Independent rerun (real WSL, func-verifier)
+
+| Check | Run dir (artifacts/implementation/) | Result |
+| --- | --- | --- |
+| Strict lint (M3) | M3/20261015T175152Z_1799 | 6/6 PASS; 9 XREJECT (0 tests) |
+| Model/trace pytest | same | 77/77: 54 refc + 23 trace/util/input-hold; 0 fail/error/skip |
+| cocotb | same | 315/315: 105 selector + 210 switch_top (14 tests x 3N x 5 seeds); 0 fail/error/skip |
+| M3 total | same | **392 PASS, 0 failure / 0 error / 0 skip** |
+| Codex diagnostic (unchanged launcher) | M3-review-boundary/20261015T175255Z_3947 | lint PASS; **1/1 PASS** |
+| Primary matrix | M3-primary/20261015T175309Z_4038 | lint 3/3; **60/60 PASS**, 0 fail/error/skip; 6,000,000 measured cycles; the JUnit seed property matches every run |
+| Trace hashes vs reviews/evidence/M3-primary-v2-trace-hashes.tsv | same, via fv_compare_primary.py | **60/60 identical** |
+| Measurement metrics vs pre-repair 20261015T100412Z_272 | same | 0 differences |
+| Full metrics vs testbench-dev 20261015T174542Z_2220 | same | 0 differences (deterministic) |
+
+No -Wno, waiver, skip/xfail or gate-marker reset was used. No runs were repeated beyond this single rerun.
+
+### Observations (non-blocking)
+
+- [Info] O1. The pin read-back happens in the same ReadOnly phase as the TB's own drive, so it confirms delivery to the DUT pins rather than independent producer behaviour. The hold obligation itself is derived from pin values and the DUT's `o_in_ready`, which is what C1 asked for.
+- [Info] O2. Only the FCFS switch harness (`switch_fcfs_tb.py`) has `InputHoldChecker`. The M1 FIFO harness (`fifo_tb.py`) and the M2 common-controller harness (`common_ctrl_tb.py`) drive inputs directly and do not run it. That is outside C1's scope. The RR/FAI harnesses for M4 should reuse the shared checker from the start.
+- [Info] O3. `generated_but_unaccepted` is a boundary snapshot that includes the 516 boundary-held requests later accepted in drain. The JSON note and `drain_only.generated_never_accepted` (1,525,154 over 60 runs) make the distinction explicit. Consumers should quote the field that matches their question.
+- F1 (saturated primary profile) is unchanged, and the Codex review keeps it as a labelled workload.
+
+### C1-repair verdict
+
+**PASS** (func-verifier, functional evidence) for the C1 repair. The input hold from observed pins is unconditional on every non-reset transition, including drain entry and exit. The drain holds only boundary-refused offers and releases no backlog. Measurement metrics and the 60 intended trace hashes are identical to the pre-repair record. Drain-only accepts are separated, and every tag is answered exactly once. The Codex diagnostic is unmodified and passes. No RTL defect was found, and RTL is unchanged.
+
+This is not project acceptance. **Codex independent acceptance of the C1 repair is still pending, and M4 (RR) must not start before it.** NOT_RUN: RR/FAI simulation, FAI stress/W5M, mutation and coverage numbers, formal/CDC, the nine-configuration sweep, synthesis/STA/power/PPA.
