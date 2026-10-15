@@ -1,6 +1,6 @@
 # Codex independent common-framework review
 
-Reviewer: Codex,2026-10-13 (Asia/Taipei). Authority: approved v1.0 at 1af80967bbc2fb83224f4725c4fb450889e69c62. Scope: completed Claude-authored M1/M2 and October15 partial M3 RTL; no review of unimplemented RR/FAI.
+Reviewer: Codex,2026-10-13 (Asia/Taipei). Authority: approved v1.0 at 1af80967bbc2fb83224f4725c4fb450889e69c62. Scope: completed Claude-authored M1/M2 and October15 partial M3 RTL/model; no review of unimplemented RR/FAI.
 
 ## M1 verdict: PASS_M1
 
@@ -18,11 +18,11 @@ Correction to prior review: the claimed missing fifo_count_t/ts_t aliases were a
 
 ## Remaining gate
 
-M3 FCFS RTL is now PARTIAL_RTL_LINT; its independent model/cocotb/runner remain NOT_STARTED. M4 RR/model is NOT_STARTED. switch_top supports FCFS0 at elaboration and still refuses RR/FAI; no baseline switch simulation is claimed. Common-framework acceptance before FAI remains NOT_COMPLETE until FCFS/RR independent models, N4/8/16 integration and required directed/random checks pass. No new correctness-critical Spec contradiction or owner architecture decision found.
+M3 is now PARTIAL_MODEL_UNIT: FCFS RTL lint and independent Python model unit tests pass; cocotb/runner remain NOT_STARTED. M4 RR/model is NOT_STARTED. switch_top supports FCFS0 at elaboration and still refuses RR/FAI; no baseline switch simulation is claimed. Common-framework acceptance before FAI remains NOT_COMPLETE until FCFS/RR independent models, N4/8/16 integration and required directed/random checks pass. No new correctness-critical Spec contradiction or owner architecture decision found.
 
 M3 must complete actual FCFS functional verification while retaining common timing/storage and update the M2 rejection registry so the supported FCFS branch receives strict positive lint instead of an obsolete rejection expectation. RR/FAl remain explicitly unsupported until their own milestones. M4 must omit all unused timestamp storage/counter/selector, preserve post-edge occupancy and held actual-fire accounting, and verify quantum10/quantum1. No synthesis/STA/power result is implied by M2.
 
-## October15 M3 static review: LINT_ONLY, functional gate open
+## Historical October15 M3 static review: LINT_ONLY, functional gate open
 
 Partial Claude-authored source99124df75bf28532760601414c62f4f376fc6b6c reviewed by Codex after the repaired-proxy run. Balanced comparator tree has valid-mask propagation and contiguous source ranges; right wins only when valid and left absent or right strictly older by unsigned width-limited subtraction. Ties retain the left, hence smallest source ID. Under the approved outstanding-age half-range bound this matches absolute arrival order. Invalid timestamps do not defeat eligible heads. This reasoning is static review, not a simulated wrap result.
 
@@ -31,3 +31,13 @@ The optional counter resets0 and advances every non-reset edge, including idle/s
 No correctness-critical source contradiction was found in this bounded static review. Functional acceptance is NOT_COMPLETE: no independent FCFS model, producer/response scoreboard, cocotb/real-wrap/random test or primary60-run regression exists. Testbench-dev was interrupted before writing by HTTP429 weekly quota, reported reset2026-10-15 at15:00 Asia/Taipei. func-verifier was not invoked. No marker waiver or failed-test bypass.
 
 Known integration bookkeeping issue: M2 runner still expects FCFS rejection despite its now-supported branch; the next Claude testbench task must update this to positive lint and preserve actual common-control cases and RR/FAI rejection diagnostics. M3's runner entry still correctly refuses unimplemented verification. Historical M1/M2 test counts are not new M3 evidence. Resume verification before RR; common-framework acceptance before FAI remains NOT_COMPLETE. See docs/phase-5-verification/M3-results.md and docs/RESUME_CLAUDE.md.
+
+## Current M3 model review: PARTIAL_MODEL_UNIT, RTL acceptance pending
+
+Claude model checkpoint7014a1e2ffa87f88050c68351aa6c63fc50ea2df reviewed by Codex. FCFS order comes from unbounded absolute push-edge times and source ID in deque heads; modular timestamps are separate storage observations and do not determine oracle selection. The model composes reviewed common queue/hold behavior. Reset/deposit controls and held grant rules are explicit. No RTL/spec or common FIFO/output change in this continuation.
+
+Found/repaired model bug: commit initially advanced edge_index before the environment check. At allowed age2^31-1, view permitted a fire while commit incorrectly raised at2^31. Codex reproduced this failure independently. Claude moved the check before incrementing and added six regression cases. Claude and independent Codex final JUnit each contain54 tests (37 existing +17 FCFS),0 failure/error/skip; the original failing diagnostic now passes. Failure/fix evidence is retained in artifacts/independent/m3/model-review/ and archived native sessions. No unresolved version of this model finding remains.
+
+Traffic generator is a draft with policy-independent seed/config inputs and a canonical hash; no integration acceptance is claimed for its producer/reset/drain behavior, tag responses or metrics. No cocotb selector/top/wrap/random run, primary60 FCFS matrix, M3 runner extension, M2 registry fix or final func-verifier acceptance exists. Two fresh native plugin workflows stopped in API safeguards reasoning_extraction after partial authoring; global settings unchanged and no Codex replacement RTL. The prior agent's no-pytest summary was inaccurate:48 tests ran before the model fix,54 after it. Current documentation corrects that distinction.
+
+Common-framework gate before FAI remains NOT_COMPLETE. Next task is actual Claude cocotb/runner development and execution, then Codex independent functional review before RR. No new architecture decision, hardware performance/PPA result or verification waiver.
