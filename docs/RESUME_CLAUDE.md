@@ -1,5 +1,13 @@
 # Resume the controlled Claude RTL workflow
 
+## October16 preflight: authentication required
+
+Actual native session474fa895-8857-40f3-84fb-41a7c266927c invoked the saved C1 workflow on2026-10-16 (Asia/Taipei), but CLI exit1 reported `Failed to authenticate: OAuth session expired and could not be refreshed` before any agent spawned. `claude auth status` then reported loggedIn=false/authMethod=none. CLI2.1.299/plugin0.14.6 and existing WSL setup checks still pass. Source was clean at ffafe00; no C1 implementation, new test, settings change or retry occurred. The October15 quota reset below is historical, not the current blocker.
+
+The owner must complete `claude auth login --claudeai` in their terminal/browser and tell Codex to retry. Do not read/copy credential files or change global routing to work around authentication. Then execute the same focused C1 assignment below; all previous RTL/tests/evidence remain intact. Logs, native session and manifest: .setup-logs/implementation/resume-20261016/c1-repair-1/. No new architecture decision or tool installation is needed.
+
+## October15 completed-work checkpoint (historical quota message)
+
 Current2026-10-15 (Asia/Taipei): Claude successfully built/reran M3 cocotb and the complete60-run FCFS matrix, then reached HTTP429 session limit while finalizing reports. Reported reset2026-10-15 at21:40 Asia/Taipei (CLI estimate, no guaranteed future availability). No reasoning_extraction failure in this latest session. Global proxy/auth/model configuration preserved. The user previously prefers asking Codex to continue after availability; no automation scheduled.
 
 Frozen Spec v1.0:1af80967bbc2fb83224f4725c4fb450889e69c62. M1 source d0f2989f20ead8e1866e94e67dfc0ca4d3a0acdb; M2 source7febabbb67584c0d5df65e8e77394127abfd8422; FCFS RTL99124df75bf28532760601414c62f4f376fc6b6c; Python oracle7014a1e2ffa87f88050c68351aa6c63fc50ea2df. Latest testbench/runner checkpoint:7a81dc0182aef4df59ca5449688c38b45828e893. Existing repository/toolchain retained.

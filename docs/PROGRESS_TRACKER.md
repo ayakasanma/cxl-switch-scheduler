@@ -1,12 +1,16 @@
 # CXL Project Progress Tracker
 
-Updated2026-10-15 (Asia/Taipei). This is a local execution record, not a recovered ChatGPT web artifact. Detailed evidence is in STATUS.md and IMPLEMENTATION_RESULTS.md.
+Updated2026-10-16 (Asia/Taipei). This is a local execution record, not a recovered ChatGPT web artifact. Detailed evidence is in STATUS.md and IMPLEMENTATION_RESULTS.md.
 
 ## Continuity
 
 Single existing repository: C:\Users\jay92\Documents\Coding Space\CXL\cxl-scheduler, branch main. Preserved initial scaffold e001b77, authorized WSL setup d1c9d02 and RC1 a518e1e. Approved Spec v1.0 frozen at `1af80967bbc2fb83224f4725c4fb450889e69c62`; reviewed controlled plan c10d19a. Verified M1 checkpoint `d0f2989f20ead8e1866e94e67dfc0ca4d3a0acdb`. M2 is now verified/committed at `7febabbb67584c0d5df65e8e77394127abfd8422`; nothing was discarded or recreated.
 
 Baseline full105, N4/8/16, D16, M1 output, TB responses, FCFS/RR10/Main FAI nine configurations. Q1-Q3 and Option A are approved; Algorithm-2 is a separately selected supplement. Commercial DC/PT/SAED32 stays on FastX; local checks use installed WSL Verilator/cocotb.
+
+## Current continuation blocker2026-10-16
+
+Actual native C1 invocation at clean ffafe00 stopped with expired/unrefreshable OAuth before any agent spawned; auth status loggedIn=false. CLI2.1.299/plugin0.14.6 and existing WSL checks passed. Human `claude auth login --claudeai` is needed before the same C1 task can resume. No new source/test results, global setting change or waiver. Previous M3 raw passes and open C1 are preserved; RR/FAI remain NOT_STARTED. Detailed attempt logs: .setup-logs/implementation/resume-20261016/c1-repair-1/.
 
 ## Actual progress
 

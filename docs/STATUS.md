@@ -1,8 +1,10 @@
 # Project Status
 
-Updated2026-10-15 (Asia/Taipei). Approved Spec v1.0: `1af80967bbc2fb83224f4725c4fb450889e69c62`; Project owner, Option A. Verified M1 source checkpoint: `d0f2989f20ead8e1866e94e67dfc0ca4d3a0acdb`. Verified M2 source checkpoint: `7febabbb67584c0d5df65e8e77394127abfd8422`. Existing repo/toolchain preserved.
+Updated2026-10-16 (Asia/Taipei). Approved Spec v1.0: `1af80967bbc2fb83224f4725c4fb450889e69c62`; Project owner, Option A. Verified M1 source checkpoint: `d0f2989f20ead8e1866e94e67dfc0ca4d3a0acdb`. Verified M2 source checkpoint: `7febabbb67584c0d5df65e8e77394127abfd8422`. Existing repo/toolchain preserved.
 
 ## Current execution state
+
+Current execution blocker2026-10-16: actual native C1 workflow invocation failed before agent spawn with expired/unrefreshable OAuth; auth status loggedIn=false. Human `claude auth login --claudeai` is required. Existing CLI/plugin/WSL preflight passed, source/spec unchanged, no C1 repair or new hardware test. Source started clean at ffafe00. Logs: .setup-logs/implementation/resume-20261016/c1-repair-1/. No routing/settings/credential change, waiver or Codex RTL fallback. M3 remains REVIEW_CHANGES_REQUIRED for C1; the quota message in the prior completed-work record below is historical.
 
 Claude RTL Agent Team remains the implementer/verifier; Codex independently reviews. Current testbench/runner source:7a81dc0182aef4df59ca5449688c38b45828e893. Native session1674e596-4f46-44d3-a0d6-24b6426e67b4 completed real M3 PASS372, primary60-run FCFS matrix and M1/M2 rechecks, with actual func-verifier rerun/audit, then stopped on HTTP429 session limit (reported2026-10-15 at21:40 Asia/Taipei). Codex independently audited raw evidence and reproduced C1: offered blocked input is withdrawn when run_trace enters drain. M3 is REVIEW_CHANGES_REQUIRED, not complete; existing passes are provisional until handshake repair/rerun. No RTL/spec/global setting change, verification waiver or Codex RTL fallback. RR/FAI/PPA remain pending. See RESUME_CLAUDE.md and reviews/phase-4-rtl/codex-fcfs-review.md.
 
@@ -34,7 +36,7 @@ Claude RTL Agent Team remains the implementer/verifier; Codex independently revi
 
 First trial failures were verification-harness issues: redundant parameter overrides produced unused-package-parameter lint warnings; cocotb per-test derived seed was incorrectly compared to the global seed. Claude corrected these and full runs passed with zero warnings/no suppression. Expected negative/mutation checks are recorded separately; they do not indicate a failing final FIFO. The CLI600s wait ceiling interrupted the first authoring run, then supported invocation-local lifetime configuration repaired it. That earlier quota block was overcome by the user-requested continuation. The then-reported account reset was16:20 on2026-10-13; M2 completed before it. It is not a current reset estimate.
 
-Architecture approval is complete. Implementation acceptance remains gated by actual tests and independent review. The full common-framework review before FAI is NOT_COMPLETE because M3-M4 are unfinished. No unresolved correctness-critical Spec contradiction was discovered. The earlier missing-alias finding was erroneous: aliases already existed in d0f2989, and the review is corrected. Claude account availability and later FastX inputs are execution prerequisites. C1 is an implementation/testbench repair; it does not reopen Spec approval.
+Architecture approval is complete. Implementation acceptance remains gated by actual tests and independent review. The full common-framework review before FAI is NOT_COMPLETE because M3-M4 are unfinished. No unresolved correctness-critical Spec contradiction was discovered. The earlier missing-alias finding was erroneous: aliases already existed in d0f2989, and the review is corrected. Claude reauthentication/account availability and later FastX inputs are execution prerequisites. C1 is an implementation/testbench repair; it does not reopen Spec approval.
 
 ## Documentation and setup record
 
@@ -62,7 +64,7 @@ The authorized lightweight WSL profile now passed version/pip/venv/runtime check
 
 ## Next milestone
 
-After account availability, have Claude repair C1 producer hold at measurement/drain boundary, add unconditional input-hold checks and directed boundary regression, separate drain-only accepts from measured populations, and rerun M3/full60 FCFS using unchanged intended traces. Codex independently verifies closure before M4 RR. Retain the saturated workload as labelled finite-run traffic; no new owner architecture decision required. FastX/PPA stays NOT_RUN.
+After human reauthentication and account availability, have Claude repair C1 producer hold at measurement/drain boundary, add unconditional input-hold checks and directed boundary regression, separate drain-only accepts from measured populations, and rerun M3/full60 FCFS using unchanged intended traces. Codex independently verifies closure before M4 RR. Retain the saturated workload as labelled finite-run traffic; no new owner architecture decision required. FastX/PPA stays NOT_RUN.
 
 Latest M1 recheck: artifacts/implementation/M1/20261013T062852Z_2130,127 tests PASS (same90 FIFO cocotb +37 shared model tests; original M1 had20 model tests). No FIFO RTL/test change or extra FIFO coverage is inferred from the increased Python count.
 
