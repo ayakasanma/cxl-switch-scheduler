@@ -18,10 +18,17 @@ Every step is a real tool invocation whose exit code AND result file are checked
             consequences of the absent logic. Its status is XREJECT ("expected rejection - not a
             simulation pass"); it never has a test count and adds nothing to the test totals.
             With ``expect_undriven``/``expect_unused`` the reported pin sets must match exactly.
+* elab_probe : structural control. The exact cocotb simulation-build verilate command (strict
+            flags, diagnostics fatal) for a configuration, followed by its ``elab_checks`` on the
+            generated model; no make, no simulation, never a test. Used for the FCFS positive
+            metadata controls next to the RR absence checks.
 * scope   : full-scope gate of a primary random-regression milestone (``primary_scope``). FAILS
             unless every declared (N, seed) run passed with the declared measured length, no
             ``--seeds`` override and no ``--lint-only`` were used, and each run's metrics JSON
-            carries the trace SHA-256 that the runner regenerates independently. Never a test.
+            carries the trace SHA-256 that the runner regenerates independently. With
+            ``reference_hashes`` the regenerated hash must also equal the tracked record (TSV)
+            exactly, and the record must cover exactly the declared matrix; ``expect_fields``
+            pins further metrics fields (e.g. policy). Never a test.
 
 Per-run result files a cocotb test writes into its run directory (``artifacts``: trace hashes,
 metrics JSON) are copied into ``results/`` of the evidence directory; a required file that is
@@ -75,6 +82,7 @@ STEP_TIMEOUT_S = 3600
 #   lint   : list of {name, top, filelist, params}
 #   elab_reject : list of {name, top, filelist, params, expect_message, allowed_undriven,
 #                          allowed_unused}  (negative elaboration checks, see the file header)
+#   elab_probe  : list of {name, top, filelist, params, elab_checks}  (structural controls)
 #   pytest : list of {name, target, min_tests}
 #   cocotb : list of {name, top, filelist, params, default_params, test_dir, test_module, seeds,
 #                     env, expect_tests, elab_checks}
@@ -98,6 +106,10 @@ _FIFO_PARAMS_TS1 = {"TS_EN": 1}
 _FIFO_DEFAULTS = {"DEPTH": 16, "DESC_W": 105, "TS_W": 32}
 _M1_SEEDS = [509, 510, 511, 512, 513]
 _GENERATED = "Vtop*.h"
+# Pinned pytest counts. refc/tests = 54 (FIFO/common/FCFS models) + 39 RR model tests (d09db33);
+# a different count (e.g. silently uncollected RR tests) FAILS. sim/common/tests = 23.
+_REFC_EXPECT_TESTS = 93
+_TB_UTILS_EXPECT_TESTS = 23
 
 # ----- M2 ---------------------------------------------------------------------------------------
 # Fixture (sim-only, real cxl_desc_fifo x N + real cxl_out_hold): one configuration per N. CTX_W
@@ -122,13 +134,16 @@ _HOLD_CONFIGS = [
 _HOLD_DEFAULTS = {"DESC_W": 105}
 _HOLD_EXPECT_TESTS = 7
 _POLICY_NAMES = ["POLICY_FCFS", "POLICY_RR", "POLICY_FAI_MAIN", "POLICY_FAI_ALG2"]
-# M3: POLICY_FCFS (0) is implemented and gets STRICT POSITIVE lint. The policies that are still
-# unimplemented (RR, FAI_MAIN, FAI_ALG2) remain explicit negative elaboration checks.
-_UNIMPLEMENTED_POLICIES = [(1, "POLICY_RR"), (2, "POLICY_FAI_MAIN"), (3, "POLICY_FAI_ALG2")]
+# M3: POLICY_FCFS (0) is implemented; M4: POLICY_RR (1) is implemented. Both get STRICT POSITIVE
+# lint in every milestone that lints switch_top. Only the two FAI interpretations are still
+# unimplemented and remain explicit negative elaboration checks (2 policies x N4/8/16 = 6 XREJECT).
+_UNIMPLEMENTED_POLICIES = [(2, "POLICY_FAI_MAIN"), (3, "POLICY_FAI_ALG2")]
 # Pins of the absent policy-slot part B of switch_top: exactly these signals, and nothing else, are
 # reported undriven / unused while the selected policy branch is an intentional $fatal. Since M3
 # the arrival timestamp (policy-slot part A) is always driven (counter for FCFS/FAI, '0 for RR),
-# so arrival_ts is no longer undriven.
+# so arrival_ts is no longer undriven. The FAI branches elaborate only their $fatal, so this set is
+# unchanged by the RR branch (M4 re-derived it from the actual Verilator output of the six FAI
+# configurations: identical).
 _SLOT_UNDRIVEN = ["cand_valid", "cand_source", "cand_ctx"]
 _SLOT_UNUSED = ["head_ts", "fifo_count", "push", "grant_ctx", "grant_held", "fire"]
 _SWITCH_FILELIST = "rtl/filelist_switch.f"
@@ -187,6 +202,28 @@ def _fcfs_sel_lint(n_src: int) -> dict:
         "top": "cxl_fcfs_sel",
         "filelist": "rtl/filelist_common.f",
         "params": {"N_SRC": n_src},
+    }
+
+
+def _switch_rr_lint(n_src: int, quantum: Optional[int] = None) -> dict:
+    """switch_top POLICY=1. ``quantum`` None = the RTL default RR_QUANTUM (10, the primary value)."""
+    params = {"N_SRC": n_src, "POLICY": 1}
+    if quantum is not None:
+        params["RR_QUANTUM"] = quantum
+    return {
+        "name": f"switch_top_n{n_src}_rr" + ("" if quantum is None else f"_q{quantum}"),
+        "top": "switch_top",
+        "filelist": _SWITCH_FILELIST,
+        "params": params,
+    }
+
+
+def _rr_sched_lint(n_src: int, quantum: int) -> dict:
+    return {
+        "name": f"cxl_rr_sched_n{n_src}_q{quantum}",
+        "top": "cxl_rr_sched",
+        "filelist": "rtl/filelist_common.f",
+        "params": {"N_SRC": n_src, "QUANTUM": quantum},
     }
 
 
@@ -286,6 +323,128 @@ def _switch_fcfs_primary_cocotb(n_src: int) -> dict:
     }
 
 
+# ----- M4 ---------------------------------------------------------------------------------------
+# RR: directed + short random unit scope with the M3 seed set; quantum 10 (primary) uses the RTL
+# default RR_QUANTUM (not passed with -G, exported to the test which proves 10 by exact-quota
+# checks); quantum 1 (supplementary, D32) is passed with -G and lives in the separate M4-q1 scope.
+_M4_SEEDS = [509, 510, 511, 512, 513]
+_M4_SWITCH_EXPECT_TESTS = 13
+_RR_QUANTUM_PRIMARY = 10
+_RR_QUANTUM_SUPP = 1
+_RR_PRIMARY_METRICS = "rr_primary_metrics.json"
+# The FCFS primary intended traces, recorded verbatim at M3 (Codex review): M4 must replay them.
+_PRIMARY_REFERENCE_HASHES = "reviews/evidence/M3-primary-v2-trace-hashes.tsv"
+
+
+def _switch_rr_elab_checks() -> List[dict]:
+    # The absence patterns are exactly the names that the FCFS positive controls show PRESENT
+    # (M3 FCFS cocotb elab_checks and the M4 FCFS elab_probe steps), so absence is meaningful.
+    return [
+        {
+            "glob": _GENERATED,
+            "pattern": r"arrival_cnt_q",
+            "expect": "absent",
+            "why": "RR: no arrival counter (spec 6, 7: RR excludes unused arrival metadata)",
+        },
+        {
+            "glob": _GENERATED,
+            "pattern": r"ts_mem_q",
+            "expect": "absent",
+            "why": "RR: no per-entry timestamp storage (spec 6, 7, 11)",
+        },
+        {
+            "glob": _GENERATED,
+            "pattern": r"u_fcfs_sel",
+            "expect": "absent",
+            "why": "RR: no oldest-head timestamp selector (spec 6, 7)",
+        },
+        {
+            "glob": _GENERATED,
+            "pattern": r"u_rr_sched__DOT__ptr_q",
+            "expect": "present",
+            "why": "RR state: polling pointer is in the Verilated model",
+        },
+        {
+            "glob": _GENERATED,
+            "pattern": r"u_rr_sched__DOT__used_q",
+            "expect": "present",
+            "why": "RR state: used quota of the current turn is in the Verilated model",
+        },
+        {
+            "glob": _GENERATED,
+            "pattern": r"desc_mem_q",
+            "expect": "present",
+            "why": "control: the common 105-bit descriptor storage is in the model (spec 3, 11)",
+        },
+        {
+            "glob": _GENERATED,
+            "pattern": r"held_source_q",
+            "expect": "present",
+            "why": "control: the common hold controller state is in the model",
+        },
+    ]
+
+
+def _switch_fcfs_probe(n_src: int) -> dict:
+    """FCFS positive structural control in the RR milestones: the same verilate command as a
+    cocotb build, checked only (no make, no simulation, no test)."""
+    return {
+        "name": f"switch_top_fcfs_n{n_src}_metadata_control",
+        "top": "switch_top",
+        "filelist": _SWITCH_FILELIST,
+        "params": {"N_SRC": n_src, "POLICY": 0},
+        "elab_checks": _switch_fcfs_elab_checks()
+        + [
+            {
+                "glob": _GENERATED,
+                "pattern": r"u_rr_sched",
+                "expect": "absent",
+                "why": "FCFS: no RR policy block",
+            },
+        ],
+    }
+
+
+def _switch_rr_cocotb(n_src: int, quantum: int) -> dict:
+    params = {"N_SRC": n_src, "POLICY": 1}
+    defaults = dict(_SWITCH_DEFAULTS)
+    if quantum == _RR_QUANTUM_PRIMARY:
+        defaults["RR_QUANTUM"] = quantum  # RTL default, not overridden
+    else:
+        params["RR_QUANTUM"] = quantum
+    return {
+        "name": f"switch_top_rr_q{quantum}_n{n_src}",
+        "top": "switch_top",
+        "filelist": _SWITCH_FILELIST,
+        "params": params,
+        "default_params": defaults,
+        "test_dir": "sim/switch_top_rr",
+        "test_module": "test_switch_rr",
+        "seeds": _M4_SEEDS,
+        "env": {},
+        "expect_tests": _M4_SWITCH_EXPECT_TESTS,
+        "elab_checks": _switch_rr_elab_checks(),
+        "artifacts": [{"file": "rr_short_random.json", "required": True}],
+    }
+
+
+def _switch_rr_primary_cocotb(n_src: int) -> dict:
+    return {
+        "name": f"switch_top_rr_primary_n{n_src}",
+        "top": "switch_top",
+        "filelist": _SWITCH_FILELIST,
+        "params": {"N_SRC": n_src, "POLICY": 1},
+        "default_params": {**_SWITCH_DEFAULTS, "RR_QUANTUM": _RR_QUANTUM_PRIMARY},
+        "test_dir": "sim/switch_top_rr",
+        "test_module": "test_switch_rr_primary",
+        "seeds": _PRIMARY_SEEDS,
+        "env": {"CXL_PRIMARY_CYCLES": _PRIMARY_CYCLES},
+        "expect_tests": 1,
+        "elab_checks": _switch_rr_elab_checks(),
+        "artifacts": [{"file": _RR_PRIMARY_METRICS, "required": True}],
+    }
+
+
 def _fixture_cocotb(params: dict) -> dict:
     ts_en = bool(params["TS_EN"])
     return {
@@ -369,7 +528,7 @@ MILESTONES: Dict[str, dict] = {
             },
         ],
         "pytest": [
-            {"name": "refc_models", "target": "refc/tests", "min_tests": 1},
+            {"name": "refc_models", "target": "refc/tests", "min_tests": 1, "expect_tests": _REFC_EXPECT_TESTS},
         ],
         "cocotb": [
             {
@@ -423,15 +582,16 @@ MILESTONES: Dict[str, dict] = {
     },
     "M2": {
         "description": "Common output hold controller + common FIFO integration (sim-only "
-        "candidate-injection fixture); switch_top FCFS strict positive lint, RR/FAI rejected at "
-        "elaboration",
+        "candidate-injection fixture); switch_top FCFS and RR strict positive lint, FAI_MAIN/"
+        "FAI_ALG2 rejected at elaboration",
         "implemented": True,
         "lint": [_hold_lint(c) for c in _HOLD_CONFIGS]
         + [_fixture_lint(c) for c in _FIXTURE_CONFIGS]
-        + [_switch_fcfs_lint(n) for n in (4, 8, 16)],
+        + [_switch_fcfs_lint(n) for n in (4, 8, 16)]
+        + [_switch_rr_lint(n) for n in (4, 8, 16)],
         "elab_reject": _switch_rejects(),
         "pytest": [
-            {"name": "refc_models", "target": "refc/tests", "min_tests": 1},
+            {"name": "refc_models", "target": "refc/tests", "min_tests": 1, "expect_tests": _REFC_EXPECT_TESTS},
         ],
         "cocotb": [_fixture_cocotb(c) for c in _FIXTURE_CONFIGS]
         + [_hold_cocotb(c) for c in _HOLD_CONFIGS],
@@ -440,11 +600,13 @@ MILESTONES: Dict[str, dict] = {
         "description": "FCFS policy: switch_top POLICY=0 + shared selector + independent Python "
         "model; directed + short random cocotb N4/8/16 (unit scope, seeds 509..513)",
         "implemented": True,
-        "lint": [_switch_fcfs_lint(n) for n in (4, 8, 16)] + [_fcfs_sel_lint(n) for n in (4, 8, 16)],
+        "lint": [_switch_fcfs_lint(n) for n in (4, 8, 16)]
+        + [_fcfs_sel_lint(n) for n in (4, 8, 16)]
+        + [_switch_rr_lint(n) for n in (4, 8, 16)],
         "elab_reject": _switch_rejects(),
         "pytest": [
-            {"name": "refc_models", "target": "refc/tests", "min_tests": 1, "expect_tests": 54},
-            {"name": "tb_trace_utils", "target": "sim/common/tests", "min_tests": 1, "expect_tests": 23},
+            {"name": "refc_models", "target": "refc/tests", "min_tests": 1, "expect_tests": _REFC_EXPECT_TESTS},
+            {"name": "tb_trace_utils", "target": "sim/common/tests", "min_tests": 1, "expect_tests": _TB_UTILS_EXPECT_TESTS},
         ],
         "cocotb": [_fcfs_sel_cocotb(n) for n in (4, 8, 16)] + [_switch_fcfs_cocotb(n) for n in (4, 8, 16)],
     },
@@ -467,7 +629,52 @@ MILESTONES: Dict[str, dict] = {
             "schema": "cxl-m3-fcfs-primary-v1",
         },
     },
-    "M4": {"description": "RR policy + independent Python model", "implemented": False},
+    "M4": {
+        "description": "RR policy: switch_top POLICY=1 (cxl_rr_sched) + independent Python RR oracle; "
+        "directed + short random cocotb N4/8/16 at the primary quantum 10 (RTL default; unit scope, "
+        "seeds 509..513). Quantum 1 is the separate supplementary scope M4-q1",
+        "implemented": True,
+        "lint": [_switch_rr_lint(n, q) for q in (_RR_QUANTUM_PRIMARY, _RR_QUANTUM_SUPP) for n in (4, 8, 16)]
+        + [_rr_sched_lint(n, q) for q in (_RR_QUANTUM_PRIMARY, _RR_QUANTUM_SUPP) for n in (4, 8, 16)]
+        + [_switch_fcfs_lint(n) for n in (4, 8, 16)],
+        "elab_reject": _switch_rejects(),
+        "elab_probe": [_switch_fcfs_probe(n) for n in (4, 8, 16)],
+        "pytest": [
+            {"name": "refc_models", "target": "refc/tests", "min_tests": 1, "expect_tests": _REFC_EXPECT_TESTS},
+            {"name": "tb_trace_utils", "target": "sim/common/tests", "min_tests": 1, "expect_tests": _TB_UTILS_EXPECT_TESTS},
+        ],
+        "cocotb": [_switch_rr_cocotb(n, _RR_QUANTUM_PRIMARY) for n in (4, 8, 16)],
+    },
+    "M4-q1": {
+        "description": "SUPPLEMENTARY RR quantum 1 (D32, not a primary configuration): switch_top "
+        "POLICY=1 RR_QUANTUM=1 directed + short random cocotb N4/8/16 (seeds 509..513)",
+        "implemented": True,
+        "lint": [_switch_rr_lint(n, _RR_QUANTUM_SUPP) for n in (4, 8, 16)]
+        + [_rr_sched_lint(n, _RR_QUANTUM_SUPP) for n in (4, 8, 16)],
+        "elab_probe": [_switch_fcfs_probe(n) for n in (4, 8, 16)],
+        "cocotb": [_switch_rr_cocotb(n, _RR_QUANTUM_SUPP) for n in (4, 8, 16)],
+    },
+    "M4-primary": {
+        "description": "RR primary random regression: switch_top POLICY=1 quantum 10, N4/8/16 x 20 "
+        "seeds 509..528 x 100,000 measured cycles = 60 runs on the M3 intended traces (spec 9/10)",
+        "implemented": True,
+        "lint": [_switch_rr_lint(n) for n in (4, 8, 16)],
+        "elab_probe": [_switch_fcfs_probe(n) for n in (4, 8, 16)],
+        "cocotb": [_switch_rr_primary_cocotb(n) for n in (4, 8, 16)],
+        # Full-scope gate as M3-primary, plus: every run's intended-trace hash (recomputed by the
+        # runner) must equal the tracked FCFS record EXACTLY, and the metrics must name RR/Q10.
+        "primary_scope": {
+            "expected_runs": 60,
+            "seeds": _PRIMARY_SEEDS,
+            "n_src": [4, 8, 16],
+            "cycles": _PRIMARY_CYCLES,
+            "profile": "primary",
+            "metrics_file": _RR_PRIMARY_METRICS,
+            "schema": "cxl-m4-rr-primary-v1",
+            "reference_hashes": _PRIMARY_REFERENCE_HASHES,
+            "expect_fields": {"policy": "RR", "policy_param": 1, "rr_quantum": _RR_QUANTUM_PRIMARY},
+        },
+    },
 }
 
 
@@ -931,41 +1138,13 @@ class Run:
         env.update({k: str(v) for k, v in cfg.get("env", {}).items()})
         return env
 
-    def cocotb_job(self, order: int, cfg: dict, seed: int) -> None:
-        job = f"{cfg['name']}_seed{seed}"
-        name = f"cocotb:{job}"
-        if self.abort.is_set():
-            self.not_run(order, "cocotb", name, "skipped by fail-fast after an earlier failure")
-            return
+    def verilate_cmd(self, cfg: dict, build: Path) -> List[str]:
+        """The cocotb simulation-build verilate command (also used verbatim by elab_probe steps)."""
         import cocotb_tools.config as cocotb_config
 
-        log = self.out / "logs" / f"cocotb_{job}.log"
-        xml_final = self.out / "junit" / f"cocotb_{job}.xml"
-        build = self.build_root / job
-        run_dir = build / "run"
-        run_dir.mkdir(parents=True, exist_ok=False)
-        xml_local = run_dir / "results.xml"
         libs = cocotb_config.libs_dir
         verilator_cpp = cocotb_config.share_dir / "lib" / "verilator" / "verilator.cpp"
-        step = {
-            "order": order,
-            "kind": "cocotb",
-            "name": name,
-            "top": cfg["top"],
-            "filelist": cfg["filelist"],
-            "params": cfg["params"],
-            "default_params": cfg.get("default_params", {}),
-            "test_module": f"{cfg['test_dir']}/{cfg['test_module']}.py",
-            "seed": seed,
-            "build_dir": str(build),
-            "log": self.rel(log),
-            "junit": self.rel(xml_final),
-            "exit_codes": {},
-        }
-        t = time.time()
-        problems: List[str] = []
-
-        verilate = (
+        return (
             [
                 "verilator",
                 "-cc",
@@ -990,6 +1169,104 @@ class Run:
             + self.gflags(cfg["params"])
             + [str(verilator_cpp), "-f", cfg["filelist"]]
         )
+
+    @staticmethod
+    def run_elab_checks(cfg: dict, build: Path, log: Path) -> tuple:
+        """Apply cfg['elab_checks'] to the generated model files. Returns (results, problems)."""
+        results: List[dict] = []
+        problems: List[str] = []
+        for chk in cfg.get("elab_checks", []):
+            files = sorted(glob.glob(str(build / chk["glob"])))
+            hits = []
+            for path in files:
+                text = Path(path).read_text(encoding="utf-8", errors="replace")
+                if re.search(chk["pattern"], text):
+                    hits.append(Path(path).name)
+            if not files:
+                ok = False
+                note = "no generated files matched the glob"
+            else:
+                ok = bool(hits) if chk["expect"] == "present" else not hits
+                note = f"{len(files)} files scanned, {len(hits)} with a match"
+            results.append({**chk, "ok": ok, "note": note, "hits": hits})
+            with open(log, "ab") as f:
+                f.write(
+                    f"\n===== elab_check /{chk['pattern']}/ in {chk['glob']} expect "
+                    f"{chk['expect']}: {'OK' if ok else 'FAIL'} ({note})\n".encode()
+                )
+            if not ok:
+                problems.append(f"elab check /{chk['pattern']}/ expected {chk['expect']}: {note}")
+        return results, problems
+
+    def elab_probe_step(self, order: int, cfg: dict) -> None:
+        """Structural control: run the exact cocotb verilate command for a configuration and apply
+        its elab_checks to the generated model. No make, no simulation, never a test."""
+        name = f"elab_probe:{cfg['name']}"
+        log = self.out / "logs" / f"elab_probe_{cfg['name']}.log"
+        build = self.build_root / f"elab_probe_{cfg['name']}"
+        build.mkdir(parents=True, exist_ok=False)
+        t = time.time()
+        if not cfg.get("elab_checks"):
+            raise SystemExit(f"run_verify: elab_probe {cfg['name']} declares no elab_checks")
+        code = self.exec(name, self.verilate_cmd(cfg, build), self.repo, log)
+        text = log.read_text(encoding="utf-8", errors="replace")
+        diagnostics = [ln for ln in text.splitlines() if re.match(r"^%(Warning|Error)", ln)]
+        problems = [] if code == 0 else [f"verilate exit code {code}"]
+        if diagnostics:
+            problems.append(f"{len(diagnostics)} Verilator diagnostic line(s)")
+        results: List[dict] = []
+        if code == 0:
+            results, chk_problems = self.run_elab_checks(cfg, build, log)
+            problems += chk_problems
+        self.add_step(
+            {
+                "order": order,
+                "kind": "elab_probe",
+                "name": name,
+                "status": "FAIL" if problems else "PASS",
+                "reason": "; ".join(problems),
+                "exit_codes": {"verilate": code},
+                "params": cfg["params"],
+                "top": cfg["top"],
+                "filelist": cfg["filelist"],
+                "build_dir": str(build),
+                "elab_checks": results,
+                "log": self.rel(log),
+                "wall_time_s": round(time.time() - t, 3),
+            }
+        )
+
+    def cocotb_job(self, order: int, cfg: dict, seed: int) -> None:
+        job = f"{cfg['name']}_seed{seed}"
+        name = f"cocotb:{job}"
+        if self.abort.is_set():
+            self.not_run(order, "cocotb", name, "skipped by fail-fast after an earlier failure")
+            return
+        log = self.out / "logs" / f"cocotb_{job}.log"
+        xml_final = self.out / "junit" / f"cocotb_{job}.xml"
+        build = self.build_root / job
+        run_dir = build / "run"
+        run_dir.mkdir(parents=True, exist_ok=False)
+        xml_local = run_dir / "results.xml"
+        step = {
+            "order": order,
+            "kind": "cocotb",
+            "name": name,
+            "top": cfg["top"],
+            "filelist": cfg["filelist"],
+            "params": cfg["params"],
+            "default_params": cfg.get("default_params", {}),
+            "test_module": f"{cfg['test_dir']}/{cfg['test_module']}.py",
+            "seed": seed,
+            "build_dir": str(build),
+            "log": self.rel(log),
+            "junit": self.rel(xml_final),
+            "exit_codes": {},
+        }
+        t = time.time()
+        problems: List[str] = []
+
+        verilate = self.verilate_cmd(cfg, build)
         code = self.exec(name, verilate, self.repo, log)
         step["exit_codes"]["verilate"] = code
         if code != 0:
@@ -1003,28 +1280,8 @@ class Run:
                 problems.append(f"make exit code {code}")
 
         if not problems:
-            step["elab_checks"] = []
-            for chk in cfg.get("elab_checks", []):
-                files = sorted(glob.glob(str(build / chk["glob"])))
-                hits = []
-                for path in files:
-                    text = Path(path).read_text(encoding="utf-8", errors="replace")
-                    if re.search(chk["pattern"], text):
-                        hits.append(Path(path).name)
-                if not files:
-                    ok = False
-                    note = "no generated files matched the glob"
-                else:
-                    ok = bool(hits) if chk["expect"] == "present" else not hits
-                    note = f"{len(files)} files scanned, {len(hits)} with a match"
-                step["elab_checks"].append({**chk, "ok": ok, "note": note, "hits": hits})
-                with open(log, "ab") as f:
-                    f.write(
-                        f"\n===== elab_check /{chk['pattern']}/ in {chk['glob']} expect "
-                        f"{chk['expect']}: {'OK' if ok else 'FAIL'} ({note})\n".encode()
-                    )
-                if not ok:
-                    problems.append(f"elab check /{chk['pattern']}/ expected {chk['expect']}: {note}")
+            step["elab_checks"], chk_problems = self.run_elab_checks(cfg, build, log)
+            problems += chk_problems
 
         if not problems:
             env = self.cocotb_env(cfg, seed, xml_local)
@@ -1081,6 +1338,10 @@ class Run:
         sys.path.insert(0, str(self.repo / "sim" / "common"))
         import traffic_trace  # the same generator the tests use
 
+        ref: Optional[Dict[tuple, str]] = None
+        if scope.get("reference_hashes"):
+            ref, ref_problems = self._load_reference_hashes(scope)
+            problems += ref_problems
         runs = []
         by_key = {}
         for s in self.steps:
@@ -1113,6 +1374,12 @@ class Run:
                     "trace.sha256": (data.get("trace", {}).get("sha256"), expect_hash),
                     "outstanding_after_drain": (data.get("wait_acceptance_to_fire", {}).get("outstanding_after_drain"), 0),
                 }
+                if ref is not None:
+                    # The runner's own regeneration must equal the tracked record of the intended
+                    # trace (same generator/config/profile as the reference policy run).
+                    checks["reference_trace_sha256"] = (expect_hash, ref.get((n_src, seed)))
+                for key, value in scope.get("expect_fields", {}).items():
+                    checks[key] = (data.get(key), value)
                 bad = [f"{k}={got!r} (expected {exp!r})" for k, (got, exp) in checks.items() if got != exp]
                 if bad:
                     problems.append(f"run N{n_src} seed {seed}: " + ", ".join(bad))
@@ -1120,7 +1387,7 @@ class Run:
                 runs.append((n_src, seed, data, self.rel(path)))
         if len(runs) != scope["expected_runs"]:
             problems.append(f"{len(runs)} valid full-length runs, exactly {scope['expected_runs']} required")
-        self._write_primary_summary(scope, runs, problems)
+        self._write_primary_summary(scope, runs, problems, ref)
         self.add_step(
             {
                 "order": order,
@@ -1137,7 +1404,38 @@ class Run:
             }
         )
 
-    def _write_primary_summary(self, scope: dict, runs: list, problems: List[str]) -> None:
+    def _load_reference_hashes(self, scope: dict) -> tuple:
+        """Read the tracked intended-trace hash record (TSV n_src, seed, trace_sha256). It must
+        cover exactly the declared (N, seed) matrix, once each. Returns (dict, problems)."""
+        path = self.repo / scope["reference_hashes"]
+        problems: List[str] = []
+        table: Dict[tuple, str] = {}
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except OSError as exc:
+            return {}, [f"reference hash record unreadable: {path}: {exc}"]
+        if not lines or lines[0].split("\t") != ["n_src", "seed", "trace_sha256"]:
+            return {}, [f"reference hash record {scope['reference_hashes']}: unexpected header"]
+        for ln in lines[1:]:
+            if not ln.strip():
+                continue
+            cols = ln.split("\t")
+            if len(cols) != 3 or not re.fullmatch(r"[0-9a-f]{64}", cols[2]):
+                problems.append(f"reference hash record: malformed row {ln!r}")
+                continue
+            key = (int(cols[0]), int(cols[1]))
+            if key in table:
+                problems.append(f"reference hash record: duplicate row for N{key[0]} seed {key[1]}")
+            table[key] = cols[2]
+        expected = {(n, s) for n in scope["n_src"] for s in scope["seeds"]}
+        if set(table) != expected:
+            problems.append(
+                f"reference hash record covers {len(table)} (N, seed) pairs, the declared matrix "
+                f"{len(expected)}: missing {sorted(expected - set(table))[:4]}, extra {sorted(set(table) - expected)[:4]}"
+            )
+        return table, problems
+
+    def _write_primary_summary(self, scope: dict, runs: list, problems: List[str], ref=None) -> None:
         def agg(vals):
             vals = [v for v in vals if v is not None]
             if not vals:
@@ -1164,11 +1462,20 @@ class Run:
                 "min_per_source_service": min((min(d["per_source_service_measurement"]) for d in rs), default=None),
                 "responses_completed_total": sum(d["responses"]["completed"] for d in rs),
             }
+            if rs and all("rr_turns_measurement" in d for d in rs):
+                t = [d["rr_turns_measurement"] for d in rs]
+                per_n[f"N{n_src}"]["rr_turns_expired_total"] = sum(x["turns_expired"] for x in t)
+                per_n[f"N{n_src}"]["rr_turns_emptied_total"] = sum(x["turns_emptied"] for x in t)
+                per_n[f"N{n_src}"]["drain_only_pushes_total"] = sum(d["drain_only"]["pushes"] for d in rs)
         summary = {
             "scope": f"{scope['expected_runs']} runs = N {scope['n_src']} x seeds {scope['seeds'][0]}..{scope['seeds'][-1]} "
             f"x {scope['cycles']} measured cycles, profile {scope['profile']}",
             "full_scope": not problems,
             "problems": problems,
+            "reference_hashes": scope.get("reference_hashes"),
+            "reference_hash_matches": (
+                sum(1 for n, s, d, _p in runs if ref.get((n, s)) == d["trace_sha256"]) if ref is not None else None
+            ),
             "valid_runs": len(runs),
             "per_n": per_n,
             "runs": [
@@ -1206,6 +1513,7 @@ class Run:
         return {
             "lint": self.entry.get("lint", []),
             "elab_reject": self.entry.get("elab_reject", []),
+            "elab_probe": self.entry.get("elab_probe", []),
             "pytest": [] if self.args.lint_only else self.entry.get("pytest", []),
             "cocotb": cocotb_jobs,
         }
@@ -1217,6 +1525,7 @@ class Run:
             {
                 "lint": plan["lint"],
                 "elab_reject": plan["elab_reject"],
+                "elab_probe": plan["elab_probe"],
                 "pytest": plan["pytest"],
                 "cocotb": [{**cfg, "seeds": None, "seed": seed} for cfg, seed in plan["cocotb"]],
             }
@@ -1241,6 +1550,12 @@ class Run:
                 self.not_run(order, "elab_reject", f"elab_reject:{cfg['name']}", skip)
             else:
                 self.elab_reject_step(order, cfg)
+        for cfg in plan["elab_probe"]:
+            order += 1
+            if self.abort.is_set():
+                self.not_run(order, "elab_probe", f"elab_probe:{cfg['name']}", skip)
+            else:
+                self.elab_probe_step(order, cfg)
         for cfg in plan["pytest"]:
             order += 1
             if self.abort.is_set():
