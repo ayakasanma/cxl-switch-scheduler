@@ -1,5 +1,49 @@
 # Codex independent common-framework review
 
+## Current acceptance 2026-10-16: M1-M4 ACCEPTED
+
+Authority: frozen approved Spec v1.0 `1af80967bbc2fb83224f4725c4fb450889e69c62`. Verified RR testbench/runner source: `75270b8808946e880ca039a2fa06b629dff32cd8`, with unchanged RTL `e727eba` and oracle `d09db33`. **Common/FCFS/RR gate before FAI: ACCEPTED.** No correctness-critical contradiction, new architectural choice or waived failing requirement remains. FAI/PPA are outside this bounded acceptance and have not started.
+
+Codex independently reviewed the package/FIFO/hold/top wiring, FCFS/RR selectors and state, abstract oracle, model-free pin scoreboard, literal directed scenarios, runner source diff and actual evidence. Claude Code is the author/verifier; Codex authored no RTL or verification harness in this continuation.
+
+### Architecture and policy correctness
+
+- The single switch_top reuses N identical D16/full105 descriptor FIFOs and one cxl_out_hold. No policy-specific stage, bypass, buffering, input-ready dependency or memory sink was added. Common FIFO/hold RTL and FCFS behavior are unchanged.
+- FIFO readiness uses beginning occupancy, full-plus-pop refuses, empty pushes become eligible next cycle; all105 bits/source/FIFO order are checked on every offered descriptor. Reset suppresses handshakes, clears control and starts a TB epoch.
+- Shared hold latches offered source/context only on stall and retains it until fire/reset. The FIFO head remains stable because it cannot pop before that fire; continued input pushes cannot preempt it. No extra descriptor register or altered transfer timing is introduced for RR.
+- RR resets polling0; the circular candidate depends on beginning heads, not same-edge ready/push/fire. Only actual granted-source fire consumes quota. Post-edge occupancy includes accepted replacement pushes, and expiry advances even with replacement. Stalls leave quota unchanged; all-empty retains polling. Directed expectations prove Q10/Q1 exact service sequences, skipped-source initial polling state, final-head replacement/late arrival, held-candidate mismatch and single-source renewal.
+- RR has no arrival counter, timestamp bank or FCFS selector in actual generated models. FCFS controls at each N show those structures present, while descriptor and common hold state remain present in both. This is structural simulation evidence, not mapped PPA.
+- The oracle represents an abstract open Turn/poll and queues, not RTL register expressions. Its model-free companion uses observed pin history; literal manually specified sequence tests independently constrain the common interpretation. Input hold, drain, conservation and TB tag-response methods are the accepted C1 implementations reused unchanged. Responses never drive quota/state.
+- Runner changes strengthen positive RR lint and reference-test count pinning, preserve FCFS tests and strict diagnostics, and retain exactly6 unsupported FAI XREJECT. RR primary scope requires the full60 matrix/length/schema/policy/quantum/hash record and rejects seed overrides. Refactored common build flags remain equivalent; no suppression/xfail/skip/waiver.
+
+### Independently executed and audited evidence
+
+| Scope | Evidence | Result |
+| --- | --- | --- |
+| Codex full RR Q10 | M4/20261016T014545Z_7139 | PASS311 =93 model pytest +23 utilities +195 cocotb (13 x3N x5seeds). |
+| Codex full RR Q1 | M4-q1/20261016T014656Z_8457 | PASS195 supplementary cocotb, separate from primary nine. |
+| Claude native RR primary | M4-primary/20261016T013811Z_371 | PASS60, N4/8/16 xseeds509..528 x100000 measured cycles =6million; scope gate PASS. |
+| Claude current FCFS primary | M3-primary/20261016T014224Z_3877 | PASS60; all60 full metric JSONs equal accepted C1 run20261015T175309Z_4038, excluding wall time. |
+| Claude current M1/M2/M3 |20261016T012805Z_2386 /012826Z_2985 /012919Z_4752 | PASS183/423/431. Increased shared reference pytest counts are not new hardware coverage. |
+
+Codex parsed raw XML case counts and actual random_seed properties (not summaries alone), all final exits, strict diagnostic logs and generated structural controls. No final failures/errors/skips or build relaxations. The expected FAI rejections have zero tests and are excluded from totals. Repeated scopes are not distinct coverage.
+
+Every RR trace hash and complete trace object matches FCFS at all60(N,seed) pairs. Measured pushes/fires/waits/censored counts, per-source service, backlog, response completion and516 drain-only requests reconcile in every run. All60 FCFS current metric JSONs equal the accepted C1 baseline except wall time; all60 RR per-source service vectors differ from FCFS. Identical aggregate totals under the shared saturated ready trace are recorded observations, not a fairness/throughput/PPA conclusion.
+
+Exact source SHA256 stayed unchanged throughout the Codex reruns. Evidence: ignored `.setup-logs/implementation/resume-20261016/m4-verify-opus-high-2/codex-review/` (`audit.py`, audit.json, fcfs-comparison.json, independent command logs/exits and source-review-start.json). Full native prompts/stream/agent transcripts/task patch/model fields/source hashes: sibling checkpoint/. Durable native review: reviews/phase-5-verify/M4-functional-verification.md; metrics/results: docs/phase-5-verification/M4-results.md.
+
+### Failure handling, limitations and next stage
+
+Authoring failures were incorrect test expectations, not cycle-level RTL/model disagreement: polling remains at2 before circularly selecting0; Q1 reaches expiry even on an emptying fire; N4/511 did not randomly reach a wrap bin under saturation. Repairs retain deterministic mandatory wrap/mismatch/renewal checks and all per-cycle assertions. Failed runs are retained. A seed509 primary smoke correctly fails the full-matrix gate; it is not claimed acceptance. Launch-only path/CRLF issues and a verifier-only tabulation key error were fixed separately before relevant final checks. No failing requirement was waived.
+
+Nonblocking limits: some primary stimulus bins refer to whole-run coverage including drain, while reported measurement metrics stay separate; saturation/backlog and finite-run assumptions are labelled. Numerical coverage, mutation, formal/CDC/SystemC/UVM and all synthesis/STA/power remain NOT_RUN. M3-primary TSV equivalence was independently audited rather than newly pinned in its gate. A scope-audit exception can leave a RUNNING summary, which is never accepted as PASS. These limits do not constitute scheduler results or extra tests. No mutation campaign was added without a concrete concern; literal directed cases and cycle checks were inspected.
+
+Actual successful native session2822abc6-fe5c-4052-9a4c-cf37e0cd5fd1 completed exit0, serial orchestrator -> testbench-dev -> func-verifier. Codex verified root and allthree agents' returned model fields are `claude-opus-5-5`; CLI and invocation-local settings explicitly request high effort. Two earlier model mismatches were stopped before tracked edits; the existing service's supported namespaced route corrected selection without global configuration change. No current OAuth/quota/safeguard block remains.
+
+Next planned development milestone: Main FAI under the already approved contract, followed by its stress/production/primary tests. This continuation stops at the completed RR/common gate. Primary functional progress is120/180 (FCFS60+RR60; Main FAI60 pending); all nine synthesis measurements remain NOT_RUN. Algorithm-2 remains a separate later supplement. No fresh architecture approval is needed.
+
+## Historical review checkpoints (superseded where noted)
+
 Reviewer: Codex,2026-10-13 (Asia/Taipei). Authority: approved v1.0 at 1af80967bbc2fb83224f4725c4fb450889e69c62. Scope: completed Claude-authored M1/M2 and October15 partial M3 RTL/model; no review of unimplemented RR/FAI.
 
 ## M1 verdict: PASS_M1
@@ -16,7 +60,7 @@ The controller explicitly retains held validity until fire/reset, latches source
 
 Correction to prior review: the claimed missing fifo_count_t/ts_t aliases were already present at M1 commit d0f2989 (package lines30-31). That earlier finding was erroneous and is retracted; no alias code or Spec change was needed. The actual held-release/comment follow-ups are now implemented/tested. Non-fire reset/window/counter-clear/empty-visit updates remain allowed as specified; no extra window quota reset is authorized.
 
-## Remaining gate
+## Historical remaining gate
 
 M3 is now COMPLETE_M3 and C1 CLOSED after October16 correction/independent reruns (see codex-fcfs-review.md). M4 RR RTL is PARTIAL_RTL_LINT at e727eba, with no model/cocotb yet. switch_top supports FCFS/RR at elaboration and rejects FAI; FCFS simulation accepted, RR functional verification pending. Common-framework acceptance before FAI remains NOT_COMPLETE until FCFS/RR independent models, N4/8/16 integration and required directed/random checks pass. No new correctness-critical Spec contradiction or owner architecture decision found.
 

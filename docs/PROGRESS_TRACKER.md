@@ -1,36 +1,30 @@
-# CXL Project Progress Tracker
+# CXL Project progress tracker
 
-Updated2026-10-16 (Asia/Taipei). This is a local execution record, not a recovered ChatGPT web artifact. Detailed evidence is in STATUS.md and IMPLEMENTATION_RESULTS.md.
+Updated 2026-10-16 (Asia/Taipei). Local evidence only; no recovered web document or fabricated milestone.
 
 ## Continuity
 
-Single existing repository: C:\Users\jay92\Documents\Coding Space\CXL\cxl-scheduler, branch main. Preserved initial scaffold e001b77, authorized WSL setup d1c9d02 and RC1 a518e1e. Approved Spec v1.0 frozen at `1af80967bbc2fb83224f4725c4fb450889e69c62`; reviewed controlled plan c10d19a. Verified M1 checkpoint `d0f2989f20ead8e1866e94e67dfc0ca4d3a0acdb`. M2 is now verified/committed at `7febabbb67584c0d5df65e8e77394127abfd8422`; nothing was discarded or recreated.
+Existing repository `C:\Users\jay92\Documents\Coding Space\CXL\cxl-scheduler`, branch main. Scaffold `e001b77`, WSL setup `d1c9d02`, RC1 `a518e1e`, frozen approved Spec v1.0 `1af80967bbc2fb83224f4725c4fb450889e69c62` are preserved. M1 `d0f2989`, M2 `7febabbb`, accepted FCFS/C1 `07d12ca`/`6bbc4bf`, RR RTL `e727eba`, RR oracle `d09db33`, and verified RR cocotb/runner `75270b8808946e880ca039a2fa06b629dff32cd8` remain in history.
 
-Baseline full105, N4/8/16, D16, M1 output, TB responses, FCFS/RR10/Main FAI nine configurations. Q1-Q3 and Option A are approved; Algorithm-2 is a separately selected supplement. Commercial DC/PT/SAED32 stays on FastX; local checks use installed WSL Verilator/cocotb.
-
-## Current continuation2026-10-16
-
-Owner reauthenticated; native C1 task completed exit0. Corrected source07d12ca5b8e997d93a49c20c54c08b2bb55e9f9e accepted independently by Codex: M3 PASS392, unchanged original diagnostic PASS1, all60 primary runs/hash/accounting checked; C1 CLOSED. Global settings/Spec/RTL/oracle/generator unchanged. M4 RR RTL is now partial/lint-clean ate727eba; model/tests/runner/primary matrix pending after API safeguard stops. Full common-framework gate before FAI still pending M4.
+Baseline full105, N4/8/16, D16, M1 output, TB responses, FCFS/RR10/Main FAI nine synthesis configurations. Q1-Q3/Option A approved; Algorithm-2 stays a separate supplement. No new architecture decision was opened.
 
 ## Actual progress
 
-| Item | State | Evidence / next action |
+| Item | State | Evidence |
 | --- | --- | --- |
-| Spec v1.0 approval/freeze | COMPLETE | Owner2026-10-13; specs/APPROVAL.md and frozen commit above. |
-| Existing repository/WSL toolchain | PRESERVED_READY | No reinitialization or reinstallation; actual current M1 runs succeeded. |
-| Native Claude/plugin preflight | PASS | CLI2.1.299, RAT0.14.6; frozen-spec read/write/WSL succeeded on2026-10-15. Repaired-proxy session authored FCFS RTL before weekly quota interruption. |
-| RAT Phase4/5 delegation | ACTUALLY_INVOKED | uarch-to-verify-orchestrator -> serial rtl-coder/testbench-dev; prompts/transcripts/diffs retained. |
-| Common descriptor/FIFO | COMPLETE_M1 |20 Python +90 cocotb per full run; strict TS_EN0/1 lint; independent Codex rerun PASS. |
-| Common hold/output | COMPLETE_M2 |367 tests PASS, strict lint, independent Codex full rerun; logs/review preserved. |
-| Shared switch_top | FCFS_VERIFIED_RR_LINT | FCFS accepted; RR RTL now elaborates/lints. FAI unsupported, RR functional tests pending. |
-| FCFS/model | COMPLETE_M3 | Corrected source07d12ca, Codex PASS392 + original diagnostic PASS1,60 corrected primary runs; C1 CLOSED. |
-| RR/model | PARTIAL_MODEL_UNIT | RTLe727eba lint-clean; oracled09db33,39RR/93total model tests PASS. Cocotb/runner/60-run still NOT_STARTED, session-limit block. |
-| Main FAI/model | NOT_STARTED | Review common/FCFS/RR before integration. |
-| Algorithm-2/model | NOT_STARTED | Separate later variant; comparisons after primary nine. |
-| Policy/integrated randomized verification | FCFS_COMPLETE |60 FCFS primary runs accepted; RR/FAI120 and production windows NOT_RUN. |
-| FastX/synthesis/STA/power | NOT_VERIFIED / NOT_RUN | No actual remote scheduler result. |
+| Spec approval / repository / WSL | PRESERVED_READY | Existing v1.0 and toolchain, no recreation/reinstall. |
+| Native Claude workflow | COMPLETED_M4 | CLI2.1.301, plugin0.14.6, actual root/orchestrator/testbench-dev/func-verifier Opus5.5; high effort explicitly set; serial one writer. Session2822abc6-fe5c-4052-9a4c-cf37e0cd5fd1 exit0. |
+| M1 descriptor/FIFO | COMPLETE | Current PASS183, same90 FIFO cocotb cases plus93 reference pytest. |
+| M2 common hold/output | COMPLETE | Current PASS423, same330 common cocotb plus93 reference pytest. |
+| M3 FCFS/model; C1 | COMPLETE / CLOSED | Current PASS431;60 FCFS primary reruns match accepted C1 metrics/hashes exactly except wall time. |
+| M4 RR/model | COMPLETE | Claude311 and Codex311 tests PASS; Q1 supplement Claude195 and Codex195 PASS; full105 integrity/order/conservation/hold/quota checked. |
+| RR primary | COMPLETE_60 | N4/8/16 x20seeds x100000cycles,60PASS,6million cycles,60trace hashes match;516 drain-only requests accounted separately. |
+| Common/FCFS/RR review | ACCEPTED | Same shared FIFO/output/timing; no unused RR timestamps; FCFS metadata positive controls; no correctness-critical conflict. |
+| Primary functional matrix | PARTIAL_120_OF_180 |60FCFS +60RR complete,60Main FAI and FAI stress/production NOT_RUN. |
+| Main FAI / Algorithm-2 | NOT_STARTED | Next Main FAI; Algorithm-2 comparison after primary nine. |
+| FastX / synthesis / STA / power | NOT_VERIFIED / NOT_RUN | No scheduler remote result or PPA measurement. |
 
-Latest native functional-verification session1674e596-4f46-44d3-a0d6-24b6426e67b4 actually ran serial testbench-dev and func-verifier. M3 raw PASS372; full60-run FCFS matrix covers6million measured cycles. M1/M2 reruns PASS144/PASS384 (increased reference-model counts, same90/330 FIFO/control cocotb scope). Source:7a81dc0182aef4df59ca5449688c38b45828e893. Codex audited raw XML/seed/exit/metrics, but independent cocotb diagnostic FAIL1 proves C1: measurement/drain boundary withdraws blocked input before push/reset. Existing passes are provisional; repair/rerun before RR. The API then hit session limit, reporting2026-10-15 at21:40 Asia/Taipei. No current reasoning_extraction, global setting/RTL/spec change or waiver. Next: focused Claude C1 repair per RESUME_CLAUDE.md, then Codex acceptance. No new architecture decision. All PPA remains NOT_RUN.
+Final scopes have zero failure/error/skip; expected FAI rejections count as no tests. Unit/reference tests repeat across scopes and must not be summed as distinct coverage. Detailed run IDs/counts and preserved authoring failures are in STATUS.md, M4-results.md and the independent common review. This current record supersedes old no-model, OAuth, quota and safeguard checkpoints; no such blocker occurred in the successful M4 session.
 
 ## Nine primary synthesis configurations
 
@@ -40,10 +34,8 @@ Latest native functional-verification session1674e596-4f46-44d3-a0d6-24b6426e67b
 | RR quantum10 | NOT_RUN | NOT_RUN | NOT_RUN |
 | Main FAI W5,000,000;10/10 | NOT_RUN | NOT_RUN | NOT_RUN |
 
-The prior registered-adder FastX result is user-provided environment evidence only. Current FIFO tests, initial hold lint and intentional negative tests do not create policy performance/PPA/coverage claims. Clock/load/uncertainty/I/O/wire-load/effort/reporting settings will be pilot-derived and frozen identically; no numerical target is invented now.
+The user-provided FastX registered-adder smoke is environment evidence, not a scheduler result. Common constraints/library/corner/effort/reporting must be frozen identically before measurement. No area, delay or power number is invented.
 
-October16 C1 closure supersedes the previous provisional/quota record above: owner auth succeeded and serial Claude testbench-dev/func-verifier completed. Codex acceptance source07d12ca; same60 traces/measurement stats,516 drain-only accepts separately completed. Next M4 RR; no new architecture decision.
+## Next milestone and limits
 
-Latest M4 checkpoint:e727ebaae310a2a039ee2592f564f894f9668c2a. Actual native rtl-coder ran in second fresh session and strict lint passed; root no-lint summary was inaccurate. Codex independently PASS15 Verilator configs. Metadata structural checks and FCFS generated-model comparison retained; no RR simulation/model. Two M4 orchestrator safety stops prevent remaining delegation; no current auth/quota estimate. Current runner RR rejection registry stale, M4 unimplemented; interactive verification task in RESUME_CLAUDE.md. No fallback author/waiver/new architecture decision. Spec/common FIFO/hold unchanged.
-
-Latest owner-requested retry supersedes the previous no-model/safeguards checkpoint: native session24a5679a-23ab-420d-925a-85573a8b1d61 actually ran testbench-dev. Oracle/model sourced09db3330ff8d59f4a1735d905ac3243b9e0efca with39new RR pytest; Claude39PASS and independent Codex93totalPASS,0failure/error/skip. Current M4 PARTIAL_MODEL_UNIT; HTTP429 session limit reported06:30 on2026-10-16 Asia/Taipei. No RR RTL simulation/runner/primary60/final func-verifier yet, no Spec/RTL/settings change or waiver. Next preserve model and complete cocotb/runner/primary after availability; common gate before FAI still pending M4.
+Main FAI scheduler/reference model on the accepted shared framework, W64/W256 functional boundaries then production three-window tests; not started by this bounded RR continuation. No extra architecture approval is required for the frozen decisions. Still pending: remaining FAI60 primary runs, Algorithm-2 supplement, remote access and PPA. Formal/mutation/numerical coverage are not claimed. Some stimulus bins include drain; measurement-only populations are explicitly recorded. Full history remains in IMPLEMENTATION_RESULTS.md, earlier phase reports and Git.

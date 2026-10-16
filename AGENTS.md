@@ -6,6 +6,7 @@ Read specs/CXL_SPEC.md v1.0, specs/APPROVAL.md, specs/DECISIONS.md, docs/SPEC_RE
 
 - Work only in this existing repository. No rat-auto-design or restarted architecture pipeline.
 - Claude Code with installed RTL Agent Team is the primary RTL implementation/verification agent. Codex orchestrates and independently reviews. Do not silently replace blocked Claude delegation with Codex-authored RTL.
+- The owner requires Claude Opus 5.5 with high effort for implementation and verification, including delegated agents. Specify the exact available Opus route and `--effort high` per invocation; verify actual response model fields for root and subagents, not just the startup banner. Stop on a model substitution. Preserve global settings and service routing; use invocation-local settings for the approved model.
 - Verify native CLI/plugin, frozen-spec access and noninteractive tool/file permissions before delegating. Preserve prompt, stream/output/error logs, changed-file inventory, Git diff and test evidence for each task in ignored .setup-logs/implementation and durable summaries.
 - Avoid simultaneous writes: one assigned implementation task writes the shared files; Codex reviews read-only while it runs. Repair real failed tests before advancing, never waive them silently.
 - First implement/verify descriptor+common FIFO, common output/stall controller, FCFS+independent Python model, then RR+model. Review common architecture and actual results before FAI integration.
