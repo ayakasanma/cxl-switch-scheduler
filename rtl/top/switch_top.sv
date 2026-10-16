@@ -14,22 +14,31 @@
 //   RR_QUANTUM : RR successful transfers per source turn (spec 7): 10 = primary configuration,
 //                1 = supplementary variant (D32). Any other value fails elaboration. It is checked
 //                for every POLICY but only the POLICY_RR branch consumes it.
+//   FAI_W      : FAI window length in cycles (spec 8.1, 8.5): 5000000 = production/primary,
+//                64 and 256 = stress-verification variants. Any other value fails elaboration. It
+//                is checked for every POLICY but only the POLICY_FAI_MAIN branch consumes it.
 //
 // Flattened ports: source h occupies bit h of i_in_valid/o_in_ready and bits
 // [h*105 +: 105] of i_in_desc.
 //
-// MILESTONE M4 STATUS: POLICY_FCFS (POLICY=0, M3) and POLICY_RR (POLICY=1, M4) are implemented.
+// MILESTONE M5 STATUS: POLICY_FCFS (POLICY=0, M3), POLICY_RR (POLICY=1, M4) and
+// POLICY_FAI_MAIN (POLICY=2, M5) are implemented.
 //   FCFS: the shared 32-bit arrival cycle counter (policy slot part A, gen_arrival_ts.arrival_cnt_q)
 //         and the common oldest-eligible-head selector cxl_fcfs_sel (gen_policy_fcfs.u_fcfs_sel).
 //   RR  : cxl_rr_sched (gen_policy_rr.u_rr_sched; state ptr_q / used_q). RR has no arrival
 //         metadata: gen_no_arrival_ts, FIFOs with TS_EN=0, no cxl_fcfs_sel.
-// Both FAI interpretations (only after the common-architecture review) are NOT implemented: those
-// POLICY values, and any unknown encoding, still fail elaboration with an explicit $fatal in the
-// policy slot below. There is no default, dummy or pass-through scheduler.
+//   FAI Main: the same shared arrival counter (gen_arrival_ts.arrival_cnt_q) and cxl_fai_main_sched
+//         (gen_policy_fai_main.u_fai_sched; state cls_q / idx_q / b_q / s_q / turn_q / used_q,
+//         in-class selector gen_policy_fai_main.u_fai_sched.u_fcfs_sel). Its 5-bit grant context
+//         {class, used} is carried by the unchanged cxl_out_hold (L_CTX_W = 5).
+// POLICY_FAI_ALG2 (POLICY=3, spec 8.6) is NOT implemented: it, and any unknown encoding, still
+// fails elaboration with an explicit $fatal in the policy slot below. There is no default, dummy or
+// pass-through scheduler.
 module switch_top #(
   parameter int unsigned N_SRC      = 4,
   parameter int unsigned POLICY     = 0,
-  parameter int unsigned RR_QUANTUM = 10
+  parameter int unsigned RR_QUANTUM = 10,
+  parameter int unsigned FAI_W      = 5000000
 ) (
   input  logic                                     clk,
   input  logic                                     rst_n,
@@ -60,14 +69,22 @@ module switch_top #(
   localparam bit L_TS_EN = (POLICY == L_POLICY_FCFS) || (POLICY == L_POLICY_FAI_MAIN) ||
                            (POLICY == L_POLICY_FAI_ALG2);
 
-  // Width of the opaque grant context carried through cxl_out_hold. FCFS and RR need no context
-  // and leave it at the minimum width of 1 (driven 0). A later FAI milestone sets the width its
-  // class/quota context needs here; the hold controller itself does not change.
-  localparam int unsigned L_CTX_W = 1;
+  // Width of the opaque grant context carried through cxl_out_hold; the hold controller itself
+  // does not change. FAI Main carries {class (1 bit), visit fires already charged 0..9
+  // ($clog2(10) = 4 bits)} = 5 bits (spec 8.3, fai_main.md 1). FCFS, RR and the unimplemented
+  // POLICY_FAI_ALG2 need no context and keep the minimum width of 1 (driven 0 by FCFS/RR).
+  localparam int unsigned L_FAI_QUOTA  = 10;
+  localparam int unsigned L_FAI_CTX_W  = 1 + $clog2(L_FAI_QUOTA);
+  localparam int unsigned L_CTX_W      = (POLICY == L_POLICY_FAI_MAIN) ? L_FAI_CTX_W : 1;
 
   // Supported RR quanta (spec 7): primary 10, supplementary 1 (D32)
   localparam int unsigned L_RR_QUANTUM_PRIMARY = 10;
   localparam int unsigned L_RR_QUANTUM_SUPP    = 1;
+
+  // Supported FAI windows (spec 8.1, 8.5): production 5,000,000, stress 64 / 256
+  localparam int unsigned L_FAI_W_PRODUCTION = 5000000;
+  localparam int unsigned L_FAI_W_STRESS_64  = 64;
+  localparam int unsigned L_FAI_W_STRESS_256 = 256;
 
   // --- Signal declarations ---
   // FIFO status, beginning-of-cycle state (source h occupies the h-th slice)
@@ -105,6 +122,11 @@ module switch_top #(
     begin : gen_bad_rr_quantum
       $fatal(1, "switch_top: RR_QUANTUM=%0d is not supported (10 primary or 1 supplementary)",
              RR_QUANTUM);
+    end
+    if ((FAI_W != L_FAI_W_PRODUCTION) && (FAI_W != L_FAI_W_STRESS_64) &&
+        (FAI_W != L_FAI_W_STRESS_256)) begin : gen_bad_fai_w
+      $fatal(1, "switch_top: FAI_W=%0d is not supported (5000000 production, or stress 64 / 256)",
+             FAI_W);
     end
   endgenerate
 
@@ -278,7 +300,41 @@ module switch_top #(
         );
       end
       L_POLICY_FAI_MAIN: begin : gen_policy_fai_main
-        $fatal(1, "switch_top: policy POLICY_FAI_MAIN (POLICY=%0d) is not implemented", POLICY);
+        // FAI-inspired Main (spec 8.1-8.5, fai_main.md): four-state per-source classes from
+        // window-local B/S thresholds, High/Low 10/10 visits, shared FCFS selection inside the
+        // chosen effective class. The candidate depends on beginning-of-cycle head state and
+        // policy state only; quota and B/S are charged with fire to grant_source / grant_ctx
+        // (the grant actually offered, possibly held, with its retained {class, used} context).
+        // The window index and closing-edge classification advance on every non-reset edge.
+        // cand_ctx / grant_ctx = {class (0 = High, 1 = Low), used (0..9)}, L_CTX_W = 5.
+        // Policy-slot input FAI Main does not consume, reduced into a deliberately unused net
+        // (same idiom as gen_policy_fcfs):
+        //   grant_held : FAI charges only fire; the held grant is replayed by cxl_out_hold
+        // Stable simulation-only state names (see cxl_fai_main_sched header):
+        //   switch_top.gen_policy_fai_main.u_fai_sched.{cls_q, idx_q, b_q, s_q, turn_q, used_q}
+        logic unused_fai_main;
+
+        assign unused_fai_main = &{1'b0, grant_held};
+
+        cxl_fai_main_sched #(
+          .N_SRC (N_SRC),
+          .W     (FAI_W),
+          .TS_W  (L_TS_W),
+          .CNT_W (L_CNT_W)
+        ) u_fai_sched (
+          .clk            (clk),
+          .rst_n          (rst_n),
+          .i_head_valid   (head_valid),
+          .i_head_ts      (head_ts),
+          .i_fifo_count   (fifo_count),
+          .i_push         (push),
+          .i_fire         (fire),
+          .i_grant_source (grant_source),
+          .i_grant_ctx    (grant_ctx),
+          .o_cand_valid   (cand_valid),
+          .o_cand_source  (cand_source),
+          .o_cand_ctx     (cand_ctx)
+        );
       end
       L_POLICY_FAI_ALG2: begin : gen_policy_fai_alg2
         $fatal(1, "switch_top: policy POLICY_FAI_ALG2 (POLICY=%0d) is not implemented", POLICY);

@@ -106,9 +106,11 @@ _FIFO_PARAMS_TS1 = {"TS_EN": 1}
 _FIFO_DEFAULTS = {"DEPTH": 16, "DESC_W": 105, "TS_W": 32}
 _M1_SEEDS = [509, 510, 511, 512, 513]
 _GENERATED = "Vtop*.h"
-# Pinned pytest counts. refc/tests = 54 (FIFO/common/FCFS models) + 39 RR model tests (d09db33);
-# a different count (e.g. silently uncollected RR tests) FAILS. sim/common/tests = 23.
-_REFC_EXPECT_TESTS = 93
+# Pinned pytest counts. refc/tests = 54 (FIFO/common/FCFS models) + 39 RR model tests (d09db33)
+# + 103 FAI Main model tests (M5, refc/tests/test_fai_main_model.py) = 196; a different count
+# (e.g. silently uncollected RR or FAI tests) FAILS. sim/common/tests = 23 (unchanged by M5: the
+# FAI harness factors out no new pure-Python utility).
+_REFC_EXPECT_TESTS = 196
 _TB_UTILS_EXPECT_TESTS = 23
 
 # ----- M2 ---------------------------------------------------------------------------------------
@@ -134,16 +136,20 @@ _HOLD_CONFIGS = [
 _HOLD_DEFAULTS = {"DESC_W": 105}
 _HOLD_EXPECT_TESTS = 7
 _POLICY_NAMES = ["POLICY_FCFS", "POLICY_RR", "POLICY_FAI_MAIN", "POLICY_FAI_ALG2"]
-# M3: POLICY_FCFS (0) is implemented; M4: POLICY_RR (1) is implemented. Both get STRICT POSITIVE
-# lint in every milestone that lints switch_top. Only the two FAI interpretations are still
-# unimplemented and remain explicit negative elaboration checks (2 policies x N4/8/16 = 6 XREJECT).
-_UNIMPLEMENTED_POLICIES = [(2, "POLICY_FAI_MAIN"), (3, "POLICY_FAI_ALG2")]
+# M3: POLICY_FCFS (0) is implemented; M4: POLICY_RR (1) is implemented; M5: POLICY_FAI_MAIN (2)
+# is implemented. All three get STRICT POSITIVE lint in every milestone that lints several
+# switch_top policies (M2, M3, M4, M5). Only the supplementary Algorithm-2 interpretation (spec
+# 8.6) is still unimplemented and remains an explicit negative elaboration check in every such
+# milestone (1 policy x N4/8/16 = 3 XREJECT).
+_UNIMPLEMENTED_POLICIES = [(3, "POLICY_FAI_ALG2")]
 # Pins of the absent policy-slot part B of switch_top: exactly these signals, and nothing else, are
 # reported undriven / unused while the selected policy branch is an intentional $fatal. Since M3
 # the arrival timestamp (policy-slot part A) is always driven (counter for FCFS/FAI, '0 for RR),
-# so arrival_ts is no longer undriven. The FAI branches elaborate only their $fatal, so this set is
-# unchanged by the RR branch (M4 re-derived it from the actual Verilator output of the six FAI
-# configurations: identical).
+# so arrival_ts is no longer undriven. The ALG2 branch elaborates only its $fatal, so this set is
+# unchanged by the RR and FAI Main branches (M4 re-derived it from the actual Verilator output of
+# the six FAI configurations; M5 re-derived it from the actual output of the three ALG2
+# configurations N4/8/16 with the FAI Main branch present: identical, 1 USERFATAL + these 3
+# undriven + these 6 unused, "Exiting due to 10 warning(s)").
 _SLOT_UNDRIVEN = ["cand_valid", "cand_source", "cand_ctx"]
 _SLOT_UNUSED = ["head_ts", "fifo_count", "push", "grant_ctx", "grant_held", "fire"]
 _SWITCH_FILELIST = "rtl/filelist_switch.f"
@@ -442,6 +448,148 @@ def _switch_rr_primary_cocotb(n_src: int) -> dict:
         "expect_tests": 1,
         "elab_checks": _switch_rr_elab_checks(),
         "artifacts": [{"file": _RR_PRIMARY_METRICS, "required": True}],
+    }
+
+
+# ----- M5 ---------------------------------------------------------------------------------------
+# FAI-inspired Main (POLICY=2, spec 8.1-8.5, docs/phase-3-uarch/fai_main.md): directed + short
+# random UNIT scope, N4/8/16 x stress windows FAI_W 64 and 256 (passed with -G), seeds 509..513.
+# Production W=5,000,000 (the RTL default) is linted here; its three-window production evidence
+# and the primary random regression are separate later scopes.
+# Reserved for the next task (deliberately NOT declared yet, so they cannot be invoked):
+#   M5-stress     : long W64/W256 stress regressions
+#   M5-production : >= 3 complete W=5,000,000 windows per N (spec 9)
+#   M5-primary    : primary random regression N4/8/16 x 20 seeds x 100,000 cycles
+_M5_SEEDS = [509, 510, 511, 512, 513]
+_M5_SWITCH_EXPECT_TESTS = 18
+_FAI_W_STRESS = [64, 256]
+_FAI_W_PRODUCTION = 5000000
+_HELD_CTX_RE = r"CData/\*{msb}:0\*/ switch_top__DOT__u_out_hold__DOT__held_ctx_q;"
+
+
+def _switch_fai_lint(n_src: int, fai_w: Optional[int] = None) -> dict:
+    """switch_top POLICY=2. ``fai_w`` None = the RTL default FAI_W (5,000,000, production)."""
+    params = {"N_SRC": n_src, "POLICY": 2}
+    if fai_w is not None:
+        params["FAI_W"] = fai_w
+    return {
+        "name": f"switch_top_n{n_src}_fai" + ("" if fai_w is None else f"_w{fai_w}"),
+        "top": "switch_top",
+        "filelist": _SWITCH_FILELIST,
+        "params": params,
+    }
+
+
+def _fai_sched_lint(n_src: int, window: int) -> dict:
+    return {
+        "name": f"cxl_fai_main_sched_n{n_src}_w{window}",
+        "top": "cxl_fai_main_sched",
+        "filelist": "rtl/filelist_common.f",
+        "params": {"N_SRC": n_src, "W": window},
+    }
+
+
+def _held_ctx_check(bits: int, why: str) -> dict:
+    return {
+        "glob": _GENERATED,
+        "pattern": _HELD_CTX_RE.format(msb=bits - 1),
+        "expect": "present",
+        "why": why,
+    }
+
+
+def _switch_fai_elab_checks() -> List[dict]:
+    fai = "switch_top__DOT__gen_policy_fai_main__DOT__u_fai_sched__DOT__"
+    checks = [
+        {
+            "glob": _GENERATED,
+            "pattern": r"arrival_cnt_q",
+            "expect": "present",
+            "why": "FAI: the shared 32-bit arrival counter is in the Verilated model (spec 6)",
+        },
+        {
+            "glob": _GENERATED,
+            "pattern": r"ts_mem_q",
+            "expect": "present",
+            "why": "FAI: per-entry arrival timestamp storage exists (spec 6, fai_main.md 1)",
+        },
+        {
+            "glob": _GENERATED,
+            "pattern": fai + r"u_fcfs_sel",
+            "expect": "present",
+            "why": "FAI: the shared oldest-head selector is instantiated inside the FAI block",
+        },
+        {
+            "glob": _GENERATED,
+            "pattern": r"u_rr_sched",
+            "expect": "absent",
+            "why": "FAI: no RR policy block",
+        },
+        _held_ctx_check(5, "FAI: the common hold controller carries the 5-bit {class, used} context"),
+    ]
+    for reg in ("cls_q", "idx_q", "b_q", "s_q", "turn_q", "used_q"):
+        checks.append(
+            {
+                "glob": _GENERATED,
+                "pattern": fai + reg + ";",
+                "expect": "present",
+                "why": f"FAI Main state register {reg} is in the Verilated model (fai_main.md 2)",
+            }
+        )
+    return checks
+
+
+def _switch_fai_probe(n_src: int) -> dict:
+    """FAI positive structural control (production default W): verilate only, no test."""
+    return {
+        "name": f"switch_top_fai_n{n_src}_metadata_control",
+        "top": "switch_top",
+        "filelist": _SWITCH_FILELIST,
+        "params": {"N_SRC": n_src, "POLICY": 2},
+        "elab_checks": _switch_fai_elab_checks(),
+    }
+
+
+def _switch_fcfs_probe_m5(n_src: int) -> dict:
+    """M5 FCFS control: the M4 FCFS probe plus the unchanged 1-bit hold context, no FAI block."""
+    probe = _switch_fcfs_probe(n_src)
+    probe["name"] = f"switch_top_fcfs_n{n_src}_ctx_control"
+    probe["elab_checks"] = probe["elab_checks"] + [
+        _held_ctx_check(1, "FCFS keeps the 1-bit (constant 0) hold context"),
+        {"glob": _GENERATED, "pattern": r"u_fai_sched", "expect": "absent", "why": "FCFS: no FAI policy block"},
+    ]
+    return probe
+
+
+def _switch_rr_probe_m5(n_src: int) -> dict:
+    """M5 RR control: still no arrival metadata / selector, 1-bit hold context, no FAI block."""
+    return {
+        "name": f"switch_top_rr_n{n_src}_ctx_control",
+        "top": "switch_top",
+        "filelist": _SWITCH_FILELIST,
+        "params": {"N_SRC": n_src, "POLICY": 1},
+        "elab_checks": _switch_rr_elab_checks()
+        + [
+            _held_ctx_check(1, "RR keeps the 1-bit (constant 0) hold context"),
+            {"glob": _GENERATED, "pattern": r"u_fai_sched", "expect": "absent", "why": "RR: no FAI policy block"},
+        ],
+    }
+
+
+def _switch_fai_cocotb(n_src: int, fai_w: int) -> dict:
+    return {
+        "name": f"switch_top_fai_w{fai_w}_n{n_src}",
+        "top": "switch_top",
+        "filelist": _SWITCH_FILELIST,
+        "params": {"N_SRC": n_src, "POLICY": 2, "FAI_W": fai_w},
+        "default_params": _SWITCH_DEFAULTS,
+        "test_dir": "sim/switch_top_fai",
+        "test_module": "test_switch_fai",
+        "seeds": _M5_SEEDS,
+        "env": {},
+        "expect_tests": _M5_SWITCH_EXPECT_TESTS,
+        "elab_checks": _switch_fai_elab_checks(),
+        "artifacts": [{"file": "fai_short_random.json", "required": True}],
     }
 
 
