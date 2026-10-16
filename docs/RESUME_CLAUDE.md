@@ -1,47 +1,50 @@
-# Resume Main FAI verification after quota checkpoint
+# Resume M5 long regressions after verified unit checkpoint
 
-Current2026-10-16 (Asia/Taipei): **M5 PARTIAL_RTL_MODEL_TB_DRAFT**, source `91bf36f84bff7ad5251a8414509191c3f39f26ab`. Do not recreate the repository or redo completed RTL/model authoring. Approved Spec v1.0 remains `1af80967bbc2fb83224f4725c4fb450889e69c62`. M1-M4/C1 acceptance at23f8032 is preserved; current Main integration is unaccepted.
+Updated2026-10-17 Asia/Taipei. Source `db96961935060fe4ccac686fc9c0fe1b277e38f0`, based on91bf36f/7f8410d. **PARTIAL_UNIT_VERIFIED_LONG_REGRESSIONS_PENDING**. Approved Spec v1.0 remains frozen at1af80967bbc2fb83224f4725c4fb450889e69c62. Existing M1-M4/C1 acceptance preserved. Continue this sole repository; do not recreate setup or completed RTL/model/TB/runner.
 
-## Current blocker and actual completed work
+## Current state and blocker
 
-Native Claude Code2.1.301/plugin0.14.6 sessionf9056d2a-3e38-41e7-814f-31cb921d35c3 actually invoked rat-p4p5-impl-verify, serial orchestrator -> rtl-coder -> testbench-dev(model) -> testbench-dev(cocotb/runner). Actual response fields for root and every agent are claude-opus-5-5; high effort was explicitly configured. No func-verifier yet. A child API returned HTTP429 session limit, reporting **2026-10-16 19:20 Asia/Taipei** reset (estimate, not guaranteed availability). Codex terminated only this task CLI after that error, exit-1, to avoid retries. No current OAuth failure, global settings/service switch or fallback author. No scheduled automation.
+Actual native Claude Code2.1.301/plugin0.14.6 invoked `/rtl-agent-team:rtl-p5s-func-verify M5-verify-resume`, root1b78e4d1-9fc8-4c5d-a586-7d28154d2dca -> orchestrator aa9d31f17ce1c4513 -> serial testbench-dev a1c2a5a886e3ed6ef. Actual returned models all claude-opus-5-5, explicit high effort. Preflight read/write/frozen-spec/WSL succeeded. No final func-verifier launched.
 
-- Main RTL: rtl/common/cxl_fai_main_sched.sv, switch_top policy2/FAI_W/context integration and filelists. Native final lint/elaboration clean; Codex independent27 strict Verilator configs,0diagnostics.
-- Derivation: docs/phase-3-uarch/fai_main.md (post-edge class-live, closing-cycle map, retained class/used context). No frozen-spec edit.
-- Oracle +103 pytest: refc/cxl_model/fai_main_model.py, refc/tests/test_fai_main_model.py, __init__ exports. Claude103 / full196 and independent Codex196 PASS,0failure/error/skip. Python-only evidence.
-- Drafts: sim/common/switch_fai_tb.py and sim/switch_top_fai/test_switch_fai.py (18 cases, W64/256,N4/8/16). AST parses, **no cocotb execution**.
-- Partial scripts/run_verify.py: reference count196, ALG2-only unsupported list, M5 helper/probe functions. **No registered M5 entry**, no M5-stress/primary/production entry; --list succeeds but omits M5. Earlier milestones' Main positive lint/probe wiring and descriptions still need finishing. No current full M1-M4 rerun is claimed.
+After completed unit/smoke jobs the child returned HTTP429/session limit: **resets2026-10-17 08:00 Asia/Taipei** (CLI estimate, not guaranteed availability). Codex stopped only matching task CLI after that error, wrapper4294967295 (Windows -1), not natural success. No current OAuth failure/global service switch/fallback author. No scheduled automation or repeated API quota probe. Resume after the owner requests continuation with account availability.
 
-## Next native Claude task
+Actually completed:
 
-The owner explicitly requested saving the checkpoint and waiting for quota recovery. Do not call Claude again during this save-only continuation. No automatic retry is scheduled; resume when the owner requests continuation after availability.
+- Main unit scope: native M5/20261016T193753Z_5024 and stable-source independent Codex M5/20261016T194435Z_363 each775PASS =196reference+39helper pytest+540cocotb,0failure/error/skip.27strictlint,9probes,3ALG2 expected rejections separate. New source8files; RTL/refc/specs/common helpers unchanged.
+- M5 runner registered; earlier M2-M4 Main positive controls/actual collection pins updated; only Algorithm-2 remains rejected. Current M2/M3/M4 lint-only passes, not their full current regressions.
+- New stress/primary/production tests and streaming helper implemented; smoke runs labelled INFRA_SMOKE_PASS and never full-scope acceptance. Production N16 smoke300k/2million real cycles passed with0closedwindows;2million measured2856.3cycles/s,49184KiB peak RSS. Other harness speed samples in testbench-dev logs.
+- Offline model-only stress planning all16 transitions for30cases; no RTL stress evidence. Initial NameError/import and unjustified per-seed short-profile UP-bin failures preserved with diagnoses. Mandatory directed transitions and all-cycle assertions retained; full stress still requires all16 in every run.
 
-After account availability, use the installed focused workflow, e.g.:
+## Next focused native Claude task
+
+Use the installed verification workflow after availability:
 
 ```text
-/rtl-agent-team:rtl-p5s-func-verify M5-verify-resume
+/rtl-agent-team:rtl-p5s-func-verify M5-long-regression-resume
 
-Read AGENTS.md, frozen specs/CXL_SPEC.md v1.0, docs/RESUME_CLAUDE.md, docs/phase-3-uarch/fai_main.md and saved full requirements .setup-logs/implementation/resume-20261016/m5-fai-main/m5-prompt.txt. Preserve source91bf36f and accepted common/FCFS/RR. Finish the existing18-case Main TB and runner; do not regenerate completed RTL/model. Delegate serial foreground testbench-dev then func-verifier, every Agent model:"opus". If a real failing reproducer needs RTL repair, delegate rtl-coder serially. Codex independently reviews; no parallel writers.
+PROJECT_ROOT=C:/Users/jay92/Documents/Coding Space/CXL/cxl-scheduler
+Read AGENTS.md, frozen specs/CXL_SPEC.md v1.0/APPROVAL/DECISIONS, docs/RESUME_CLAUDE.md, docs/phase-3-uarch/fai_main.md, docs/phase-5-verification/M5-results.md and reviews/phase-4-rtl/codex-fai-main-review.md. Preserve source db96961. M5 UNIT is verified, complete M5 integration is not accepted. Do not regenerate completed RTL/model/TB/runner or repeat architecture setup. Owner authorizes Main POLICY2 only; Algorithm2/FastX/PPA remain out of scope.
 
-Finish M5 registration, Main strict positive lint/probes and actual196 reference count pins in applicable older scopes, only3 ALG2 XREJECT, preserving all existing checks. Run WSL strict lint/pytest/cocotb N4/8/16,W64/256, diagnose/repair failures without suppressions/skips/xfail/waivers or partial-as-full labels. Reuse unchanged C1 input hold/drain/TB responses. Verify all16 transitions, exact inequalities/widths, closing fire/next-cycle classifications, reset, 10/10 visits, empty classes/no banking, held class/quota through boundaries, within-class FCFS ties/true wrap, full-plus-pop/no bypass/105-bit integrity and measured/drain populations.
+Root and ALL agents must be Opus5.5/high. Explicit model:"opus",run_in_background:false on every Agent/Task; no fallback. Native invocation uses route claude/claude-opus-5-5, --effort high and session-local default-Opus/high variables. Codex verifies actual assistant response fields. Preserve global auth/routing/settings. Stop/report actual API/model/quota blockers; do not retry-loop or substitute another implementation author.
 
-Then finish separate long stress, primary60 and production scopes. Primary uses production W5million,N4/8/16,seeds509..528 x100000measuredcycles and exact tracked reviews/evidence/M3-primary-v2-trace-hashes.tsv intended traffic/ready traces. At100k no classification occurs, so matching FCFS is expected and does not prove adaptation. Production requires >=15000000 REAL non-reset cycles (3 complete W5million windows) per N; no time skip/preload/smallerW substitute. Plan bounded memory/timeouts/resources while retaining per-cycle checks. Rerun applicable common/FCFS/RR regressions when shared source/runner changes. Preserve all logs/XML/config/seeds/hashes/metrics/diff and focused M5 report; return for Codex independent review.
+Invoke serial final func-verifier on the existing implemented long-regression scopes, not a new testbench authoring task. Recheck preflight/tools/source hashes and registered scopes, then run full M5-stress, M5-primary and M5-production plus relevant full M1/M2/M3/M4/M4-q1 current regressions (the shared runner and full helper collection changed). Preserve original commands/exits/logs/XML/config/seeds/hashes/metrics/diff. Full M5 unit final775PASS already has independent stable-source evidence; repeat only if code/requirements change or a concrete concern needs it. No silently deleted checks, skips/xfail/suppressions/partial-as-full claims. If an actual failing reproducer requires a repair, delegate testbench-dev or rtl-coder serially, then rerun affected scopes and request Codex review. Do not change models to fit incorrect RTL.
 
-No frozen Spec/AGENTS/CLAUDE/global settings/project STATUS/PROGRESS/RESUME/IMPLEMENTATION_RESULTS/Codex review edits, commits/reset/stash/newrepo/heavy installs/Algorithm-2/PPA. Stop and preserve actual partial results on API/quota/model block. No alternate author fallback or retry loop.
+Registered scope contracts:
+- M5-stress: N4/8/16 x W64/256 x seeds509..513 =30runs; W64 400000/W256 800000 trace cycles each (resets inside explicitly counted); generator cxl-fai-stress-trace-v2. Every-cycle oracle/pin-history/hold/order/105bit/response checks, all16 Main transitions REQUIRED in each run.2hour per-process timeout. Offline oracle planning is not RTL acceptance.
+- M5-primary: N4/8/16 x seeds509..528 x100000 measured cycles =60runs, W5million RTL default, exact tracked reviews/evidence/M3-primary-v2-trace-hashes.tsv intended traffic/ready traces. Keep actual acceptance and measured/drain-only populations distinct. AllH before first closing should match FCFS; independent FCFS mirror runs every cycle. No classification/adaptation conclusion from100k.2hour timeout per process.
+- M5-production: N4/8/16 x seed509,20000000 REAL non-reset cycles perN =4 complete W5million windows (>=3required). No time skip/internal FAI state deposit/preload/smallerW substitute. Every-cycle oracle+independent checks, streaming/bounded memory, real closing edges/classes/thresholds recorded. Traffic drives H->B_H->L->B_L->H, opposing/KEEP cancellation, held-across and closing-fire boundaries.8hour timeout per process. Production generator v1 remains distinct from primary traffic and smoke.
+
+Plan bounded concurrency from actual resources:16cores/~14GiB available at prior snapshot. Production N16 smoke observed~2856cycles/s under concurrent work, peak~48MiB; a20million run is likely on the order of hours, so plan/preserve long-lived local WSL jobs. Initial recommendation: three production jobs (-j3, --make-jobs2), stress/primary -j8 or another resource-justified bound. Do not run unlimited parallel builds or count shortened smoke as acceptance. Keep source writers serial. Ensure no launched long process is left unreported.
+
+Avoid repeated API-driven polling and overlapping Monitor watches: use one bounded foreground Bash wait / TaskOutput(block=true,timeout up to300000ms) for active jobs, or a single monitor and event wait. Preserve process/exit files; do not repeatedly issue Monitor + status calls while nothing changes. A timeout or partial run is not a PASS.
+
+No commits/reset/stash/newrepo/worktree/heavy installs/global settings/Spec/AGENTS/CLAUDE/project STATUS/PROGRESS/RESUME/IMPLEMENTATION_RESULTS/Codex-review edits. Focused final functional report/traceability under reviews/phase-5-verify and docs/phase-5-verification permitted. Return actual full-scope results for Codex independent acceptance. Current primary matrix120/180; full FAI60 pending, allPPA NOT_RUN.
 ```
 
-## Model and tool invocation requirements
+## Model, environment and evidence
 
-Owner requires **Opus5.5/high**, including every agent. Explicitly select the supported route for the existing configured service and --effort high; check ACTUAL assistant response models in root and subagent transcripts. The current supported route was claude/claude-opus-5-5, confirmed by read-only preflight, with invocation-local ANTHROPIC_DEFAULT_OPUS_MODEL set to that route and CLAUDE_CODE_EFFORT_LEVEL=high. Session settings JSON is in the ignored log directory. Do not trust an init banner alone or silently use a default alias mapped elsewhere. Preserve global auth/routing settings. Source scripts/wsl_env.sh for WSL; MSYS_NO_PATHCONV=1 for Git-Bash-launched /mnt/c paths, LF shell wrappers. Long CLI wait ceiling previously used invocation-local CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0.
+Invocation-local settings from .setup-logs/implementation/resume-20261017/m5-verify-resume/session-settings.json select claude/claude-opus-5-5 and high. Set ANTHROPIC_DEFAULT_OPUS_MODEL to that route, CLAUDE_CODE_EFFORT_LEVEL=high, CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0. Do not rely on startup banners. Native CLI has the plugin; WSL's older Claude launcher is not the implementation agent.
 
-WSL resource snapshot:14GiB memory available and939GiB build disk free; this is a snapshot, not a long-run PASS. Code AST and runner listing are infrastructure checks only. No FAI cocotb, primary60, production/stress or final verifier ran before quota.
+EDA runs in Ubuntu WSL using source scripts/wsl_env.sh: Python3.12.3, Verilator5.052, cocotb2.1.0, pytest9.1.1. For native Git Bash use MSYS_NO_PATHCONV=1 with /mnt/c paths and LF wrappers. No reinstall needed. Current tools/source preflight logs, child task prompt, native transcripts, command logs, full patch and hash manifest: .setup-logs/implementation/resume-20261017/m5-verify-resume/; checkpoint/manifest.json and codex-review/independent-m5-final-verdict.json. Detailed failed-run evidence is preserved in testbench-dev/initial-failures/.
 
-## Evidence and preserved acceptance
-
-- Current logs: .setup-logs/implementation/resume-20261016/m5-fai-main/ (model-preflight, orchestrator, rtl-coder, testbench-dev, codex-review, checkpoint).
-- Claude103/196 JUnit: testbench-dev/02.xml /05.xml. Model-only14 selected mutants killed in04-fai-model-mutation-check.log (not RTL mutations or numerical coverage).
-- Codex reference JUnit: artifacts/independent/m5/model-review/pytest.xml (196). Strict lint: codex-review/lint/audit.json (27). Complete source hashes/native transcripts/quota text/patch: checkpoint/manifest.json and task-git-diff.patch.
-- Prior accepted RR source75270b8; review23f8032. RR60 primary M4-primary/20261016T013811Z_371, FCFS60 primary M3-primary/20261016T014224Z_3877; M4 Codex311 and Q1 Codex195. Those are historical recorded-source passes, not post-M5 full regressions.
-- Current functional matrix120/180; Main FAI60 pending. All nine synthesis configurations remain NOT_RUN. Algorithm-2 stays separate; later comparisons follow primary nine. FastX access/library path/pilot profile still pending, no proprietary asset copied.
-
-No new owner architecture decision was discovered. Resume requires account availability, not a new Spec approval.
+Accepted M4 source75270b8/review23f8032 and historical60FCFS/60RR primary remain recorded in STATUS.md. Post-change old full regressions are pending, not inferred from those passes. Algorithm2 supplementary comparisons follow primary nine completion. FastX still needs verified host/account/auth/path/library and pilot constraints; no remote run or proprietary asset copy. No new owner architecture decision is needed.

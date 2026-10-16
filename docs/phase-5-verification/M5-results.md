@@ -1,4 +1,35 @@
-# M5 Main FAI checkpoint — PARTIAL_RTL_MODEL_TB_DRAFT
+# M5 Main FAI — unit verified, long regressions pending
+
+Date:2026-10-17 (Asia/Taipei). Source `db96961935060fe4ccac686fc9c0fe1b277e38f0`. Approved v1.0 at1af80967bbc2fb83224f4725c4fb450889e69c62 unchanged. **PARTIAL_UNIT_VERIFIED_LONG_REGRESSIONS_PENDING**; complete M5 integration is not accepted.
+
+## Current M5 checkpoint 2026-10-17 (Asia/Taipei)
+
+**M5 PARTIAL_UNIT_VERIFIED_LONG_REGRESSIONS_PENDING**, source `db96961935060fe4ccac686fc9c0fe1b277e38f0`. Native Claude Code 2.1.301 / RTL Agent Team 0.14.6 actually invoked `/rtl-agent-team:rtl-p5s-func-verify M5-verify-resume`, session `1b78e4d1-9fc8-4c5d-a586-7d28154d2dca`. Root, p5s-func-verify-orchestrator and serial testbench-dev all returned `claude-opus-5-5`; high effort was explicitly configured. The TB/runner are now implemented and the M5 unit scope passed; the complete M5 integration gate is not accepted yet.
+
+Claude final M5 `20261016T193753Z_5024` and independent Codex final M5 `20261016T194435Z_363` each PASS **775 tests = 196 reference + 39 TB-helper pytest + 540 cocotb** (18 cases x N4/8/16 x W64/256 x seeds509..513), zero failures/errors/skips. Each also passed27 strict lint configurations and9 structural probes, plus3 Algorithm-2 expected rejections (not simulation tests). Codex parsed raw JUnit and confirmed source hashes stable during its final run. All RTL, models and frozen Spec are unchanged in this continuation.
+
+Registered but NOT_RUN: full M5-stress30 (W64 400k/W256 800k cycles), M5-primary60 (100k cycles, exact tracked FCFS/RR intended hashes), M5-production3 (each20million real non-reset cycles =4 windows), current full M1-M4/q1 regression and final func-verifier. Smoke runs are labelled INFRA_SMOKE_PASS and never full-scope acceptance. N16 production-harness smoke300k/2million cycles passed with0windows; the2million run observed2856.3cycles/s and49184KiB peak RSS. Offline model-only stress planning reached16/16 transitions in30cases; it is not RTL stress evidence.
+
+The testbench-dev then returned actual HTTP429/session limit, reporting **2026-10-17 08:00 Asia/Taipei** reset (CLI estimate). Codex stopped only this matching task CLI after the error; wrapper4294967295 (Windows -1), not natural success. No final verifier launched and no full long run remains active. No repeated quota probe, authentication/settings/service change, substitute RTL author or new architecture decision. Source/logs/native transcripts/full patch/hashes: `.setup-logs/implementation/resume-20261017/m5-verify-resume/checkpoint/`. Next task is native final-verifier long regressions after availability; see docs/RESUME_CLAUDE.md and docs/phase-5-verification/M5-results.md.
+
+Primary functional matrix remains120/180 (60FCFS+60RR); FAI60 and all nine PPA results remain NOT_RUN. Prior M1-M4 acceptance remains for its recorded source. Algorithm-2 stays separate.
+
+
+## Current files and verification limits
+
+Eight source files changed: scripts/run_verify.py; sim/common/switch_fai_tb.py; sim/common/tests/test_fai_stream.py; sim/switch_top_fai/{fai_stream.py,test_switch_fai.py,test_switch_fai_primary.py,test_switch_fai_stress.py,test_switch_fai_production.py}. All RTL/model/spec and accepted common/FCFS/RR helpers remain unchanged. No policy-dependent buffering or timing change. New FAI harness hooks provide an opt-in FCFS oracle mirror for pre-classification primary runs and trim append-only informational model logs for long runs without changing model decisions.
+
+Unit tests exercise actual RTL at both stress windows/N4/8/16, all16 literal Main transitions, exact thresholds/widths, closing fires, retained class/quota across stalls/boundaries, resets, visits/empty classes/no banking, FCFS ties/wrap, full-plus-pop/no bypass/105-bit fields and C1 input-hold/drain/response conservation. Twenty-seven strict lint configs, nine structural probes and three separate ALG2 expected rejections passed. Raw JUnit counts independently audited. Numerical coverage, RTL mutations and production behavior are not inferred from unit checks.
+
+Failure preservation and repairs: initial missing run_trace import (NameError); short-random W256/N4/seed510 UP=0 was an unjustified per-seed coverage assumption for the unchanged saturation-heavy common trace. Final test records UP but relies on mandatory directed all16/threshold tests and requires all16 in each full stress run. All every-cycle assertions remain. Original failures/diagnoses: testbench-dev/initial-failures/ and codex-review/initial-failures.json. Stimulus v2 window-aligned flip phases and400k/800k lengths were chosen using offline oracle planning; neither planning nor shortened smoke is RTL stress acceptance.
+
+Production smoke is N16 only, not N4/8 production evidence. The longest smoke reached2million cycles with0windows,2856.3cycles/s and49184KiB peak RSS. This is an observed memory/throughput sample under concurrent work, not a bound or a guaranteed full-run duration. Full production is20million cycles perN with an8-hour timeout; plan bounded parallel simulator processes and preserve every-cycle checking. No time skips or internal FAI-state deposits.
+
+No final func-verifier launched before the new quota error. Current full stress30, primary60, production3 and full post-change M1-M4/q1 are NOT_RUN; only older accepted-source regressions and this continuation's lint-only controls exist. No PPA or Algorithm-2. See docs/RESUME_CLAUDE.md for focused next invocation.
+
+## Historical 2026-10-16 checkpoint (superseded by current section)
+
+# M5 Main FAI checkpoint â€” PARTIAL_RTL_MODEL_TB_DRAFT
 
 Date2026-10-16 (Asia/Taipei). Frozen approved Spec v1.0 `1af80967bbc2fb83224f4725c4fb450889e69c62`, unchanged. Partial source `91bf36f84bff7ad5251a8414509191c3f39f26ab`. Main FAI is not functionally accepted.
 

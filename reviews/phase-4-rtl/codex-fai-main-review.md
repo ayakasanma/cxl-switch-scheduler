@@ -1,4 +1,18 @@
-# Codex independent Main FAI review — partial checkpoint
+# Codex Main FAI review — bounded unit acceptance, complete M5 pending
+
+Date:2026-10-17 Asia/Taipei. Source `db96961935060fe4ccac686fc9c0fe1b277e38f0`. **UNIT_VERIFIED; FULL_M5_NOT_ACCEPTED**. Native Claude primary author and Codex independent reviewer each executed M5 with775PASS (196reference+39helpers+540cocotb),0failure/error/skip,27strictlint/9probes/3separateALG2 rejections. Stable final independent source hashes and raw JUnit audited; evidence artifacts/implementation/M5/20261016T194435Z_363 and .setup-logs/implementation/resume-20261017/m5-verify-resume/codex-review/independent-m5-final-verdict.json.
+
+All RTL/refc/frozen specs and accepted common FIFO/hold/FCFS/RR helpers unchanged. The FAI-specific harness retains three independent checking layers, observed producer hold and TB-only responses; its opt-in FCFS mirror and informational-log trimming do not change synthesized design or oracle decisions. Runner correctly separates full scopes from smoke/N/seed overrides and pins actual collections. The18directed/random cases ran for allN/windows/five seeds. No new architecture contradiction found in this bounded review.
+
+Initial NameError repaired. The removed short-random per-seed UP assertion was a coverage assumption unsupported by that unchanged saturation-heavy profile, with actual45window evidence UP0/DOWN58/KEEP118/S04. It is explicitly documented, not silently waived; mandatory directed all16/threshold assertions remain and every full stress run must reach all16. Complete acceptance still requires actual long stress coverage; offline prediction is not a replacement. The stress-only helper changed during the first Codex rerun, so a stable-source final rerun was required and passed.
+
+New long scopes/streaming production harness reviewed statically and via labelled smokes only. N16 2million-cycle smoke passed with0windows and~48MiB peak RSS; no production boundary behavior or full matrix conclusion follows. Full stress30, exact-hash primary60,20million real cycles perN (four windows), relevant old full regressions and final native func-verifier remain unrun. Do not mark complete M5/common integration gate accepted or launch PPA.
+
+Actual native Opus5.5/high root/orchestrator/testbench-dev hit HTTP429 session limit after completed jobs, reported2026-10-17 08:00 reset. Codex stopped only this CLI; no natural completion, no final verifier, no substitute author. Source/diff/native transcripts/quota evidence: .setup-logs/implementation/resume-20261017/m5-verify-resume/checkpoint/. Resume after account availability. No new owner design decision.
+
+## Historical bounded static/model review (2026-10-16)
+
+# Codex independent Main FAI review â€” partial checkpoint
 
 Date2026-10-16 (Asia/Taipei). Source `91bf36f84bff7ad5251a8414509191c3f39f26ab`, approved v1.0 unchanged at1af80967bbc2fb83224f4725c4fb450889e69c62. **PARTIAL_RTL_MODEL_TB_DRAFT; no hardware acceptance.** Current blocker is actual native Claude HTTP429 session limit, estimated19:20 reset; the task CLI was stopped after the error, exit-1.
 
