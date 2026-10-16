@@ -29,6 +29,21 @@ Every step is a real tool invocation whose exit code AND result file are checked
             ``reference_hashes`` the regenerated hash must also equal the tracked record (TSV)
             exactly, and the record must cover exactly the declared matrix; ``expect_fields``
             pins further metrics fields (e.g. policy). Never a test.
+            ``run_scope`` (M5-stress / M5-production) is the analogous gate over an (N, FAI_W,
+            seed) matrix: every run PASS, exact requested/measured cycles, no smoke label, nothing
+            outstanding after the drain, the TB's closed-window count (exactly cycles // W and
+            >= ``min_windows`` for production) and, where declared, all 16 Main transitions.
+
+Timeouts: each command has a timeout (default STEP_TIMEOUT_S); a cocotb entry may declare its own
+``timeout_s`` for the simulation process (long stress / production runs), ``--cocotb-timeout``
+overrides it. A timeout kills the process and FAILS the step (exit 124).
+
+Infrastructure smoke (``--infra-smoke --cycles C [--n-src ..] [--seeds ..]``, only for scopes that
+declare ``smoke_env``): runs the scope's harness with C cycles instead of its declared length and
+exports CXL_INFRA_SMOKE=1 to the test. The result is labelled INFRA_SMOKE_PASS / INFRA_SMOKE_FAIL,
+``milestone_acceptance_scope`` is false, scope gates are not evaluated and the evidence goes to
+artifacts/implementation/<milestone>-infra-smoke/. It is never milestone evidence; it exists to
+measure throughput / memory for planning the real runs.
 
 Per-run result files a cocotb test writes into its run directory (``artifacts``: trace hashes,
 metrics JSON) are copied into ``results/`` of the evidence directory; a required file that is
@@ -108,10 +123,12 @@ _M1_SEEDS = [509, 510, 511, 512, 513]
 _GENERATED = "Vtop*.h"
 # Pinned pytest counts. refc/tests = 54 (FIFO/common/FCFS models) + 39 RR model tests (d09db33)
 # + 103 FAI Main model tests (M5, refc/tests/test_fai_main_model.py) = 196; a different count
-# (e.g. silently uncollected RR or FAI tests) FAILS. sim/common/tests = 23 (unchanged by M5: the
-# FAI harness factors out no new pure-Python utility).
+# (e.g. silently uncollected RR or FAI tests) FAILS. sim/common/tests = 23 (input hold, traffic
+# trace, tag responses; d09db33) + 16 M5 tests of the pure-Python FAI stress/production stimulus and
+# streaming-statistics helpers (sim/common/tests/test_fai_stream.py) = 39. Every milestone that runs
+# the full sim/common/tests collection (M3, M4, M5) pins this actual total.
 _REFC_EXPECT_TESTS = 196
-_TB_UTILS_EXPECT_TESTS = 23
+_TB_UTILS_EXPECT_TESTS = 39
 
 # ----- M2 ---------------------------------------------------------------------------------------
 # Fixture (sim-only, real cxl_desc_fifo x N + real cxl_out_hold): one configuration per N. CTX_W
@@ -452,19 +469,42 @@ def _switch_rr_primary_cocotb(n_src: int) -> dict:
 
 
 # ----- M5 ---------------------------------------------------------------------------------------
-# FAI-inspired Main (POLICY=2, spec 8.1-8.5, docs/phase-3-uarch/fai_main.md): directed + short
-# random UNIT scope, N4/8/16 x stress windows FAI_W 64 and 256 (passed with -G), seeds 509..513.
-# Production W=5,000,000 (the RTL default) is linted here; its three-window production evidence
-# and the primary random regression are separate later scopes.
-# Reserved for the next task (deliberately NOT declared yet, so they cannot be invoked):
-#   M5-stress     : long W64/W256 stress regressions
-#   M5-production : >= 3 complete W=5,000,000 windows per N (spec 9)
-#   M5-primary    : primary random regression N4/8/16 x 20 seeds x 100,000 cycles
+# FAI-inspired Main (POLICY=2, spec 8.1-8.5, docs/phase-3-uarch/fai_main.md). Four separate scopes:
+#   M5            : directed + short random UNIT scope, N4/8/16 x stress windows FAI_W 64 and 256
+#                   (passed with -G), seeds 509..513, 18 tests per job; production W=5,000,000
+#                   (the RTL default) is linted and structurally probed.
+#   M5-stress     : long random W64 / W256 regressions, N4/8/16 x seeds 509..513 (30 runs), every
+#                   cycle checked; cycle counts below give 6,250 nominal W64 windows and 3,125
+#                   nominal W256 windows per run (resets restart the window; the test requires >= 80 %
+#                   of the nominal count to close and all 16 transitions).
+#   M5-primary    : primary random regression at the production window, N4/8/16 x seeds 509..528 x
+#                   100,000 measured cycles = 60 runs on the M3 intended traces (tracked hashes). NO
+#                   window closes in 100,000 cycles (W = 5,000,000): every source stays H, so the
+#                   selection is expected to equal FCFS; this does NOT prove window adaptation.
+#   M5-production : production W = 5,000,000 (RTL default, not passed with -G), N4/8/16, one run per N
+#                   of _PRODUCTION_CYCLES real non-reset cycles = 4 complete windows (>= 3 required,
+#                   spec 9), actual simulated edges: no time skip, no state deposit/preload, every
+#                   cycle checked by the oracle + independent pin/history layers with bounded memory.
 _M5_SEEDS = [509, 510, 511, 512, 513]
 _M5_SWITCH_EXPECT_TESTS = 18
 _FAI_W_STRESS = [64, 256]
 _FAI_W_PRODUCTION = 5000000
 _HELD_CTX_RE = r"CData/\*{msb}:0\*/ switch_top__DOT__u_out_hold__DOT__held_ctx_q;"
+# M5-stress cycle counts per window (measured trace cycles of one run; see sim/switch_top_fai/
+# test_switch_fai_stress.py for the trace design). Timeouts are per simulation process.
+_STRESS_SEEDS = [509, 510, 511, 512, 513]
+_STRESS_CYCLES = {64: 400000, 256: 800000}
+_STRESS_METRICS = "fai_stress_metrics.json"
+_STRESS_TIMEOUT_S = 2 * 3600
+# M5-primary: the M3/M4 primary seeds/length/profile and the tracked intended-trace record.
+_FAI_PRIMARY_METRICS = "fai_primary_metrics.json"
+_FAI_PRIMARY_TIMEOUT_S = 2 * 3600
+# M5-production: 4 complete production windows per N (>= 3 required by spec 9).
+_PRODUCTION_SEED = 509
+_PRODUCTION_CYCLES = 4 * _FAI_W_PRODUCTION
+_PRODUCTION_MIN_WINDOWS = 3
+_PRODUCTION_METRICS = "fai_production_metrics.json"
+_PRODUCTION_TIMEOUT_S = 8 * 3600
 
 
 def _switch_fai_lint(n_src: int, fai_w: Optional[int] = None) -> dict:
@@ -591,6 +631,73 @@ def _switch_fai_cocotb(n_src: int, fai_w: int) -> dict:
         "elab_checks": _switch_fai_elab_checks(),
         "artifacts": [{"file": "fai_short_random.json", "required": True}],
     }
+
+
+def _switch_fai_stress_cocotb(n_src: int, fai_w: int) -> dict:
+    return {
+        "name": f"switch_top_fai_stress_w{fai_w}_n{n_src}",
+        "top": "switch_top",
+        "filelist": _SWITCH_FILELIST,
+        "params": {"N_SRC": n_src, "POLICY": 2, "FAI_W": fai_w},
+        "default_params": _SWITCH_DEFAULTS,
+        "test_dir": "sim/switch_top_fai",
+        "test_module": "test_switch_fai_stress",
+        "seeds": _STRESS_SEEDS,
+        "env": {"CXL_STRESS_CYCLES": _STRESS_CYCLES[fai_w]},
+        "expect_tests": 1,
+        "timeout_s": _STRESS_TIMEOUT_S,
+        "elab_checks": _switch_fai_elab_checks(),
+        "artifacts": [{"file": _STRESS_METRICS, "required": True}],
+    }
+
+
+def _switch_fai_primary_cocotb(n_src: int) -> dict:
+    return {
+        "name": f"switch_top_fai_primary_n{n_src}",
+        "top": "switch_top",
+        "filelist": _SWITCH_FILELIST,
+        "params": {"N_SRC": n_src, "POLICY": 2},
+        "default_params": {**_SWITCH_DEFAULTS, "FAI_W": _FAI_W_PRODUCTION},
+        "test_dir": "sim/switch_top_fai",
+        "test_module": "test_switch_fai_primary",
+        "seeds": _PRIMARY_SEEDS,
+        "env": {"CXL_PRIMARY_CYCLES": _PRIMARY_CYCLES},
+        "expect_tests": 1,
+        "timeout_s": _FAI_PRIMARY_TIMEOUT_S,
+        "elab_checks": _switch_fai_elab_checks(),
+        "artifacts": [{"file": _FAI_PRIMARY_METRICS, "required": True}],
+    }
+
+
+def _switch_fai_production_cocotb(n_src: int) -> dict:
+    return {
+        "name": f"switch_top_fai_production_n{n_src}",
+        "top": "switch_top",
+        "filelist": _SWITCH_FILELIST,
+        # FAI_W is NOT passed with -G: the RTL default (5,000,000) is the configuration under test;
+        # the test proves it on the DUT (23-bit index/B/S widths and the closing positions).
+        "params": {"N_SRC": n_src, "POLICY": 2},
+        "default_params": {**_SWITCH_DEFAULTS, "FAI_W": _FAI_W_PRODUCTION},
+        "test_dir": "sim/switch_top_fai",
+        "test_module": "test_switch_fai_production",
+        "seeds": [_PRODUCTION_SEED],
+        "env": {"CXL_PRODUCTION_CYCLES": _PRODUCTION_CYCLES},
+        "expect_tests": 1,
+        "timeout_s": _PRODUCTION_TIMEOUT_S,
+        "elab_checks": _switch_fai_elab_checks(),
+        "artifacts": [{"file": _PRODUCTION_METRICS, "required": True}],
+    }
+
+
+def _fai_lints_all() -> List[dict]:
+    """Strict positive lint of every supported Main configuration: switch_top POLICY=2 and the
+    standalone cxl_fai_main_sched, N4/8/16 x FAI_W 64 / 256 / 5,000,000 (switch_top: the RTL
+    default, not passed with -G)."""
+    return (
+        [_switch_fai_lint(n, w) for w in _FAI_W_STRESS for n in (4, 8, 16)]
+        + [_switch_fai_lint(n) for n in (4, 8, 16)]
+        + [_fai_sched_lint(n, w) for w in _FAI_W_STRESS + [_FAI_W_PRODUCTION] for n in (4, 8, 16)]
+    )
 
 
 def _fixture_cocotb(params: dict) -> dict:
@@ -730,13 +837,15 @@ MILESTONES: Dict[str, dict] = {
     },
     "M2": {
         "description": "Common output hold controller + common FIFO integration (sim-only "
-        "candidate-injection fixture); switch_top FCFS and RR strict positive lint, FAI_MAIN/"
-        "FAI_ALG2 rejected at elaboration",
+        "candidate-injection fixture); switch_top FCFS, RR and FAI_MAIN (production default "
+        "FAI_W) strict positive lint N4/8/16; only FAI_ALG2 (POLICY=3) rejected at elaboration "
+        "(3 XREJECT); refc pytest pinned at 196",
         "implemented": True,
         "lint": [_hold_lint(c) for c in _HOLD_CONFIGS]
         + [_fixture_lint(c) for c in _FIXTURE_CONFIGS]
         + [_switch_fcfs_lint(n) for n in (4, 8, 16)]
-        + [_switch_rr_lint(n) for n in (4, 8, 16)],
+        + [_switch_rr_lint(n) for n in (4, 8, 16)]
+        + [_switch_fai_lint(n) for n in (4, 8, 16)],
         "elab_reject": _switch_rejects(),
         "pytest": [
             {"name": "refc_models", "target": "refc/tests", "min_tests": 1, "expect_tests": _REFC_EXPECT_TESTS},
@@ -746,11 +855,14 @@ MILESTONES: Dict[str, dict] = {
     },
     "M3": {
         "description": "FCFS policy: switch_top POLICY=0 + shared selector + independent Python "
-        "model; directed + short random cocotb N4/8/16 (unit scope, seeds 509..513)",
+        "model; directed + short random cocotb N4/8/16 (unit scope, seeds 509..513); RR and "
+        "FAI_MAIN strict positive lint controls, only FAI_ALG2 rejected (3 XREJECT); refc pytest "
+        "pinned at 196",
         "implemented": True,
         "lint": [_switch_fcfs_lint(n) for n in (4, 8, 16)]
         + [_fcfs_sel_lint(n) for n in (4, 8, 16)]
-        + [_switch_rr_lint(n) for n in (4, 8, 16)],
+        + [_switch_rr_lint(n) for n in (4, 8, 16)]
+        + [_switch_fai_lint(n) for n in (4, 8, 16)],
         "elab_reject": _switch_rejects(),
         "pytest": [
             {"name": "refc_models", "target": "refc/tests", "min_tests": 1, "expect_tests": _REFC_EXPECT_TESTS},
@@ -780,13 +892,16 @@ MILESTONES: Dict[str, dict] = {
     "M4": {
         "description": "RR policy: switch_top POLICY=1 (cxl_rr_sched) + independent Python RR oracle; "
         "directed + short random cocotb N4/8/16 at the primary quantum 10 (RTL default; unit scope, "
-        "seeds 509..513). Quantum 1 is the separate supplementary scope M4-q1",
+        "seeds 509..513). Quantum 1 is the separate supplementary scope M4-q1. FCFS and FAI_MAIN "
+        "strict positive lint + structural probes, only FAI_ALG2 rejected (3 XREJECT); refc pytest "
+        "pinned at 196",
         "implemented": True,
         "lint": [_switch_rr_lint(n, q) for q in (_RR_QUANTUM_PRIMARY, _RR_QUANTUM_SUPP) for n in (4, 8, 16)]
         + [_rr_sched_lint(n, q) for q in (_RR_QUANTUM_PRIMARY, _RR_QUANTUM_SUPP) for n in (4, 8, 16)]
-        + [_switch_fcfs_lint(n) for n in (4, 8, 16)],
+        + [_switch_fcfs_lint(n) for n in (4, 8, 16)]
+        + [_switch_fai_lint(n) for n in (4, 8, 16)],
         "elab_reject": _switch_rejects(),
-        "elab_probe": [_switch_fcfs_probe(n) for n in (4, 8, 16)],
+        "elab_probe": [_switch_fcfs_probe(n) for n in (4, 8, 16)] + [_switch_fai_probe(n) for n in (4, 8, 16)],
         "pytest": [
             {"name": "refc_models", "target": "refc/tests", "min_tests": 1, "expect_tests": _REFC_EXPECT_TESTS},
             {"name": "tb_trace_utils", "target": "sim/common/tests", "min_tests": 1, "expect_tests": _TB_UTILS_EXPECT_TESTS},
@@ -821,6 +936,99 @@ MILESTONES: Dict[str, dict] = {
             "schema": "cxl-m4-rr-primary-v1",
             "reference_hashes": _PRIMARY_REFERENCE_HASHES,
             "expect_fields": {"policy": "RR", "policy_param": 1, "rr_quantum": _RR_QUANTUM_PRIMARY},
+        },
+    },
+    "M5": {
+        "description": "FAI-inspired Main policy (POLICY=2, cxl_fai_main_sched) UNIT scope: strict positive "
+        "lint switch_top N4/8/16 x FAI_W 64/256/default 5,000,000 + standalone cxl_fai_main_sched + "
+        "FCFS/RR(q10,q1) lint controls; only FAI_ALG2 (POLICY=3) rejected (3 XREJECT); structural "
+        "probes (FAI metadata/state/5-bit context; FCFS and RR without FAI block, RR without "
+        "timestamps); refc pytest 196 + TB utils; 18-case cocotb test_switch_fai at N4/8/16 x stress "
+        "W64/W256 (6 configs x seeds 509..513 = 30 jobs)",
+        "implemented": True,
+        "lint": _fai_lints_all()
+        + [_switch_fcfs_lint(n) for n in (4, 8, 16)]
+        + [_switch_rr_lint(n, q) for q in (None, _RR_QUANTUM_SUPP) for n in (4, 8, 16)],
+        "elab_reject": _switch_rejects(),
+        "elab_probe": [_switch_fai_probe(n) for n in (4, 8, 16)]
+        + [_switch_fcfs_probe_m5(n) for n in (4, 8, 16)]
+        + [_switch_rr_probe_m5(n) for n in (4, 8, 16)],
+        "pytest": [
+            {"name": "refc_models", "target": "refc/tests", "min_tests": 1, "expect_tests": _REFC_EXPECT_TESTS},
+            {"name": "tb_trace_utils", "target": "sim/common/tests", "min_tests": 1, "expect_tests": _TB_UTILS_EXPECT_TESTS},
+        ],
+        "cocotb": [_switch_fai_cocotb(n, w) for w in _FAI_W_STRESS for n in (4, 8, 16)],
+    },
+    "M5-stress": {
+        "description": "FAI Main long random STRESS: switch_top POLICY=2 at FAI_W 64 and 256 (-G), N4/8/16 "
+        f"x seeds {_STRESS_SEEDS[0]}..{_STRESS_SEEDS[-1]} = 30 runs; W64 {_STRESS_CYCLES[64]:,} / W256 "
+        f"{_STRESS_CYCLES[256]:,} trace cycles per run (window-scaled class-dynamics trace with stalls, "
+        "idle/S=0 windows, overload, resets), every cycle oracle + independent checks, all 16 "
+        "(state x evidence) transitions required per run",
+        "implemented": True,
+        "lint": [_switch_fai_lint(n, w) for w in _FAI_W_STRESS for n in (4, 8, 16)],
+        "cocotb": [_switch_fai_stress_cocotb(n, w) for w in _FAI_W_STRESS for n in (4, 8, 16)],
+        "smoke_env": ["CXL_STRESS_CYCLES"],
+        "run_scope": {
+            "name": "stress_full_matrix",
+            "n_src": [4, 8, 16],
+            "fai_w": _FAI_W_STRESS,
+            "seeds": _STRESS_SEEDS,
+            "metrics_file": _STRESS_METRICS,
+            "schema": "cxl-m5-fai-stress-v1",
+            "cycles_by_w": _STRESS_CYCLES,
+            "require_all_transitions": True,
+        },
+    },
+    "M5-primary": {
+        "description": "FAI Main primary random regression: switch_top POLICY=2 at the production FAI_W "
+        "5,000,000 (RTL default), N4/8/16 x 20 seeds 509..528 x 100,000 measured cycles = 60 runs on the "
+        "M3 intended traces (tracked hashes, spec 9/10). NO window closes in 100,000 cycles: all sources "
+        "stay H and selection is expected to equal FCFS (checked); NOT evidence of window adaptation",
+        "implemented": True,
+        "lint": [_switch_fai_lint(n) for n in (4, 8, 16)],
+        "elab_probe": [_switch_fai_probe(n) for n in (4, 8, 16)],
+        "cocotb": [_switch_fai_primary_cocotb(n) for n in (4, 8, 16)],
+        "smoke_env": ["CXL_PRIMARY_CYCLES"],
+        "primary_scope": {
+            "expected_runs": 60,
+            "seeds": _PRIMARY_SEEDS,
+            "n_src": [4, 8, 16],
+            "cycles": _PRIMARY_CYCLES,
+            "profile": "primary",
+            "metrics_file": _FAI_PRIMARY_METRICS,
+            "schema": "cxl-m5-fai-primary-v1",
+            "reference_hashes": _PRIMARY_REFERENCE_HASHES,
+            "expect_fields": {
+                "policy": "FAI_MAIN",
+                "policy_param": 2,
+                "fai_w": _FAI_W_PRODUCTION,
+                "windows_closed_measurement": 0,
+                "fcfs_equivalence_checked_cycles": _PRIMARY_CYCLES,
+            },
+        },
+    },
+    "M5-production": {
+        "description": f"FAI Main PRODUCTION windows: switch_top POLICY=2 at the RTL default FAI_W "
+        f"5,000,000, N4/8/16 x seed {_PRODUCTION_SEED}, {_PRODUCTION_CYCLES:,} real non-reset cycles per "
+        f"run = {_PRODUCTION_CYCLES // _FAI_W_PRODUCTION} complete windows (>= {_PRODUCTION_MIN_WINDOWS} "
+        "required), no time skip / state deposit / smaller W; every cycle oracle + independent checks "
+        "with bounded memory; designed per-window share skew drives H->B_H->L->B_L->H and cancellations",
+        "implemented": True,
+        "lint": [_switch_fai_lint(n) for n in (4, 8, 16)],
+        "elab_probe": [_switch_fai_probe(n) for n in (4, 8, 16)],
+        "cocotb": [_switch_fai_production_cocotb(n) for n in (4, 8, 16)],
+        "smoke_env": ["CXL_PRODUCTION_CYCLES"],
+        "run_scope": {
+            "name": "production_full_matrix",
+            "n_src": [4, 8, 16],
+            "fai_w": [_FAI_W_PRODUCTION],
+            "seeds": [_PRODUCTION_SEED],
+            "metrics_file": _PRODUCTION_METRICS,
+            "schema": "cxl-m5-fai-production-v1",
+            "cycles_by_w": {_FAI_W_PRODUCTION: _PRODUCTION_CYCLES},
+            "min_windows": _PRODUCTION_MIN_WINDOWS,
+            "require_all_transitions": False,
         },
     },
 }
@@ -924,7 +1132,12 @@ class Run:
         self.milestone = args.milestone
         self.entry = MILESTONES[self.milestone]
         self.run_id = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()) + f"_{os.getpid()}"
-        self.milestone_dir = self.repo / "artifacts" / "implementation" / self.milestone
+        # Infrastructure smoke runs (--infra-smoke) are never milestone evidence: they live in a
+        # separate evidence directory so they cannot be mistaken for (or overwrite latest.txt of)
+        # the registered scope.
+        self.smoke = bool(args.infra_smoke)
+        evidence_name = self.milestone + ("-infra-smoke" if self.smoke else "")
+        self.milestone_dir = self.repo / "artifacts" / "implementation" / evidence_name
         self.out = self.milestone_dir / self.run_id
         self.out.mkdir(parents=True, exist_ok=False)
         (self.out / "logs").mkdir()
@@ -938,6 +1151,16 @@ class Run:
         self.abort = threading.Event()
         self.t0 = time.time()
         self.seeds_override = args.seed_list
+        self.n_filter = args.n_src_list
+
+    def acceptance_scope(self) -> bool:
+        """True only for a full run of the table's own matrix (no override/filter/smoke)."""
+        return not (self.args.lint_only or self.seeds_override is not None or self.n_filter or self.smoke)
+
+    def sim_timeout(self, cfg: dict) -> int:
+        if self.args.cocotb_timeout is not None:
+            return self.args.cocotb_timeout
+        return int(cfg.get("timeout_s", STEP_TIMEOUT_S))
 
     # ----- evidence -----------------------------------------------------------------------------
 
@@ -954,22 +1177,31 @@ class Run:
                 f.write(f"# env: {key}={shlex.quote(str(env_extra[key]))}\n")
             f.write(shlex.join(cmd) + "\n\n")
 
-    def exec(self, step: str, cmd: List[str], cwd: Path, log: Path, env_extra: Optional[dict] = None) -> int:
-        """Run one command in the foreground, appending stdout+stderr to the step log."""
+    def exec(
+        self,
+        step: str,
+        cmd: List[str],
+        cwd: Path,
+        log: Path,
+        env_extra: Optional[dict] = None,
+        timeout_s: int = STEP_TIMEOUT_S,
+    ) -> int:
+        """Run one command in the foreground, appending stdout+stderr to the step log. A command
+        still running after ``timeout_s`` is killed and reported as exit code 124 (a FAIL)."""
         self.record_command(step, cmd, cwd, env_extra)
         env = dict(os.environ)
         env.update({k: str(v) for k, v in (env_extra or {}).items()})
         with open(log, "ab") as f:
-            f.write(f"\n===== $ {shlex.join(cmd)}\n===== cwd: {cwd}\n".encode())
+            f.write(f"\n===== $ {shlex.join(cmd)}\n===== cwd: {cwd}\n===== timeout: {timeout_s}s\n".encode())
             f.flush()
             try:
                 proc = subprocess.run(
-                    cmd, cwd=cwd, env=env, stdout=f, stderr=subprocess.STDOUT, timeout=STEP_TIMEOUT_S
+                    cmd, cwd=cwd, env=env, stdout=f, stderr=subprocess.STDOUT, timeout=timeout_s
                 )
                 code = proc.returncode
             except subprocess.TimeoutExpired:
                 code = 124
-                f.write(f"\n===== TIMEOUT after {STEP_TIMEOUT_S}s\n".encode())
+                f.write(f"\n===== TIMEOUT after {timeout_s}s\n".encode())
             except OSError as exc:
                 code = 127
                 f.write(f"\n===== could not execute: {exc}\n".encode())
@@ -1011,6 +1243,15 @@ class Run:
             "keep_going": self.args.keep_going,
             "jobs": self.args.jobs,
             "seeds_override": self.seeds_override,
+            "n_src_filter": self.n_filter,
+            "infra_smoke": (
+                {"cycles": self.args.cycles, "env": self.entry.get("smoke_env", []),
+                 "label": "INFRASTRUCTURE SMOKE - NOT milestone evidence"}  # fmt: skip
+                if self.smoke
+                else None
+            ),
+            "cocotb_timeout_override_s": self.args.cocotb_timeout,
+            "default_step_timeout_s": STEP_TIMEOUT_S,
             "lint_flags": LINT_FLAGS,
             "sim_strict_flags": SIM_STRICT_FLAGS,
             "sim_build_relaxations": [list(r) for r in SIM_BUILD_RELAXATIONS],
@@ -1051,16 +1292,22 @@ class Run:
             overall = "FAIL"
         else:
             overall = "PASS"
-        full_scope = not self.args.lint_only and self.seeds_override is None
-        if "primary_scope" in self.entry:
+        if self.smoke and overall in ("PASS", "FAIL"):
+            # Executed steps judged as usual, but labelled: a smoke run is never acceptance.
+            overall = f"INFRA_SMOKE_{overall}"
+        full_scope = self.acceptance_scope()
+        if "primary_scope" in self.entry or "run_scope" in self.entry:
             scope_steps = [s for s in self.steps if s.get("kind") == "scope"]
             full_scope = full_scope and bool(scope_steps) and all(s["status"] == "PASS" for s in scope_steps)
+        declared = self.entry.get("primary_scope") or self.entry.get("run_scope")
         summary = {
             "milestone": self.milestone,
             "run_id": self.run_id,
             "overall": overall,
-            "scope": "lint-only" if self.args.lint_only else "full",
-            "declared_scope": self.entry["primary_scope"] if "primary_scope" in self.entry else None,
+            "scope": "lint-only" if self.args.lint_only else ("infra-smoke" if self.smoke else "full"),
+            "infra_smoke": self.smoke,
+            "n_src_filter": self.n_filter,
+            "declared_scope": declared,
             # Only a full-scope run with the table's own seeds is milestone acceptance evidence.
             "milestone_acceptance_scope": full_scope,
             "wall_time_s": round(time.time() - self.t0, 3),
@@ -1275,6 +1522,9 @@ class Run:
             "GPI_USERS": f"{libpython};{cocotb_config.pygpi_entry_point()}",
             "PYTHONPATH": os.pathsep.join(pythonpath),
             "PYTHONDONTWRITEBYTECODE": "1",
+            # Line-visible progress in the step log during long (stress / production) runs; output
+            # buffering only, no functional effect.
+            "PYTHONUNBUFFERED": "1",
             "CXL_REPO_ROOT": str(self.repo),
             "CXL_MILESTONE": self.milestone,
         }
@@ -1284,6 +1534,13 @@ class Run:
         for key, value in {**cfg.get("default_params", {}), **cfg["params"]}.items():
             env[f"CXL_PARAM_{key}"] = str(value)
         env.update({k: str(v) for k, v in cfg.get("env", {}).items()})
+        if self.smoke:
+            # Shortened, explicitly labelled infrastructure run: the test sees CXL_INFRA_SMOKE=1
+            # and must label its result as not-evidence (production refuses short runs otherwise).
+            for var in self.entry["smoke_env"]:
+                env[var] = str(self.args.cycles)
+            env["CXL_INFRA_SMOKE"] = "1"
+        env["CXL_SIM_TIMEOUT_S"] = str(self.sim_timeout(cfg))
         return env
 
     def verilate_cmd(self, cfg: dict, build: Path) -> List[str]:
@@ -1433,9 +1690,15 @@ class Run:
 
         if not problems:
             env = self.cocotb_env(cfg, seed, xml_local)
-            code = self.exec(name, [str(build / cfg["top"])], run_dir, log, env)
+            step["sim_timeout_s"] = self.sim_timeout(cfg)
+            step["env"] = {k: env[k] for k in sorted(env) if k.startswith("CXL_") and k != "CXL_REPO_ROOT"}
+            t_sim = time.time()
+            code = self.exec(name, [str(build / cfg["top"])], run_dir, log, env, timeout_s=step["sim_timeout_s"])
+            step["sim_wall_time_s"] = round(time.time() - t_sim, 3)
             step["exit_codes"]["simulation"] = code
-            if code != 0:
+            if code == 124:
+                problems.append(f"simulation TIMEOUT after {step['sim_timeout_s']}s")
+            elif code != 0:
                 problems.append(f"simulation exit code {code}")
             if xml_local.is_file():
                 shutil.copyfile(xml_local, xml_final)
@@ -1615,6 +1878,13 @@ class Run:
                 per_n[f"N{n_src}"]["rr_turns_expired_total"] = sum(x["turns_expired"] for x in t)
                 per_n[f"N{n_src}"]["rr_turns_emptied_total"] = sum(x["turns_emptied"] for x in t)
                 per_n[f"N{n_src}"]["drain_only_pushes_total"] = sum(d["drain_only"]["pushes"] for d in rs)
+            if rs and all("fai_measurement" in d for d in rs):
+                # FAI Main at the production window: no window closes in the primary length.
+                per_n[f"N{n_src}"]["fai_windows_closed_total"] = sum(d["windows_closed_measurement"] for d in rs)
+                per_n[f"N{n_src}"]["fcfs_equivalence_checked_cycles_total"] = sum(
+                    d["fcfs_equivalence_checked_cycles"] for d in rs
+                )
+                per_n[f"N{n_src}"]["drain_only_pushes_total"] = sum(d["drain_only"]["pushes"] for d in rs)
         summary = {
             "scope": f"{scope['expected_runs']} runs = N {scope['n_src']} x seeds {scope['seeds'][0]}..{scope['seeds'][-1]} "
             f"x {scope['cycles']} measured cycles, profile {scope['profile']}",
@@ -1648,6 +1918,109 @@ class Run:
         lines = [f"{n}\t{s}\t{d['trace_sha256']}" for n, s, d, _p in sorted(runs, key=lambda r: (r[0], r[1]))]
         (self.out / "trace_hashes.tsv").write_text("n_src\tseed\ttrace_sha256\n" + "\n".join(lines) + "\n", encoding="utf-8")
 
+    def run_scope_step(self, order: int, scope: dict) -> None:
+        """Full-scope gate of the M5 stress / production matrices (never a test).
+
+        FAILS unless: not lint-only, no --seeds override, every (N, FAI_W, seed) of the declared
+        matrix has exactly one PASS cocotb step, and its metrics JSON records the requested seed /
+        N / window, ``cycles_by_w[W]`` requested AND measured non-reset cycles, no infra-smoke
+        label, nothing outstanding after the drain, the TB's own count of closed windows (exactly
+        measured // W and >= ``min_windows`` when declared), and with ``require_all_transitions``
+        all 16 (state x evidence) Main transitions reached in that run."""
+        name = f"scope:{scope['name']}"
+        t = time.time()
+        problems: List[str] = []
+        if self.args.lint_only:
+            problems.append("lint-only run: the scope did not run")
+        if self.seeds_override is not None:
+            problems.append(f"seed override {self.seeds_override}: not the declared seed set")
+        if self.n_filter:
+            problems.append(f"N filter {self.n_filter}: not the declared matrix")
+        all16 = sorted(f"{s}/{e}" for s in ("H", "B_H", "L", "B_L") for e in ("UP", "DOWN", "KEEP", "S0"))
+        by_key: Dict[tuple, dict] = {}
+        for s in self.steps:
+            if s.get("kind") != "cocotb":
+                continue
+            p = {**s.get("default_params", {}), **s.get("params", {})}
+            key = (p.get("N_SRC"), p.get("FAI_W"), s.get("seed"))
+            if key in by_key:
+                problems.append(f"duplicate run {key}")
+            by_key[key] = s
+        runs = []
+        for n_src in scope["n_src"]:
+            for fai_w in scope["fai_w"]:
+                for seed in scope["seeds"]:
+                    tag = f"N{n_src} W{fai_w} seed {seed}"
+                    st = by_key.get((n_src, fai_w, seed))
+                    if st is None:
+                        problems.append(f"run {tag} missing")
+                        continue
+                    if st["status"] != "PASS":
+                        problems.append(f"run {tag} status {st['status']}")
+                        continue
+                    path = self.out / "results" / f"cocotb_{st['name'].split(':', 1)[1]}__{scope['metrics_file']}"
+                    try:
+                        data = json.loads(path.read_text(encoding="utf-8"))
+                    except (OSError, ValueError) as exc:
+                        problems.append(f"run {tag}: metrics unreadable: {exc}")
+                        continue
+                    cycles = scope["cycles_by_w"][fai_w]
+                    windows = data.get("windows_closed_measurement")
+                    checks = {
+                        "schema": (data.get("schema"), scope["schema"]),
+                        "seed": (data.get("seed"), seed),
+                        "n_src": (data.get("n_src"), n_src),
+                        "fai_w": (data.get("fai_w"), fai_w),
+                        "requested_cycles": (data.get("requested_cycles"), cycles),
+                        "measured_cycles": (data.get("measured_cycles"), cycles),
+                        "infra_smoke": (data.get("infra_smoke"), False),
+                        "outstanding_after_drain": (data.get("outstanding_after_drain"), 0),
+                    }
+                    if "min_windows" in scope:
+                        checks["windows_closed_measurement"] = (windows, cycles // fai_w)
+                        if not isinstance(windows, int) or windows < scope["min_windows"]:
+                            problems.append(f"run {tag}: {windows} complete windows, >= {scope['min_windows']} required")
+                    elif not isinstance(windows, int) or windows <= 0:
+                        problems.append(f"run {tag}: windows_closed_measurement={windows!r}")
+                    if scope.get("require_all_transitions"):
+                        checks["transitions_reached"] = (sorted(data.get("transitions_reached") or []), all16)
+                    bad = [f"{k}={got!r} (expected {exp!r})" for k, (got, exp) in checks.items() if got != exp]
+                    if bad:
+                        problems.append(f"run {tag}: " + ", ".join(bad))
+                        continue
+                    runs.append(
+                        {
+                            "n_src": n_src,
+                            "fai_w": fai_w,
+                            "seed": seed,
+                            "measured_cycles": data["measured_cycles"],
+                            "windows_closed_measurement": windows,
+                            "transitions_reached": len(data.get("transitions_reached") or []),
+                            "sim_wall_time_s": st.get("sim_wall_time_s"),
+                            "metrics_json": self.rel(path),
+                        }
+                    )
+        expected = len(scope["n_src"]) * len(scope["fai_w"]) * len(scope["seeds"])
+        if len(runs) != expected:
+            problems.append(f"{len(runs)} valid full-length runs, exactly {expected} required")
+        summary = {"scope": scope, "full_scope": not problems, "problems": problems, "valid_runs": len(runs), "runs": runs}
+        out_name = f"{scope['name']}_summary.json"
+        (self.out / out_name).write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+        self.add_step(
+            {
+                "order": order,
+                "kind": "scope",
+                "name": name,
+                "status": "FAIL" if problems else "PASS",
+                "reason": "; ".join(problems[:6]) + (f"; ... {len(problems) - 6} more" if len(problems) > 6 else ""),
+                "valid_runs": len(runs),
+                "expected_runs": expected,
+                "summary": out_name,
+                "log": out_name,
+                "wall_time_s": round(time.time() - t, 3),
+            }
+        )
+
     # ----- orchestration ------------------------------------------------------------------------
 
     def plan(self) -> dict:
@@ -1657,7 +2030,11 @@ class Run:
                 seeds = self.seeds_override if self.seeds_override is not None else cfg["seeds"]
                 if not seeds:
                     raise SystemExit(f"run_verify: cocotb entry {cfg['name']} has no seeds")
+                if self.n_filter and cfg["params"].get("N_SRC") not in self.n_filter:
+                    continue
                 cocotb_jobs += [(cfg, seed) for seed in seeds]
+        if self.n_filter and not self.args.lint_only and not cocotb_jobs:
+            raise SystemExit(f"run_verify: --n-src {self.n_filter} selects no cocotb job of {self.milestone}")
         return {
             "lint": self.entry.get("lint", []),
             "elab_reject": self.entry.get("elab_reject", []),
@@ -1734,13 +2111,18 @@ class Run:
                             }
                         )
 
-        if "primary_scope" in self.entry:
+        # Full-scope gates. Not evaluated for an infrastructure smoke run (which is labelled
+        # INFRA_SMOKE_* and never acceptance evidence, see write_summary).
+        if "primary_scope" in self.entry and not self.smoke:
             order += 1
             self.primary_scope_step(order, self.entry["primary_scope"])
+        if "run_scope" in self.entry and not self.smoke:
+            order += 1
+            self.run_scope_step(order, self.entry["run_scope"])
 
         overall = self.write_summary(final=True)
         self.print_table(overall)
-        return 0 if overall == "PASS" else 1
+        return 0 if overall in ("PASS", "INFRA_SMOKE_PASS") else 1
 
     def print_table(self, overall: str) -> None:
         print("")
@@ -1757,6 +2139,10 @@ class Run:
         scope = " (lint-only scope: NOT milestone acceptance)" if self.args.lint_only else ""
         if self.seeds_override is not None:
             scope += " (seed override: NOT the milestone seed set)"
+        if self.n_filter:
+            scope += f" (N filter {self.n_filter}: NOT the milestone matrix)"
+        if self.smoke:
+            scope += f" (INFRASTRUCTURE SMOKE, {self.args.cycles} cycles: NOT milestone evidence, scope gates not evaluated)"
         print(f"\nrun_verify: {self.milestone} {overall}{scope}  [{time.time() - self.t0:.1f}s]")
         print(f"run_verify: summary {self.out / 'summary.json'}", flush=True)
 
@@ -1778,6 +2164,22 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     parser.add_argument("--make-jobs", type=int, default=2, help="make -j inside each cocotb build")
     parser.add_argument("--list", action="store_true", help="list the milestone table and exit")
+    parser.add_argument(
+        "--cocotb-timeout",
+        type=int,
+        default=None,
+        help="override the per-simulation timeout in seconds (default: the entry's timeout_s, else "
+        f"{STEP_TIMEOUT_S}); recorded in config/summary",
+    )
+    parser.add_argument(
+        "--infra-smoke",
+        action="store_true",
+        help="INFRASTRUCTURE SMOKE (never milestone evidence): run the scope's harness with --cycles "
+        "instead of its declared length (only scopes that declare smoke_env); scope gates are not "
+        "evaluated; evidence goes to artifacts/implementation/<milestone>-infra-smoke/",
+    )
+    parser.add_argument("--cycles", type=int, default=None, help="cycle count of an --infra-smoke run")
+    parser.add_argument("--n-src", help="with --infra-smoke only: restrict cocotb jobs to these N (comma list)")
     parser.add_argument("--repo-root", default=str(Path(__file__).resolve().parents[1]))
     args = parser.parse_args(argv)
 
@@ -1785,6 +2187,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         for name, entry in MILESTONES.items():
             state = "implemented" if entry.get("implemented") else "NOT IMPLEMENTED"
             print(f"{name}: {state} - {entry['description']}")
+            print("    " + _plan_counts(entry))
         return 0
     if not args.milestone:
         parser.print_usage(sys.stderr)
@@ -1813,7 +2216,54 @@ def main(argv: Optional[List[str]] = None) -> int:
     except ValueError as exc:
         print(f"run_verify: bad --seeds value: {exc}", file=sys.stderr)
         return 2
+    entry = MILESTONES[args.milestone]
+    if args.infra_smoke:
+        if not entry.get("smoke_env"):
+            print(f"run_verify: {args.milestone} declares no smoke_env; --infra-smoke is not available", file=sys.stderr)
+            return 2
+        if args.cycles is None or args.cycles < 1 or args.lint_only:
+            print("run_verify: --infra-smoke needs --cycles >= 1 and no --lint-only", file=sys.stderr)
+            return 2
+    elif args.cycles is not None or args.n_src:
+        print("run_verify: --cycles / --n-src are only valid with --infra-smoke", file=sys.stderr)
+        return 2
+    if args.cocotb_timeout is not None and args.cocotb_timeout < 1:
+        print("run_verify: --cocotb-timeout must be >= 1", file=sys.stderr)
+        return 2
+    try:
+        args.n_src_list = sorted({int(x) for x in args.n_src.split(",")}) if args.n_src else None
+    except ValueError:
+        print(f"run_verify: bad --n-src value {args.n_src!r}", file=sys.stderr)
+        return 2
     return Run(args, Path(args.repo_root).resolve()).execute()
+
+
+def _plan_counts(entry: dict) -> str:
+    """One-line truthful plan of a table entry, computed from the entry itself."""
+    cocotb = entry.get("cocotb", [])
+    jobs = sum(len(c["seeds"]) for c in cocotb)
+    tests = sum(len(c["seeds"]) * c.get("expect_tests", 0) for c in cocotb)
+    parts = [
+        f"lint={len(entry.get('lint', []))}",
+        f"elab_reject(XREJECT)={len(entry.get('elab_reject', []))}",
+        f"elab_probe={len(entry.get('elab_probe', []))}",
+        "pytest=" + (",".join(f"{p['target']}:{p.get('expect_tests')}" for p in entry.get("pytest", [])) or "0"),
+        f"cocotb configs={len(cocotb)} jobs={jobs} tests={tests}",
+    ]
+    envs = sorted({f"{k}={v}" for c in cocotb for k, v in c.get("env", {}).items()})
+    if envs:
+        parts.append("env " + " ".join(envs))
+    timeouts = sorted({c.get("timeout_s", STEP_TIMEOUT_S) for c in cocotb})
+    if cocotb:
+        parts.append("sim timeout(s)=" + "/".join(str(t) for t in timeouts))
+    if "primary_scope" in entry:
+        parts.append(f"gate primary_full_matrix({entry['primary_scope']['expected_runs']} runs)")
+    if "run_scope" in entry:
+        rs = entry["run_scope"]
+        parts.append(f"gate {rs['name']}({len(rs['n_src']) * len(rs['fai_w']) * len(rs['seeds'])} runs)")
+    if entry.get("smoke_env"):
+        parts.append("infra-smoke via " + ",".join(entry["smoke_env"]))
+    return "; ".join(parts)
 
 
 if __name__ == "__main__":

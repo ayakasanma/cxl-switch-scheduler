@@ -55,6 +55,12 @@ The policy-independent methods (input-hold pin read-back, epoch close, conservat
 finish, idle) are the accepted, Codex C1-reviewed implementations of
 ``switch_fcfs_tb.SwitchFcfsTb``, reused verbatim (as the M4 RR harness does); ``run_trace``
 (intended-trace replay with measured / drain-only populations) is reused unchanged.
+
+Opt-in extras (off by default, no effect on the layers above): ``enable_fcfs_mirror()`` steps an
+independent ``FcfsSwitchModel`` with the same pins and requires FCFS-equal pins every cycle (M5-primary:
+no window closes at W=5,000,000 in 100,000 cycles, fai_main.md 5); ``trim_model_logs()`` drops the
+oracle's append-only informational visit/window history lists, which the oracle never reads, so
+the multi-million-cycle production runs keep bounded memory.
 """
 
 from __future__ import annotations
@@ -91,7 +97,7 @@ from switch_fcfs_tb import (  # noqa: F401  (re-exported for the FAI tests)
 )
 
 import cocotb
-from cxl_model import FaiMainSwitchModel, ctx_to_hw
+from cxl_model import FaiMainSwitchModel, FcfsSwitchModel, ctx_to_hw
 from input_hold import InputHoldChecker
 from tag_response import TagResponder
 
@@ -345,6 +351,11 @@ class SwitchFaiTb:
         self.on_fire: Optional[Callable[[int, SbEntry, int], None]] = None
         self.on_reset_drop: Optional[Callable[[int, SbEntry], None]] = None
         self.in_hold = InputHoldChecker(self.n)  # spec 4 producer hold, always active
+        # Optional FCFS-equivalence mirror (M5-primary, fai_main.md 5): an independent FCFS switch
+        # model stepped with the same pin inputs; while no window has closed every source is H and
+        # the FAI pins must equal FCFS. Enabled with enable_fcfs_mirror() before start().
+        self.fcfs_mirror: Optional[FcfsSwitchModel] = None
+        self.fcfs_checked = 0
         self._reset_trackers()
         # internal handles (read-only except the counter deposit)
         fai = dut.gen_policy_fai_main.u_fai_sched
@@ -389,6 +400,21 @@ class SwitchFaiTb:
     def pos(self) -> int:
         """Window position of the NEXT cycle (valid if it is a non-reset cycle)."""
         return self.pin_edges % self.w
+
+    def enable_fcfs_mirror(self) -> None:
+        """Step an independent ``FcfsSwitchModel`` alongside (call before ``start``). Every cycle
+        the FAI pins (in_ready, out_valid, and source + all 105 bits when valid) must equal the FCFS
+        model's; meaningful only while no window closes (all sources H), which the caller asserts."""
+        assert self.cycle_no == 0 and self.fcfs_mirror is None
+        self.fcfs_mirror = FcfsSwitchModel(self.n, self.depth, self.desc_w, self.ts_w)
+
+    def trim_model_logs(self) -> None:
+        """Bounded memory for long runs: drop the oracle's informational visit/window history
+        lists. They are append-only records that the oracle never reads back (fai_main_model.py
+        commit()), so dropping them changes no oracle decision; the harness keeps its own
+        streaming per-window record."""
+        self.model.visit_log.clear()
+        self.model.window_log.clear()
 
     # ----- bring-up ------------------------------------------------------------------------------
 
@@ -436,6 +462,8 @@ class SwitchFaiTb:
         assert int(dut.o_out_valid.value) == 0, "o_out_valid must be low while rst_n is low"
         await RisingEdge(dut.clk)
         self.model.commit(rst_n=False)
+        if self.fcfs_mirror is not None:
+            self.fcfs_mirror.commit(rst_n=False)
         self.prev = ("reset",)
         self.in_reset_run = True
         for _ in range(reset_cycles - 1):
@@ -473,6 +501,7 @@ class SwitchFaiTb:
         dut.i_out_ready.value = out_ready
         if deposit is not None:
             assert rst_n, "deposit is meaningful only in a non-reset cycle"
+            assert self.fcfs_mirror is None, "no counter deposit with the FCFS mirror"
             self.model.deposit_counter(deposit)  # raises unless right after a reset, all empty
             self.h_cnt.value = deposit
 
@@ -481,12 +510,15 @@ class SwitchFaiTb:
         o = self._sample(rst_n, out_ready, in_valid, in_desc)
         self._input_hold_check(o)
         self._check_against_model(o)
+        if self.fcfs_mirror is not None:
+            self._check_fcfs_mirror(o)
         self._pin_checks(o, meta or {})
 
         await RisingEdge(dut.clk)
-        o.edge = self.model.commit(
-            bool(out_ready), [bool((in_valid >> h) & 1) for h in range(n)], in_desc, bool(rst_n)
-        )
+        valid_bits = [bool((in_valid >> h) & 1) for h in range(n)]
+        o.edge = self.model.commit(bool(out_ready), valid_bits, in_desc, bool(rst_n))
+        if self.fcfs_mirror is not None:
+            self.fcfs_mirror.commit(bool(out_ready), valid_bits, in_desc, bool(rst_n))
         self._check_edge(o)
         self.cycle_no += 1
         return o
@@ -597,6 +629,22 @@ class SwitchFaiTb:
         assert (o.i_turn, o.i_used) == (int(vis.cls == "Low"), vis.fires), (
             f"{w}: (turn_q, used_q)=({o.i_turn}, {o.i_used}), model visit {vis}"
         )
+
+    def _check_fcfs_mirror(self, o: ObsFai) -> None:
+        """FCFS-equivalence cross-check (opt-in): the FAI pins equal an independent FCFS model."""
+        n = self.n
+        v = self.fcfs_mirror.view(bool(o.out_ready), bool(o.rst_n))
+        w = f"cycle {o.cycle} [FCFS mirror]"
+        ready = sum(1 << h for h in range(n) if v.in_ready[h])
+        assert o.in_ready == ready and o.out_valid == int(v.out_valid), (
+            f"{w}: FAI (in_ready, out_valid)=({o.in_ready:#x}, {o.out_valid}), FCFS ({ready:#x}, {int(v.out_valid)})"
+        )
+        if v.out_valid:
+            assert (o.out_source, o.out_desc) == (v.out_source, v.out_desc), (
+                f"{w}: FAI offered source {o.out_source}, FCFS model {v.out_source} (classes {o.i_cls})"
+            )
+        if o.rst_n:
+            self.fcfs_checked += 1
 
     def _rtl_evidence(self, o: ObsFai) -> List[str]:
         out = []

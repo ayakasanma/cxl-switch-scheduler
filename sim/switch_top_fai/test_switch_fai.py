@@ -29,7 +29,7 @@ import random
 import re
 
 from hier_util import hierarchy_paths
-from switch_fai_tb import DESC_MASK, DESC_W, SwitchFaiTb, ctx_of_bits, fai_summary, run_seed, write_json
+from switch_fai_tb import DESC_MASK, DESC_W, SwitchFaiTb, ctx_of_bits, fai_summary, run_seed, run_trace, write_json
 from traffic_trace import make_trace
 
 import cocotb
@@ -903,11 +903,15 @@ async def test_17_short_random_trace(dut):
     assert cov.min_wait == 1 and cov.fire_sources == every
     # Resets restart the window, so only half the nominal window count is required.
     assert cov.windows_closed >= (SHORT_RANDOM_CYCLES // tb.w) // 2, "windows must keep closing"
-    assert cov.evidence["UP"] > 0 and cov.evidence["DOWN"] > 0 and cov.closing_fire > 0, "evidence bins"
+    assert cov.evidence["DOWN"] > 0 and cov.closing_fire > 0, "evidence bins"
     assert cov.visits_expired > 0 and cov.visits_emptied > 0 and cov.visits_continue > 0, "visit bins"
-    # Held-across-closing, class changes of held grants, Low-class service and the four states
-    # depend on the seed under this trace; they are mandatory deterministic bins of test_02 /
-    # test_07 / test_08 / test_10 and are recorded here in fai_measurement.
+    # UP evidence, held-across-closing, class changes of held grants, Low-class service and the
+    # four states depend on the seed under this policy-independent trace (designed for FCFS/RR):
+    # e.g. UP needs a source below 0.3/N of a window's service, which at N4/W256 (~45 windows) the
+    # saturation-heavy "short" profile does not guarantee (seed 510: UP=0, preserved as initial
+    # failure 02 with diagnosis). They are mandatory deterministic bins of test_02 (all 16
+    # transitions) / test_05 / test_06 / test_07 / test_08 / test_10, mandatory per run in
+    # M5-stress (all 16 transitions), and recorded here in fai_measurement.
     assert tb.resp.issued == tb.total_delivered > 0 and tb.resp.completed == tb.resp.issued
     assert tb.resp.reordered > 0 and tb.resp.cross_epoch_completions > 0, "response reorder/epoch bins"
     assert metrics["generation_to_acceptance"]["max"] > 0, "backpressure must delay some acceptance"
