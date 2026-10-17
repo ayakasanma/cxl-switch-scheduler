@@ -471,7 +471,7 @@ def _switch_rr_primary_cocotb(n_src: int) -> dict:
 # ----- M5 ---------------------------------------------------------------------------------------
 # FAI-inspired Main (POLICY=2, spec 8.1-8.5, docs/phase-3-uarch/fai_main.md). Four separate scopes:
 #   M5            : directed + short random UNIT scope, N4/8/16 x stress windows FAI_W 64 and 256
-#                   (passed with -G), seeds 509..513, 18 tests per job; production W=5,000,000
+#                   (passed with -G), seeds 509..513, 19 tests per job; production W=5,000,000
 #                   (the RTL default) is linted and structurally probed.
 #   M5-stress     : long random W64 / W256 regressions, N4/8/16 x seeds 509..513 (30 runs), every
 #                   cycle checked; cycle counts below give 6,250 nominal W64 windows and 3,125
@@ -486,7 +486,7 @@ def _switch_rr_primary_cocotb(n_src: int) -> dict:
 #                   spec 9), actual simulated edges: no time skip, no state deposit/preload, every
 #                   cycle checked by the oracle + independent pin/history layers with bounded memory.
 _M5_SEEDS = [509, 510, 511, 512, 513]
-_M5_SWITCH_EXPECT_TESTS = 18
+_M5_SWITCH_EXPECT_TESTS = 19
 _FAI_W_STRESS = [64, 256]
 _FAI_W_PRODUCTION = 5000000
 _HELD_CTX_RE = r"CData/\*{msb}:0\*/ switch_top__DOT__u_out_hold__DOT__held_ctx_q;"
@@ -943,7 +943,7 @@ MILESTONES: Dict[str, dict] = {
         "lint switch_top N4/8/16 x FAI_W 64/256/default 5,000,000 + standalone cxl_fai_main_sched + "
         "FCFS/RR(q10,q1) lint controls; only FAI_ALG2 (POLICY=3) rejected (3 XREJECT); structural "
         "probes (FAI metadata/state/5-bit context; FCFS and RR without FAI block, RR without "
-        "timestamps); refc pytest 196 + TB utils; 18-case cocotb test_switch_fai at N4/8/16 x stress "
+        "timestamps); refc pytest 196 + TB utils; 19-case cocotb test_switch_fai at N4/8/16 x stress "
         "W64/W256 (6 configs x seeds 509..513 = 30 jobs)",
         "implemented": True,
         "lint": _fai_lints_all()

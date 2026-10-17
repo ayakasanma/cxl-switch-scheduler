@@ -1008,3 +1008,119 @@ async def test_18_measurement_boundary_input_hold(dut):
     assert tb.cov.full_refused >= 2 and tb.cov.ready_after_full_fire == tb.cov.full_refused
     assert tb.cov.visits_expired >= 3 and tb.cov.renew_same_class >= 3, "High quota renewed while Low is empty"
     assert not tb.in_hold.pending and tb.outstanding() == 0
+
+
+# Covers: SPEC §4 (full-plus-pop: a full D16 FIFO refuses the push on the edge its head fires and is
+#         ready again in the next cycle; the producer keeps the refused descriptor valid with
+#         identical bits until it is pushed, across measurement -> drain), §9/§10 (measured vs
+#         drain-only populations: the next-cycle follow-up of a full-plus-pop fire in the LAST
+#         measured cycle is observed in the first drain cycle, outside the frozen measurement
+#         snapshot). Directed reproducer of the M5-stress boundary relation (test_switch_fai_stress.py).
+@cocotb.test()
+async def test_19_full_fire_last_measured_cycle(dut):
+    from test_switch_fai_stress import check_full_followups, observe_measurement_boundary
+    from traffic_trace import Trace, trace_sha256
+
+    tb = await new_tb(dut, "t19", unique_tags=True)
+    n = tb.n
+    s = n - 1  # the only source; it generates one descriptor every measured cycle
+    cycles = 24  # < 64: no window closes inside the measurement at W64 / W256; no resets
+    assert cycles < tb.w
+    serial = iter(range(1000))
+
+    def tdesc() -> int:
+        i = next(serial)
+        return mk_desc(tag=0xC6000000 + i, addr=0x61000000 + i, opcode=i & 1, length=(i * 5 + 1) & 0xFF, payload=0xFA190000 + i)
+
+    # Cycles 0..15 push 16 descriptors (empty FIFO, ready=0 downstream: D16 full after cycle 15).
+    # Cycles 16..22: the 17th descriptor is offered and refused (full, no fire), held by its producer.
+    # Cycle 23 (last measured): ready=1, the held head fires from full with in_valid=1 (full + pop:
+    # refused). The follow-up (ready again) is cycle 24 = the first drain cycle, which pushes it.
+    tr = Trace(run_seed(), n, cycles, "primary")
+    tr.gen = [[(s, tdesc())] for _ in range(cycles)]
+    tr.ready = bytearray(cycles)
+    tr.ready[cycles - 1] = 1
+    tr.reset = bytearray(cycles)
+    tr.phases = [(0, cycles, "directed-full-fire-boundary")]
+    tr.sha256 = trace_sha256(tr)
+    descs = [g[0][1] for g in tr.gen]
+    held = descs[DEPTH_D16]  # 17th descriptor
+
+    seen = []  # every TB cycle observation from trace cycle 0 through the end of finish()
+    orig_cycle = tb.cycle
+
+    async def spy(*args, **kw):
+        o = await orig_cycle(*args, **kw)
+        seen.append(o)
+        return o
+
+    tb.cycle = spy
+    base = tb.cycle_no
+    meas_end = base + cycles
+    boundary = observe_measurement_boundary(tb)
+    m = await run_trace(dut, tb, tr)
+    tb.cycle = orig_cycle
+    cm, ct = m["coverage_measurement"], m["coverage_total"]
+    at = {o.cycle: o for o in seen}
+
+    # No cycle escaped the per-cycle checks: start() runs 1 power-up reset cycle outside cycle()
+    # plus 2 reset cycles through cycle() and then clears the coverage, so the trace starts at TB
+    # cycle 2 and every later TB cycle is one observed cycle() with one _pin_checks pass.
+    assert base == 2 and tb.in_hold.cycles == tb.cycle_no
+    assert [o.cycle for o in seen] == list(range(base, tb.cycle_no)), "observed TB cycles not contiguous"
+    assert ct["cycles"] == tb.cov.cycles == len(seen) == tb.cycle_no - base and cm["cycles"] == cycles
+    assert m["phases"]["drain_cycles_total"] == tb.cycle_no - meas_end
+
+    # Measurement: 16 pushes, the 17th held (valid, identical bits, refused) from cycle 16 on.
+    for c in range(base, meas_end):
+        o = at[c]
+        k = c - base
+        assert (o.in_valid >> s) & 1 and o.in_valid == 1 << s, f"cycle {c}: in_valid={o.in_valid:#x}"
+        if k < DEPTH_D16:
+            assert o.push == 1 << s and o.in_desc[s] == descs[k] and o.fire == 0
+        else:
+            assert o.in_desc[s] == held and not (o.in_ready >> s) & 1 and o.push == 0, f"cycle {c}: 17th not held/refused"
+            assert o.i_count[s] == DEPTH_D16
+    last = at[meas_end - 1]
+    assert (last.fire, last.out_source, last.out_desc, last.i_held) == (1, s, descs[0], 1), "fire from full at the last measured cycle"
+    assert [o.cycle for o in seen if o.fire and o.cycle < meas_end] == [meas_end - 1]
+
+    # Frozen measurement snapshot: the refusal is counted, its follow-up is not (it is a drain cycle).
+    assert (cm["full_refused"], cm["ready_after_full_fire"], cm["full_fire_then_reset"]) == (1, 0, 0), _fu(cm)
+    assert m["fires_measurement"] == cm["fires"] == 1 and m["input_push_count"] == cm["pushes"] == DEPTH_D16
+    assert cm["windows_closed"] == 0 and cm["resets"] == 0 and cm["reset_cycles"] == 0
+    # FAILING BEFORE the repair: the original test_switch_fai_stress.py:121 relation on the measurement.
+    original_121 = cm["ready_after_full_fire"] + cm["full_fire_then_reset"] == cm["full_refused"]
+    assert not original_121, "original stress.py:121 relation must be False for a full fire in the last measured cycle"
+
+    # FIXED AFTER: one follow-up owed to the drain, observed at the exact freeze instant.
+    det = check_full_followups(cm, ct, boundary, m["drain_only"], meas_end=meas_end)
+    assert (boundary["owed"], boundary["owed_src"], det["owed_followups"]) == (1, s, 1)
+    assert boundary["prev"] == ["fire", s, s] and boundary["hold_obligations"] == [s]
+    assert boundary["owed_src_held_desc"] == held
+    f = boundary["first_drain"]
+    assert f["cycle"] == meas_end and (f["in_ready"] >> s) & 1 and f["push"] == 1 << s and f["owed_src_desc"] == held
+    first = at[meas_end]
+    assert (first.push, first.in_desc[s], first.i_count[s], first.fire, first.out_desc) == (1 << s, held, DEPTH_D16 - 1, 1, descs[1])
+    for o in seen:
+        if o.cycle > meas_end:
+            assert o.in_valid == 0, f"cycle {o.cycle}: unoffered backlog released in the drain"
+
+    # Whole run: exactly one full-plus-pop refusal with exactly one follow-up; drain order and no bubble.
+    assert (ct["full_refused"], ct["ready_after_full_fire"], ct["full_fire_then_reset"]) == (1, 1, 0), _fu(ct)
+    fired = [(o.cycle, o.out_source, o.out_desc) for o in seen if o.fire]
+    assert fired == [(meas_end - 1 + i, s, descs[i]) for i in range(DEPTH_D16 + 1)], "drain order / bubble"
+    d = m["drain_only"]
+    assert d["boundary_held_sources"] == [s] and d["boundary_held_offers"] == 1
+    assert d["pushes"] == d["fires"] == 1 and d["per_source_pushes"][s] == d["per_source_fires"][s] == 1
+    assert d["unoffered_backlog_at_boundary"] == d["generated_never_accepted"] == cycles - DEPTH_D16 - 1
+    assert m["fires_drain"] == DEPTH_D16 - 1 and m["wait_acceptance_to_fire"]["outstanding_after_drain"] == 0
+    h = m["input_hold"]
+    assert h["obligation_checks_measurement"] == cycles - DEPTH_D16 - 1 > 0 and h["obligation_checks_drain"] == 1
+    r = m["responses"]
+    assert r["issued"] == r["completed"] == DEPTH_D16 + 1 and r["issued_for_drain_only_accepts"] == 1
+    assert not tb.in_hold.pending and tb.outstanding() == 0 and not tb.resp.outstanding
+
+
+def _fu(cov: dict) -> dict:
+    return {k: cov[k] for k in ("full_refused", "ready_after_full_fire", "full_fire_then_reset")}
