@@ -1,5 +1,7 @@
 # FastX integration — prepared, access pending
 
+Owner-operated FastX desktop handoff: [中文手動操作手冊](FASTX_HANDOFF.md) and [2026-10-17階段小結](STAGE_SUMMARY_2026-10-17.md). That route uses an exported source snapshot and a manually parameterized copy of the DC template. It does not depend on giving Codex SSH access, and it does not add nine-configuration selection to the generic remote runner below. The manual procedure still requires validation on FastX.
+
 The user confirmed this as the primary commercial flow on 2026-10-13: DC/PT with SAED32, FCFS/RR/FAI-inspired at N=4,8,16, baseline M=1 and full105-bit descriptors. All nine synthesis experiments remain NOT_RUN. WSL open-source verification does not replace this commercial experiment matrix. No proxy NanGate45 area conversion applies.
 
 Approved Spec v1.0 includes D16 common per-source FIFOs in the complete synthesized switch, RR quantum10 and production FAI W5,000,000/quotas10/10. Include actual policy metadata/control, exclude TB memories/responses, and keep all nine runs on a pilot-derived common clock/SDC/library/PVT/effort/optimization profile. The prior5ns adder smoke target is not final. Attempt annotated pre-layout power if supported or document the limitation. These approved requirements are not synthesis results. Functional M1-M5 integration is accepted; commercial measurement is pending.
