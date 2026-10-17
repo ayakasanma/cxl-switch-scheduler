@@ -2,9 +2,9 @@
 
 UIUC ECE509 CXL-inspired Switch Scheduler development environment.
 
-**Spec v1.0 is APPROVED by Project owner on 2026-10-13 (Asia/Taipei).** Baseline: N=4/8/16, D16, M1, full105, equal-cost atomic service and TB-only responses. Main FAI retains previous-class hysteresis; Algorithm-2 is a separate approved supplement. At freeze all RTL/models/tests were NOT_STARTED. Shared descriptor/FIFO M1 and output/hold-control M2 are now verified. FCFS M3 is next after Claude account quota availability. FCFS/RR/FAI and all PPA remain unrun; see [actual results](docs/IMPLEMENTATION_RESULTS.md) and [continuation](docs/RESUME_CLAUDE.md).
+**Spec v1.0 is APPROVED by Project owner on 2026-10-13 (Asia/Taipei)**, frozen at `1af80967bbc2fb83224f4725c4fb450889e69c62`. Baseline: N4/8/16, D16, one output, full105-bit descriptors, equal-cost atomic service and TB-only responses. Shared descriptor/FIFO/hold, FCFS, RR10 and Main FAI are functionally accepted as of2026-10-17 at source `cefbbb0`. Primary functional matrix180/180; Main805 unit tests, stress30, primary60 and production3 passed, including20million real measured cycles/four production windows per N. Algorithm-2 remains a separate unimplemented supplement. All nine synthesis/STA/power measurements are NOT_RUN; FastX access and common PPA methodology remain pending. See [actual results](docs/IMPLEMENTATION_RESULTS.md), [status](docs/STATUS.md) and [continuation](docs/RESUME_CLAUDE.md).
 
-Start with [specification](specs/CXL_SPEC.md), [approval](specs/APPROVAL.md), [decisions](specs/DECISIONS.md), [source review](docs/SPEC_REVIEW.md), [progress](docs/PROGRESS_TRACKER.md) and [status](docs/STATUS.md). [Architecture](docs/phase-2-architecture/architecture.md) records the common contract. Claude RTL Agent Team implements and verifies; Codex independently reviews. First common blocks, FCFS and RR, with WSL lint/cocotb after each milestone and review before FAI integration. No rat-auto-design or unverified PPA claims.
+Start with [specification](specs/CXL_SPEC.md), [approval](specs/APPROVAL.md), [decisions](specs/DECISIONS.md), [source review](docs/SPEC_REVIEW.md), [progress](docs/PROGRESS_TRACKER.md) and [status](docs/STATUS.md). [Architecture](docs/phase-2-architecture/architecture.md) records the common contract. Claude RTL Agent Team implements and verifies; Codex independently reviews. Completed common/FCFS/RR review preceded Main integration; each milestone has actual WSL lint/cocotb evidence. No rat-auto-design or unverified PPA claims.
 
 
 ## Reproduce the setup
@@ -15,23 +15,38 @@ Start with [specification](specs/CXL_SPEC.md), [approval](specs/APPROVAL.md), [d
 4. WSL Verilator/cocotb and necessary open-source verification tools are now authorized. Follow [WSL_SETUP.md](docs/WSL_SETUP.md) for pinned installation, environment activation and toolchain-only smoke checks. Scheduler verification uses the approved specification.
 5. Configure university access separately using [FASTX.md](docs/FASTX.md). The remote runner defaults to a plan; `--execute` is required to contact the host.
 
-[ENVIRONMENT.md](docs/ENVIRONMENT.md) preserves the initial host audit and later updates. [WSL_SETUP.md](docs/WSL_SETUP.md) records the current installation and observed smoke results. Neither claims FastX tools are installed locally or that scheduler verification is complete.
+[ENVIRONMENT.md](docs/ENVIRONMENT.md) preserves the initial host audit and later updates. [WSL_SETUP.md](docs/WSL_SETUP.md) records the current installation and observed smoke results. These environment records do not imply local Synopsys availability or a scheduler PPA result; current functional results are recorded separately.
 
 ## Directory roles
 
 | Directory | Purpose |
 | --- | --- |
 | `specs/` | Specification review, decisions, approved specification record. |
-| `rtl/` | Shared FIFO/hold verified; top shell intentionally rejects pending policies. |
-| `sim/` | Verified FIFO cocotb; integrated/policy regression pending. |
-| `refc/` | Independent Python FIFO model; policy models pending. |
+| `rtl/` | One shared switch_top with FCFS/RR/Main; Algorithm-2 deliberately rejected until implemented. |
+| `sim/` | Verified FIFO/common/policy cocotb and primary/stress/production regressions. |
+| `refc/` | Independent Python FIFO/FCFS/RR/Main models and tests. |
 | `bfm/` | Reserved bus-functional model space. |
 | `syn/` | Synthesis orchestration/templates. |
 | `sta/` | PrimeTime analysis templates. |
 | `lint/`, `formal/` | Reserved lint/formal verification flows. |
 | `scripts/` | Reproducible environment audit and regression/PPA orchestration. |
-| `docs/`, `reviews/` | Documentation and future phase review evidence. |
+| `docs/`, `reviews/` | Specification, execution records and independent/native reviews. |
 
 University standard-cell libraries, PDKs, license files, and proprietary executables must stay outside the repository. Remote library paths refer to the university installation; assets are never copied here.
 
-Before implementation, review/resolve Q1–Q3 and proposed RC defaults, then explicitly approve Spec v1.0. Do not reopen the restored cycle-level interface, FIFO/reset, policy or verification requirements as blanket TBDs. Numeric common timing settings follow actual pilots after implementation authorization. No design pipeline is run for this RC task.
+Q1-Q3/Option A are approved; no fresh blanket architecture approval is needed. Next: parameterize the nine-configuration FastX handoff, verify authorized remote access and freeze common pilot-derived PPA settings. The current generic remote templates are not a complete nine-run sweep.
+
+## Reproduce functional verification
+
+From Ubuntu WSL in this checkout:
+
+```bash
+source scripts/wsl_env.sh
+scripts/run_verify.sh --list
+scripts/run_verify.sh M5 -j 8 --make-jobs 2
+scripts/run_verify.sh M5-stress -j 8 --make-jobs 2
+scripts/run_verify.sh M5-primary -j 8 --make-jobs 2
+scripts/run_verify.sh M5-production -j 3 --make-jobs 2
+```
+
+M1, M2, M3, M4 and M4-q1 are also registered full scopes. Outputs are preserved under ignored `artifacts/implementation/<scope>/<run-id>/`. Production runs20million real non-reset measured cycles for each N and can take hours. Filtered/shortened smoke runs do not satisfy full matrix gates. Do not rerun completed scopes unless changes or a concrete concern justify it. Raw counts/run IDs and limits are in [M5 results](docs/phase-5-verification/M5-results.md); repeated pytest collections are not unique hardware coverage.

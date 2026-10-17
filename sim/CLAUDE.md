@@ -1,6 +1,6 @@
 # Simulation & Verification
 
-Project scope: Spec v1.0 RC restores WSL cocotb with independent Python policy models, required directed tests,20 seeds/config initially100,000 cycles, W64/256 FAI stress and a production W5,000,000 test spanning three complete windows. TB-only response/tag tracking is excluded from synthesized RTL. No model/testbench is implemented or verification complete. The tiers/coverage defaults below are imported examples; Approved v1.0 requirements govern. Environment wire/VPI checks are separate from scheduler verification.
+Project scope: approved Spec v1.0 requires WSL cocotb with independent Python policy models, required directed tests,20 seeds/config initially100,000 cycles, W64/256 FAI stress and a production W5,000,000 test spanning three complete windows. TB-only response/tag tracking is excluded from synthesized RTL. Common/FCFS/RR/Main models, cocotb and functional integration are accepted; production ran four complete windows per N. Algorithm-2 and all commercial PPA remain unrun. Read ../docs/STATUS.md and ../docs/phase-5-verification/M5-results.md for current exact counts/run IDs and limitations. The tiers/coverage defaults below are imported examples; Approved v1.0 requirements govern. Environment wire/VPI checks are separate from scheduler verification.
 
 ## 4-Tier Testing Hierarchy
 

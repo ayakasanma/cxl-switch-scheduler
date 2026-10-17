@@ -1,43 +1,45 @@
 # CXL Project progress tracker
 
-Updated 2026-10-17 (Asia/Taipei). Local evidence only; no recovered web document or fabricated milestone.
+Updated2026-10-17 (Asia/Taipei). **M5_MAIN_FUNCTIONAL_ACCEPTED**. Approved Spec v1.0 remains frozen at `1af80967bbc2fb83224f4725c4fb450889e69c62`. Verified source: `cefbbb0bda8dab21c9dd962378041fc5e0c4a426`. This accepts Main functional integration and the common/FCFS/RR regression, not the whole project or PPA.
 
-## Continuity
+Native final-review outcome: both reports, all raw audits, post-review hashes and the manifest were saved before the final-summary API call returned HTTP429/session limit. The CLI then exited1 naturally after its built-in retries; this is not a successful CLI exit. It reported reset2026-10-17 13:50 Asia/Taipei (an estimate, not verified availability). All148 actual inference response records are claude-opus-5-5; the additional synthetic record is the API error, not another model. Native written verdict PASS_M5_MAIN_FUNCTIONAL and Codex acceptance rest on inspectable completed evidence, not process success. No further API retry, settings change or automation was started. Future native Claude work waits for account availability; current documentation/independent acceptance can finish locally.
 
-Existing repository `C:\Users\jay92\Documents\Coding Space\CXL\cxl-scheduler`, branch main. Scaffold `e001b77`, WSL setup `d1c9d02`, RC1 `a518e1e`, frozen approved Spec v1.0 `1af80967bbc2fb83224f4725c4fb450889e69c62` are preserved. M1 `d0f2989`, M2 `7febabbb`, accepted FCFS/C1 `07d12ca`/`6bbc4bf`, RR RTL `e727eba`, RR oracle `d09db33`, and verified RR cocotb/runner `75270b8808946e880ca039a2fa06b629dff32cd8` remain in history.
+## Continuity and completed scope
 
-Baseline full105, N4/8/16, D16, M1 output, TB responses, FCFS/RR10/Main FAI nine synthesis configurations. Q1-Q3/Option A approved; Algorithm-2 stays a separate supplement. No new architecture decision was opened.
+Existing sole repository: `C:\Users\jay92\Documents\Coding Space\CXL\cxl-scheduler`, main. Scaffold e001b77, WSL d1c9d02, RC1 a518e1e, frozen v1.0, accepted M4/common23f8032, Main RTL/model91bf36f, TB/runnerdb96961 and boundary-accounting fixcefbbb0 remain in Git. Q1-Q3/Option A are approved; no new architecture decision was opened.
 
-## Current M5 checkpoint 2026-10-17 (Asia/Taipei)
-
-**M5 PARTIAL_UNIT_VERIFIED_LONG_REGRESSIONS_PENDING**, source `db96961935060fe4ccac686fc9c0fe1b277e38f0`. Native Claude Code 2.1.301 / RTL Agent Team 0.14.6 actually invoked `/rtl-agent-team:rtl-p5s-func-verify M5-verify-resume`, session `1b78e4d1-9fc8-4c5d-a586-7d28154d2dca`. Root, p5s-func-verify-orchestrator and serial testbench-dev all returned `claude-opus-5-5`; high effort was explicitly configured. The TB/runner are now implemented and the M5 unit scope passed; the complete M5 integration gate is not accepted yet.
-
-Claude final M5 `20261016T193753Z_5024` and independent Codex final M5 `20261016T194435Z_363` each PASS **775 tests = 196 reference + 39 TB-helper pytest + 540 cocotb** (18 cases x N4/8/16 x W64/256 x seeds509..513), zero failures/errors/skips. Each also passed27 strict lint configurations and9 structural probes, plus3 Algorithm-2 expected rejections (not simulation tests). Codex parsed raw JUnit and confirmed source hashes stable during its final run. All RTL, models and frozen Spec are unchanged in this continuation.
-
-Registered but NOT_RUN: full M5-stress30 (W64 400k/W256 800k cycles), M5-primary60 (100k cycles, exact tracked FCFS/RR intended hashes), M5-production3 (each20million real non-reset cycles =4 windows), current full M1-M4/q1 regression and final func-verifier. Smoke runs are labelled INFRA_SMOKE_PASS and never full-scope acceptance. N16 production-harness smoke300k/2million cycles passed with0windows; the2million run observed2856.3cycles/s and49184KiB peak RSS. Offline model-only stress planning reached16/16 transitions in30cases; it is not RTL stress evidence.
-
-The testbench-dev then returned actual HTTP429/session limit, reporting **2026-10-17 08:00 Asia/Taipei** reset (CLI estimate). Codex stopped only this matching task CLI after the error; wrapper4294967295 (Windows -1), not natural success. No final verifier launched and no full long run remains active. No repeated quota probe, authentication/settings/service change, substitute RTL author or new architecture decision. Source/logs/native transcripts/full patch/hashes: `.setup-logs/implementation/resume-20261017/m5-verify-resume/checkpoint/`. Next task is native final-verifier long regressions after availability; see docs/RESUME_CLAUDE.md and docs/phase-5-verification/M5-results.md.
-
-Primary functional matrix remains120/180 (60FCFS+60RR); FAI60 and all nine PPA results remain NOT_RUN. Prior M1-M4 acceptance remains for its recorded source. Algorithm-2 stays separate.
-
-## Actual progress (accepted source evidence unless noted)
-
-| Item | State | Evidence |
+| Item | State | Current evidence |
 | --- | --- | --- |
-| Spec approval / repository / WSL | PRESERVED_READY | Existing v1.0 and toolchain, no recreation/reinstall. |
-| Native Claude workflow | M4_COMPLETE_M5_UNIT_QUOTA | Current M5 root/orchestrator/testbench-dev actual Opus5.5/high; quota after unit success, final verifier NOT_RUN. Prior successful M4 session remains recorded. |
-| M1 descriptor/FIFO | COMPLETE | Recorded M4-baseline PASS183, same90 FIFO cocotb cases plus93 reference pytest. |
-| M2 common hold/output | COMPLETE | Recorded M4-baseline PASS423, same330 common cocotb plus93 reference pytest. |
-| M3 FCFS/model; C1 | COMPLETE / CLOSED | Recorded M4-baseline PASS431;60 FCFS primary reruns match accepted C1 metrics/hashes exactly except wall time. |
-| M4 RR/model | COMPLETE | Claude311 and Codex311 tests PASS; Q1 supplement Claude195 and Codex195 PASS; full105 integrity/order/conservation/hold/quota checked. |
-| RR primary | COMPLETE_60 | N4/8/16 x20seeds x100000cycles,60PASS,6million cycles,60trace hashes match;516 drain-only requests accounted separately. |
-| Common/FCFS/RR review | ACCEPTED | Same shared FIFO/output/timing; no unused RR timestamps; FCFS metadata positive controls; no correctness-critical conflict. |
-| Primary functional matrix | PARTIAL_120_OF_180 |60FCFS +60RR complete,60Main FAI and FAI stress/production NOT_RUN. |
-| Main FAI | PARTIAL_UNIT_VERIFIED_LONG_REGRESSIONS_PENDING | Source db96961; native and independent775PASS, strict lint/probes; full stress/primary/production pending. |
-| Algorithm-2 | NOT_STARTED | Separate supplement after primary nine. |
-| FastX / synthesis / STA / power | NOT_VERIFIED / NOT_RUN | No scheduler remote result or PPA measurement. |
+| Spec / existing setup | PRESERVED_READY | Approved v1.0; WSL pinned toolchain. |
+| M1 common FIFO | COMPLETE | Current full286PASS,90 cocotb. |
+| M2 common output/hold | COMPLETE | Current full526PASS,330 cocotb. |
+| M3 FCFS/model; C1 | COMPLETE / CLOSED | Current full550PASS;60 accepted primary runs. |
+| M4 RR10/model | COMPLETE | Current full430PASS;60 accepted primary runs. |
+| RR1 supplement | VERIFIED | Current195PASS. |
+| Main M5 | FUNCTIONAL_ACCEPTED | Native and Codex805PASS each; stress30/primary60/production3PASS; native and independent review. |
+| Shared architecture | ACCEPTED_FUNCTIONAL | Same FIFO/hold/timing; RR timestamp exclusion and FCFS/Main positive controls. |
+| Primary functional matrix | COMPLETE_180_OF_180 | FCFS60 + RR60 + Main60; repeated runs are not new configurations. |
+| Algorithm-2 supplement | NOT_STARTED | Separate, after the primary nine synthesis configurations. |
+| FastX access | NOT_VERIFIED | Connection/auth/library path and actual preflight pending. |
 
-Accepted M4 final scopes have zero failure/error/skip; expected FAI rejections count as no tests. Unit/reference tests repeat across scopes and must not be summed as distinct coverage. Detailed run IDs/counts and preserved authoring failures are in STATUS.md, M4-results.md and the independent common review. The successful M4 session superseded earlier M4 no-model, OAuth, quota and safeguard checkpoints. The later M5 quota interruption remains current as recorded above.
+| Scope | Actual tests | Run ID |
+| --- | --- | --- |
+| Main M5, native verifier | 805 PASS | `20261017T012755Z_5680` |
+| Main M5, independent Codex execution | 805 PASS | `20261017T012115Z_2007` |
+| Main stress | 30 PASS | `20261017T013952Z_8032` |
+| Main primary | 60 PASS | `20261017T015238Z_9805` |
+| Main production | 3 PASS | `20261017T015838Z_13196` |
+| M1 descriptor/FIFO regression | 286 PASS | `20261017T034126Z_13943` |
+| M2 common output/hold regression | 526 PASS | `20261017T034156Z_14547` |
+| M3 FCFS regression | 550 PASS | `20261017T034300Z_16317` |
+| M4 RR10 regression | 430 PASS | `20261017T034404Z_18077` |
+| M4-q1 supplementary regression | 195 PASS | `20261017T034453Z_19058` |
+
+M5 unit805 =196 reference pytest +39 TB-helper pytest +570 cocotb (19 cases x N4/8/16 x W64/256 x seeds509..513). Each full M5 unit run also passed27 strict lint configurations and9 structural probes;3 Algorithm-2 expected rejections are separate negative checks. Repeated reference/helper collections across scopes are not unique additional RTL coverage. Final scopes have zero failures/errors/skips/NOT_RUN and no simulator warning relaxations.
+
+Full stress30 covers N4/8/16 x W64/256 x seeds509..513,400,000/800,000 measured trace cycles:18million total, with all16 Main state/evidence transitions in every run. These trace cycles include recorded resets. Primary60 covers N4/8/16 x seeds509..528 x100,000 measured cycles:6million total, all60 intended trace hashes match the tracked FCFS record. Every primary cycle matches the FCFS mirror and the accepted FCFS common metrics. No primary window closes at W5,000,000; this is pre-classification evidence, not a fairness/adaptation conclusion.
+
+Production3 runs each simulate20,000,000 actual non-reset measured cycles at W5,000,000:60million total and12 complete windows. No time skip, state deposit/preload or smaller-window substitute. All three N configurations verify closing-edge fire inclusion, S=sum(B), exact integer thresholds, Main class changes, held grants across boundaries and final drain/response conservation. B/S/index are23-bit and threshold operations unsigned32-bit. Per-cycle oracle, independent pin/history, full105-bit/source/order/hold checks remain active.
 
 ## Nine primary synthesis configurations
 
@@ -47,8 +49,12 @@ Accepted M4 final scopes have zero failure/error/skip; expected FAI rejections c
 | RR quantum10 | NOT_RUN | NOT_RUN | NOT_RUN |
 | Main FAI W5,000,000;10/10 | NOT_RUN | NOT_RUN | NOT_RUN |
 
-The user-provided FastX registered-adder smoke is environment evidence, not a scheduler result. Common constraints/library/corner/effort/reporting must be frozen identically before measurement. No area, delay or power number is invented.
+Algorithm-2 is NOT_STARTED, remains a separate approved interpretation, and follows the primary nine synthesis experiments. No IEEE PDF inspection or cycle-identical paper reproduction is claimed; Main four-state hysteresis and the shared one-output10/10 alternation follow the approved project specification. Multi-output/APR/optional extensions remain deferred.
 
-## Next milestone and limits
+All nine FastX synthesis/STA/power/PPA configurations are NOT_RUN. SSH/tool/license access is NOT_VERIFIED; the registered-adder smoke is user-reported environment evidence only. Existing remote templates need reviewed N/policy parameter selection and a frozen pilot-derived common methodology before the sweep. Formal/CDC/SystemC/UVM, numerical coverage and RTL mutation campaigns are NOT_RUN/deferred, not PASS; prior14 model mutants do not establish RTL coverage. Strict Verilator checks passed; the earlier default Verible style conflicts remain separately recorded.
 
-Preserve verified Main unit/TB/runner source db96961. After account availability (reported2026-10-17 08:00 reset), native final func-verifier runs W64/W256 full stress30, primary60, four real production windows per N, and applicable common/FCFS/RR regressions. Complete M5 acceptance remains pending. No extra architecture approval is required for the frozen decisions. Still pending: remaining FAI60 primary runs, Algorithm-2 supplement, remote access and PPA. Formal/mutation/numerical coverage are not claimed. Some stimulus bins include drain; measurement-only populations are explicitly recorded. Full history remains in IMPLEMENTATION_RESULTS.md, earlier phase reports and Git.
+Next milestone: prepare the nine-configuration FastX handoff without changing the accepted common RTL, then perform a real access/tool/license preflight and a pilot before freezing common PPA settings. Needed owner inputs are the authorized SSH hostname/account, VPN/jump-host requirements, usable authentication/host key, writable remote project directory and existing absolute SAED32 RVT `.db` path/permission. Do not guess or copy proprietary assets. DC/PT W-2024.09, module `Synopsys_x86-64/2024`, SAED32 RVT `saed32rvt_tt0p78v25c.db` are the user-reported target environment.
+
+Parameter plumbing, source lists and constraint proposals are engineering work; final shared clock/uncertainty/I/O/load/transition/effort/wire-load/reporting and power assumptions must be recorded from the real pilot. No new correctness-critical architecture choice or fresh Spec approval is currently needed. Do not start the supplementary Algorithm-2 implementation or claim mapped policy overhead before actual synthesis.
+
+Detailed actual execution, repaired failures, provenance and run IDs: [STATUS](STATUS.md), [M5 results](phase-5-verification/M5-results.md), [history](IMPLEMENTATION_RESULTS.md). Current successful work supersedes prior quota/interruption checkpoints; those are retained as history.

@@ -2,7 +2,7 @@
 
 The user confirmed this as the primary commercial flow on 2026-10-13: DC/PT with SAED32, FCFS/RR/FAI-inspired at N=4,8,16, baseline M=1 and full105-bit descriptors. All nine synthesis experiments remain NOT_RUN. WSL open-source verification does not replace this commercial experiment matrix. No proxy NanGate45 area conversion applies.
 
-Spec v1.0 RC additionally restores D16 common per-source FIFOs in the complete synthesized switch, RR quantum10 and production FAI W5,000,000/quotas10/10. Include actual policy metadata/control, exclude TB memories/responses, and keep all nine runs on a pilot-derived common clock/SDC/library/PVT/effort/optimization profile. The prior5ns adder smoke target is not final. Attempt annotated pre-layout power if supported or document the limitation. These are unexecuted RC requirements, not new results or approval.
+Approved Spec v1.0 includes D16 common per-source FIFOs in the complete synthesized switch, RR quantum10 and production FAI W5,000,000/quotas10/10. Include actual policy metadata/control, exclude TB memories/responses, and keep all nine runs on a pilot-derived common clock/SDC/library/PVT/effort/optimization profile. The prior5ns adder smoke target is not final. Attempt annotated pre-layout power if supported or document the limitation. These approved requirements are not synthesis results. Functional M1-M5 integration is accepted; commercial measurement is pending.
 
 No remote SSH, Design Compiler, or PrimeTime invocation has been verified by this repository setup. No synthesis, STA, or PPA results have been generated for this project.
 
@@ -32,18 +32,11 @@ python scripts/remote_eda.py preflight --config scripts/fastx.config.local.json 
 
 Without `--execute`, every operation validates configuration and prints a plan without contacting the host. Missing connection/library fields produce an actionable configuration error. Executed preflight loads the configured module, checks both tool commands, prints their actual version banners, and checks library readability. It does not synthesize or analyze timing and creates no remote run directory. A zero exit status from a real preflight establishes those limited checks only; it does not prove license checkout or a successful design run.
 
-## Architecture approval gate
+## Approved architecture and pending handoff
 
-Synthesis and STA remain blocked until the user approves the specification. After that approval, create `specs/APPROVAL.md` with the exact fields below and reference the approved specification revision or commit. Do not create an approval record merely to test these scripts.
+Spec v1.0 is approved at `1af80967bbc2fb83224f4725c4fb450889e69c62`; `specs/APPROVAL.md` already contains the actual Project owner approval dated2026-10-13. M1-M5 functional integration is accepted at source `cefbbb0`. Do not recreate the approval record or request a second blanket architecture approval. The runner's mechanical approval-field check remains applicable.
 
-```text
-Architecture status: APPROVED
-Approved by: <actual human approver>
-Approved on: YYYY-MM-DD
-Specification: <approved revision or commit>
-```
-
-All four approval fields are checked before planning or running `syn` or `sta`, including a non-placeholder specification revision or commit. This mechanical gate supplements the human review requirement; it does not grant approval itself.
+The current generic remote config/DC template **does not yet select N/policy parameters for the nine configurations**: `syn/dc.tcl` only elaborates the configured top. Reviewed parameter plumbing, exact source lists, per-run parameter manifests and one pilot-derived common PPA profile are still required. The runner is an unvalidated remote execution template, not a complete sweep. No clock/load/wire-load/effort value is frozen by this document.
 
 After approved RTL and constraints exist, set `top_module`, explicitly list repository-relative `rtl_files` and `constraint_files` for synthesis, or `sta_netlist_files` and `sta_constraint_files` for PrimeTime. Use forward slashes in these lists even on Windows. The local repository path may contain spaces. Inputs must be regular files inside the repository and cannot be symlinks. Source paths, top names, and downloaded outputs must use ordinary portable filenames; Windows device names, invalid characters, and trailing dots/spaces are rejected. RTL inputs allow `.v`, `.sv`, `.vh`, and `.svh`; constraints allow `.sdc`; STA netlists allow `.v`. No default clock, reset, IO delay, timing exception, or operating corner is invented.
 
@@ -68,7 +61,7 @@ The current configuration supports one target `.db` library. Additional link lib
 - Absolute module initialization path if needed.
 - Existing absolute SAED32 RVT library path on FastX and permission to use it.
 - Actual preflight execution and tool/license verification on that host.
-- Approved specification, interface, top module, RTL source list, and timing constraints.
+- Approved specification/interface already exist; prepare the exact shared switch_top source list, N/policy parameter selection and pilot-derived timing constraints.
 - Approved STA corner, netlist/SDC handoff, coverage criteria, and any power methodology.
 
 Never copy university standard-cell libraries, PDKs, licenses, or proprietary executables into the repository or its artifacts.
