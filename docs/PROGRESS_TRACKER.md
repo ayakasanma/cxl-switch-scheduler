@@ -1,5 +1,9 @@
 # CXL Project progress tracker
 
+## Current continuation —2026-10-21
+
+Shared comparator candidate `d82f1b54ca54af2344ad07d914680547003f526f`: FOCUSED_CHECKS_ACCEPTED; broad regression RUNNING; candidate PPA NOT_RUN. Native RTL Agent Team `rtl-coder` / Opus5.5/medium exit0, M3 550PASS and M5 805PASS; independently checked raw JUnit/strict lint. Two actual new/old RTL comparison runs each pass21 configurations /81,108,288 vectors; mathematical derivation is not formal-tool signoff. Fixed pre-change baseline and tested identical-source rejection. Existing architecture, Spec, FIFO/hold/policy behavior and prior measurements are retained by version. [DEVELOPMENT_REPORT.md](DEVELOPMENT_REPORT.md) records detailed decisions, actual commands/run IDs, failures/repairs and final-report limitations; update it with every real outcome.
+
 ## Preserved primary FastX results —2026-10-20
 
 See the closure follow-up below for the latest two cap075 pilots. They clear measured cap/slew while Main16 setup still fails; the original primary-nine matrix here remains unchanged.

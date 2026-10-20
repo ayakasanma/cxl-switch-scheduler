@@ -41,4 +41,6 @@ Read specs/CXL_SPEC.md v1.0, specs/APPROVAL.md, specs/DECISIONS.md, docs/SPEC_RE
 
 ## Collaboration
 
+Owner update2026-10-21: maintain `docs/DEVELOPMENT_REPORT.md` as the detailed development/experiment record and source for the final project report. Record actual source revisions, agent/model/effort, commands/run IDs, checks, failures/repairs, evidence locations, methodology changes and adoption decisions; keep planned/unrun work distinct. Codex owns this report while implementation agents write assigned code. Never include credentials or proprietary assets.
+
 Keep changes focused and reproducible. Use a project-dedicated isolated Python environment; under WSL it may live in the user's Linux home for Linux filesystem performance. Tool release sources and caches remain outside the repository; use release archives instead of creating another project checkout. Keep generated reports and temporary session logs out of Git. Follow the controlled implementation milestones and independently review evidence before FAI integration. Stop/escalate real blockers or new correctness-critical contradictions; the approved specification is not silently changed.

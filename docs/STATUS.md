@@ -1,5 +1,9 @@
 # CXL Scheduler status
 
+## Current comparator candidate —2026-10-21
+
+Shared `cxl_fcfs_sel` candidate committed at `d82f1b54ca54af2344ad07d914680547003f526f` from b54aa64 under frozen Spec v1.0. **FOCUSED_CHECKS_ACCEPTED; BROAD_REGRESSION_RUNNING; NEW_PPA_NOT_RUN.** Native Claude Code2.1.304 / RTL Agent Team0.14.6 `rtl-coder` completed exit0 with Opus5.5/medium (all74 response records match). M3 run20261020T165234Z_2953:550PASS; M5 run20261020T165357Z_386:805PASS. Codex independently audited raw JUnit/lint and architecture. Actual new/old RTL comparisons: native and independent21 configurations /81,108,288 vectors each, zero mismatches; all-width equivalence is hand-derived, not machine-checked formal signoff. Script baseline fixed to pre-change commit; identical-source rejection tested. Full primary/stress/production/common regression is running with per-stage source-hash checks. The [detailed development/report record](DEVELOPMENT_REPORT.md) preserves failures, actual commands/run IDs and limits. Historical functionality/area/STA below belongs to its stated source revision and is not automatically transferred to new RTL.
+
 ## Preserved primary FastX results —2026-10-20
 
 The latest separate cap075 pilot outcome is in the closure follow-up below: both measured pilots clear cap/slew, while Main16 setup still fails. These original primary-nine measurements remain preserved without replacement.
