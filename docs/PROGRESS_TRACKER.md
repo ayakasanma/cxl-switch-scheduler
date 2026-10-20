@@ -2,7 +2,9 @@
 
 ## Current continuation —2026-10-21
 
-Shared comparator candidate `d82f1b54ca54af2344ad07d914680547003f526f`: FOCUSED_CHECKS_ACCEPTED; broad regression RUNNING; candidate PPA NOT_RUN. Native RTL Agent Team `rtl-coder` / Opus5.5/medium exit0, M3 550PASS and M5 805PASS; independently checked raw JUnit/strict lint. Two actual new/old RTL comparison runs each pass21 configurations /81,108,288 vectors; mathematical derivation is not formal-tool signoff. Fixed pre-change baseline and tested identical-source rejection. Existing architecture, Spec, FIFO/hold/policy behavior and prior measurements are retained by version. [DEVELOPMENT_REPORT.md](DEVELOPMENT_REPORT.md) records detailed decisions, actual commands/run IDs, failures/repairs and final-report limitations; update it with every real outcome.
+Shared comparator `d82f1b54ca54af2344ad07d914680547003f526f`: **FULL_FUNCTIONAL_REGRESSION_ACCEPTED; MAIN16_SINGLE_PILOT_MET.** Native Opus5.5/medium implementation and Codex independent audit complete. M1/M2/M3/M4/M4-q1/M5 pass286/526/550/430/195/805; primary180/180, Main stress30/30 and production3/3 with60million measured cycles/12windows. Interrupted partial primary preserved, full rerun passes. Actual RTL comparison/native and independent each21configs/81,108,288vectors; no formal-tool signoff.
+
+Main16 same-cap075 pilot/sourceb257ee8: DC/PT/wrapper exit0, setup+1.158148ns, hold+0.084335ns, area437622.506788, FF35773;0timing/electrical violations and0untested.390temporary limits restored;116993used output-driver pins audited; original library unchanged. Compared with old same-profile pilot: setup improves2.066094ns for+0.09004%total area. No new nine-case dataset or power result; profile remains PILOT. [Pilot report](PPA_COMPARATOR_PILOT_2026-10-21.md) and [DEVELOPMENT_REPORT.md](DEVELOPMENT_REPORT.md) retain exact runs, failures, versions and report limitations. Next: common revised-method nine-case measurement/review, then separate supplementary work.
 
 ## Preserved primary FastX results —2026-10-20
 

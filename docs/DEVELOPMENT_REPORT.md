@@ -6,9 +6,9 @@
 
 Spec v1.0 已由 Project owner 於2026-10-13批准。FCFS、RR10、FAI-inspired Main 已完成既有功能驗收，原始九組 DC/PT 量測完成。原始 Main N16 setup 未達標，九組均有電氣違規。後續 cap075 方法在 FCFS4、Main16 兩組 pilot 消除原始 library 限制下的電容/slew 違規，但 Main16 仍有32個setup違規、最差−0.907946ns。功耗尚未量測，Algorithm-2 尚未實作。
 
-2026-10-21 正在進行共用時間戳比較器的等價改善。這是候選實作；尚未得到新的功能／合成結果之前，不能把先前驗收或pilot數字直接套用到修改後RTL。下方新增的執行條目會記錄精確版本、測試、失敗與採納決定。
+2026-10-21 共用時間戳比較器的等價改善已完成完整功能回歸；新的Main16同cap075條件pilot實際DC/PT完成，setup+1.158148ns、hold+0.084335ns，timing／電氣違規與untested皆0，area437622.506788。這是單組新來源量測，不能替換原始九組矩陣；全輸出driver-load核對與後續共同九組重測另記。
 
-總報告可以使用的結論：已建立可重現、共用硬體框架下的三政策實作與驗證；已完成原始九組硬體成本／時序量測及兩組電氣收斂pilot。尚不可聲稱：所有配置時序收斂、功耗優勢、佈局後signoff、Main的實測公平性收益、Algorithm-2結果或cycle-identical IEEE paper重現。
+總報告可以使用的結論：已建立可重現、共用硬體框架下的三政策實作與驗證；已完成原始九組硬體成本／時序量測及兩組電氣收斂pilot；共享比較器改善後已通過完整功能回歸，並實際量得Main16單組setup／hold／電氣皆達標。尚不可聲稱：新共同九組全部收斂、功耗優勢、佈局後signoff、Main的實測公平性收益、Algorithm-2結果或cycle-identical IEEE paper重現。
 
 ## 2. 問題、架構與批准範圍
 
@@ -125,12 +125,12 @@ cap075 Main16最差改為FIFO15讀指標→source12 class state，arrival25.7490
 | 起點 | clean `b54aa645480b891c349bf4b5814f8b6f66034a01`；Spec1af80967不改。 |
 | Native agent | Claude Code2.1.304、RTL Agent Team0.14.6 `rtl-coder`；session `322c1671-e1c8-4f12-a942-50d733089ea1`，要求Opus5.5/medium；實際response model `claude-opus-5-5`，最終exit0，無fallback。 |
 | Spec／權限probe | agent已讀frozen Spec；實際Bash/Write probe成功，證據為native `tool-inventory.txt`、`write-probe.txt`及stream。 |
-| Comparator候選 | IN_PROGRESS，不能以規劃算已完成。 |
+| Comparator候選 | d82f1b5；數學等價審查、實際RTL比較與完整功能回歸通過，未改Spec／pipeline／FIFO／policy語意。 |
 | 等價證明／有限檢查 | selector hash `3418505168ca4a0c93422101f1e1a7a042833c935e0f9b021661535b7b6a2c20`；實際新舊RTL共21組、81,108,288向量均無不一致，run `20261020T165027Z_1281`。基準HEAD當時解析為b54aa64。32-bit部分為邊界及4個N的任意／clustered隨機，非完整窮舉。未使用SMT。 |
 | 新RTL lint／M3 unit | `scripts/run_verify.sh M3 -j 8 --make-jobs 2` exit0，550PASS，12strict lint；run `20261020T165234Z_2953`。Codex獨立核對32份JUnit，零failure/error/skip、無build relaxations。 |
 | 新RTL M5 unit | `scripts/run_verify.sh M5 -j 8 --make-jobs 2` exit0，805PASS，27strict lint、9structural probes、3expected rejections；run `20261020T165357Z_386`。Codex獨立核對32份JUnit，零failure/error/skip、無build relaxations。 |
-| 更廣回歸與production | unit後Codex已啟動fail-fast batch，`.setup-logs/implementation/comparator-20261021/regression/run_batch.sh`；先M3/M4 primary，再Main stress/primary/production及共同/RR scopes。每stage前後核對76個功能來源hash。RUNNING不等於PASS。 |
-| 新候選DC/PT | NOT_RUN；不得引用舊baseline數字冒充新候選量測。 |
+| 更廣回歸與production | 原batch完成前三scope後受SIGHUP中斷；resume1剩餘六scope已全部exit0。9個完成stage前後76功能來源hash均通過；最後功能來源亦一致。原始JUnit、full_scope與新舊metrics已獨立核對。 |
+| 新候選DC/PT | Main16探索性cap075 pilot DC/PT/wrapper exit0，setup+1.158148／hold+0.084335ns，0timing/electrical violations、0untested；單組結果不替換共同九組。 |
 
 本輪原始prompt、response stream、stderr、exit、before-hashes與diff在ignored `.setup-logs/implementation/comparator-20261021/native/`。報告僅引用必要證據與結果，不內嵌憑證、完整library或大量機器log。
 
@@ -149,15 +149,43 @@ Codex審查發現新腳本預設baseline=HEAD，未來commit後可能讓新舊�
 | M3-primary | 60/60 PASS，100,000 cycles/run；raw JUnit與full_scope核對通過；60筆summary run records與既有FCFS基線完全相同。 | `20261020T165716Z_534` |
 | M4-primary | 60/60 PASS；raw JUnit/full_scope通過；60筆run records與舊RR基線完全相同。FCFS與RR共120個trace hashes均符合固定FCFS record。 | `20261020T170247Z_5075` |
 | Main stress | 30/30 PASS，18million trace cycles；raw JUnit/full_scope通過，每run四狀態／16轉換均出現。完整功能metrics與舊stress結果相同，僅主機wall-time、cycles/s與RSS欄位有差異。 | `20261020T170825Z_8460` |
-| Main primary | RUNNING。 | 以batch stages.tsv最終完成紀錄為準。 |
-| Main production | 排程中，NOT_RUN。 | 同上。 |
-| M1／M2／M4／M4-q1 | 排程中，NOT_RUN for candidate。 | 同上。 |
+| Main primary | 完整重跑60/60 PASS；raw JUnit/full_scope通過，60筆run records與舊Main基線相同；三政策primary共180/180。 | `20261020T172737Z_382` |
+| Main production | 3/3 PASS；每個N實際20million non-reset measured cycles、四完整W5,000,000視窗，共60million／12視窗，不time skip或preload；排空outstanding=0。功能metrics與舊production相同，僅主機效能欄位不同。 | `20261020T173518Z_3766` |
+| M1 | 286PASS；raw JUnit已核對。 | `20261020T190753Z_4587` |
+| M2 | 526PASS；raw JUnit已核對。 | `20261020T190823Z_5191` |
+| M4 | 430PASS；raw JUnit已核對。 | `20261020T190924Z_6959` |
+| M4-q1 | 195PASS；raw JUnit已核對。 | `20261020T191009Z_7942` |
 
-本輪Main16本地export已準備（尚未上傳／執行）：乾淨來源`b257ee8d878b94c14fb7ad78d03ff0ddb2ee7ee6`，payload SHA256 `f122192ee6ca7f4d9cc5d0f86f7325a7bb3377c86ebf87d5c334e9df31771093`，相同cap075 canonical profile `51a518e98d01ffd5788ee73ab4e39951e680411f494294c59da52bd4cb98fe6f`。位置：ignored `artifacts/ppa-prep/comparator-cap075-main-n16-20261021a/`。初次指定不存在parent及非artifacts輸出位置被既有guard拒絕，改用允許目錄後exit0；沒有因此變更guard。這是可重現payload，不是合成結果。
+執行前的Main16本地export紀錄（其後已完成實跑）：乾淨來源`b257ee8d878b94c14fb7ad78d03ff0ddb2ee7ee6`，payload SHA256 `f122192ee6ca7f4d9cc5d0f86f7325a7bb3377c86ebf87d5c334e9df31771093`，相同cap075 canonical profile `51a518e98d01ffd5788ee73ab4e39951e680411f494294c59da52bd4cb98fe6f`。位置：ignored `artifacts/ppa-prep/comparator-cap075-main-n16-20261021a/`。初次指定不存在parent及非artifacts輸出位置被既有guard拒絕，改用允許目錄後exit0；沒有因此變更guard。這是可重現payload，實際量測結果另列下方。
 
 2026-10-21已依原批准host key重新登入FastX，唯讀preflight exit0：backend `fastx4-23.ews.illinois.edu`，DC/PT均為W-2024.09既有路徑，library雜湊仍為844d4474…，home/cxl所在檔案系統空間足夠。原始log `.setup-logs/fastx-20261020/remote/170852-comparator-readonly-preflight.*`（延用既有helper目錄，不代表執行日期為20日）。未下載library，尚未合成新RTL；task SSH master完成後須關閉，未保存憑證。
 
 續接時實際觀察到中斷：原batch於2026-10-21 01:25:53 Asia/Taipei收到SIGHUP，exit129；WSL其後重啟，無殘留模擬／SSH master。已完成的M3-primary、M4-primary、M5-stress保留有效；Main primary run20261020T172119Z_10354僅部分完成，原summary停留RUNNING但程序已不存在，**NOT_ACCEPTED_INCOMPLETE**，不是完整PASS，也不是RTL功能失敗。原始log／summary不覆寫，另記interruption JSON。以`.setup-logs/implementation/comparator-20261021/regression-resume1/`重跑完整Main primary及後續階段，不重跑前三個已完成scope。尚未合成候選。
+
+執行順序更新：完整Main primary重跑通過後（主矩陣180/180、Main stress30/30、focused units均過），production run `20261020T173518Z_3766`啟動並持續模擬。Codex將**單組探索性Main16 pilot**改為與production並行，以利用長測試等待時間；不是新九組sweep，也不提前採納／宣布功能或時序驗收。候選最終採納仍以production、共同／RR回歸與實際PPA審查為gate。此更新取代本輪先前「所有回歸完成後才開始任何合成」的執行排序，沒有放寬任何測試／PPA條件。
+
+重新登入後第一次remote helper在master認證尚未完成時遭BatchMode拒絕（SSH255），沒有建立遠端run。確認master `-O check`成功後，使用同一不可覆寫stage腳本重試；payload21檔及SHA驗證通過才會執行。失敗與重試log分別保留`173811-comparator-cap075-main16-run.*`與`comparator-cap075-main16-run-retry1.*`。啟動時列RUNNING，最終DC/PT與wrapper均exit0。
+
+pilot此次backend實際為`fastx4-16.ews.illinois.edu`（17:39:04 UTC觀察），與先前readonly preflight的4-23分開。remote root `~/cxl/experiments/comparator-cap075-main-n16-20261021a/cxl-ppa-syn-fai-main-n16`；sourceb257ee8、cap075 profile／library／clock等與已準備manifest一致。`dc_shell -version`的非零退出附有效W-2024.09 banner，沿用既有flow列為informational，不拿版本查詢退出代表compile成功。
+
+### 本輪Main16實際量測與採納界線
+
+| Same cap075 Main16 | 舊aa89771 | 新b257ee8 |
+| --- | ---: | ---: |
+| Total cell area（library units） | 437228.837383 | 437622.506788 |
+| FF cells | 35773 | 35773 |
+| PT setup slack ns | -0.907946 | +1.158148 |
+| PT hold slack ns | +0.085328 | +0.084335 |
+| Timing violated／untested checks | 32／0 | 0／0 |
+| PT cap／slew violations | 0／0 | 0／0 |
+
+setup改善2.066094ns，總面積增加393.669405units（+0.09004%）；143344個PT checks全tested/met。390/390暫時限制還原，SDC未帶出cap overlay，fresh PT讀原始library。完整116993used output-driver pins皆有正原始限制、ordinary／CCS零cap違規；20constant pseudo drivers另列。driver survey只read/relink，不compile、不改mapped netlist/SDC，前後source hashes一致。兩次download allowlist與remote/local hashes均過，未下載proprietary assets。
+
+新最差path是FIFO0 read pointer→source3 class state；該path selector區段16.676499ns。舊cap075最差path selector20.314253ns，兩者endpoint/mapping不同，不冒稱逐cell同路徑差。雖FIFO／hold RTL未改，mapped subtree area也因load／mapping變化而不同；總面積差不能叫純selector成本。
+
+**採納：共享比較器功能驗收通過；Main16單組pre-layout pilot timing／electrical達標。未替換原始九組dataset，cap075 profile仍PILOT。** 下一步凍結共同新methodology、相同來源重測並審查九組，之後再進行Algorithm-2補充及activity-based power。完整數值、驗證run IDs與raw paths見[本輪收尾報告](PPA_COMPARATOR_PILOT_2026-10-21.md)與[JSON](ppa/comparator-main16-20261021.json)。
+
+最終遠端唯讀核對再次確認library hash未變、dc_exit=0／pt_exit=0及survey source-before/after一致。task SSH master以`-O exit`正常關閉（exit0）；Windows互動式保持連線wrapper隨後exit1，僅為關閉後wrapper狀態，不改寫已完成remote腳本exit0。resume1 foreground batch回收exit0，無繼續中的模擬或EDA job。原中斷、認證race、harness及parser失敗均保留，沒有靜默捨棄。
 
 ## 8. 總報告撰寫規則與尚缺工作
 
