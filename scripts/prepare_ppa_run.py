@@ -291,8 +291,13 @@ def load_profile(path: Path, library: str) -> tuple[dict, bytes]:
 
 
 def validate_profile(profile: object, library: str) -> None:
-    """Explicit schema; no default numeric value is ever supplied by this tool."""
-    exact_keys(profile, PROFILE_KEYS, "top level")
+    """Explicit measurement values; the optional optimization overlay defaults to no change."""
+    keys = PROFILE_KEYS | {"optimization"} if isinstance(profile, dict) and "optimization" in profile else PROFILE_KEYS
+    exact_keys(profile, keys, "top level")
+    if "optimization" in profile:
+        opt = exact_keys(profile["optimization"], {"max_capacitance_scale"}, "optimization")
+        if number(opt, "max_capacitance_scale", "optimization", positive=True) > 1:
+            fail("profile optimization.max_capacitance_scale must be <= 1 (tightening only)")
     if profile["schema"] != PROFILE_SCHEMA:
         fail(f"profile schema must be {PROFILE_SCHEMA!r}")
     text(profile, "profile_id", "", re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}"))
@@ -482,6 +487,8 @@ def run_config(mode: str, run_name: str, params: dict, library: str, sources: li
             f"set WIRE_LOAD_MODE {tcl_word(wire.get('mode', 'NONE'))}",
             f"set COMPILE_MAP_EFFORT {tcl_word(comp['map_effort'])}",
         ]
+        if "optimization" in profile:
+            lines.append(f"set MAX_CAPACITANCE_SCALE {tcl_number(profile['optimization']['max_capacitance_scale'])}")
     return ("\n".join(lines) + "\n").encode("ascii")
 
 
@@ -786,12 +793,15 @@ def prepare(mode: str, policy: str, n_src: int, library: str, profile_path: Path
     params = parameters(policy, n_src)
     run_name = f"cxl-ppa-{mode}-{policy}-n{n_src}"
     profile_sha = hashlib.sha256(canonical_json(profile)).hexdigest() if profile else None
+    dc_outputs = list(DC_REQUIRED_SYN if mode == "syn" else DC_REQUIRED_PROBE)
+    if profile and profile.get("optimization", {}).get("max_capacitance_scale", 1) < 1:
+        dc_outputs.append("reports/dc_cap_optimization.rpt")
 
     files = dict(exported)
     files["run_config.tcl"] = run_config(mode, run_name, params, library, sources, profile, profile_sha)
     files["parameters.json"] = (json.dumps(params, indent=2) + "\n").encode("ascii")
     files["expected/dc_status.rpt"] = dc_marker(mode, run_name, params)
-    files["expected/dc_required.txt"] = ("\n".join(DC_REQUIRED_SYN if mode == "syn" else DC_REQUIRED_PROBE) + "\n").encode("ascii")
+    files["expected/dc_required.txt"] = ("\n".join(dc_outputs) + "\n").encode("ascii")
     if mode == "syn":
         files["profile.json"] = (json.dumps(profile, indent=2, sort_keys=True) + "\n").encode("ascii")
         files["expected/pt_status.rpt"] = pt_marker(run_name)
@@ -814,7 +824,7 @@ def prepare(mode: str, policy: str, n_src: int, library: str, profile_path: Path
         "profile": None if profile is None else {
             "profile_id": profile["profile_id"], "status": profile["status"],
             "canonical_sha256": profile_sha, "source_file_sha256": hashlib.sha256(profile_raw).hexdigest()},
-        "required_outputs": {"dc": DC_REQUIRED_SYN if mode == "syn" else DC_REQUIRED_PROBE,
+        "required_outputs": {"dc": dc_outputs,
                              "pt": PT_REQUIRED if mode == "syn" else []},
         "power": "NOT_RUN",
         "status_semantics": ("COMMANDS_COMPLETED_REVIEW_REQUIRED means the commands finished and automatic failure "

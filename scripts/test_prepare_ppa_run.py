@@ -212,6 +212,35 @@ class ProfileValidationTests(unittest.TestCase):
     def test_template_is_rejected_until_filled(self):
         self.assert_rejected(prep.profile_template())
 
+    def test_cap_scale_schema_and_default_config(self):
+        profile = valid_profile()
+        before = prep.canonical_json(profile)
+        params = prep.parameters("fcfs", 4)
+        config = prep.run_config("syn", "unit", params, LIBRARY, EXPECTED_SOURCES, profile, "a" * 64)
+        self.assertNotIn(b"MAX_CAPACITANCE_SCALE", config)
+        self.assertEqual(prep.canonical_json(profile), before)
+        for value in (1, 0.75, 0.01):
+            profile["optimization"] = {"max_capacitance_scale": value}
+            prep.validate_profile(profile, LIBRARY)
+            config = prep.run_config("syn", "unit", params, LIBRARY, EXPECTED_SOURCES, profile, "a" * 64)
+            self.assertIn(f"set MAX_CAPACITANCE_SCALE {prep.tcl_number(value)}\n".encode(), config)
+        for value in (0, -1, 1.01, True, False, "0.75", None, float("nan"), float("inf"), -float("inf")):
+            with self.subTest(value=value):
+                profile["optimization"] = {"max_capacitance_scale": value}
+                self.assert_rejected(profile)
+        for opt in ({}, {"max_capacitance_scale": 0.75, "extra": 1}, None, []):
+            profile["optimization"] = opt
+            self.assert_rejected(profile)
+
+    def test_cap_scale_payload_requires_restoration_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = valid_profile()
+            profile["optimization"] = {"max_capacitance_scale": 0.75}
+            _, payload = prepare(tmp, "syn", "fcfs", 4, profile)
+            manifest = json.loads((payload / "manifest.json").read_text())
+            self.assertIn("reports/dc_cap_optimization.rpt", manifest["required_outputs"]["dc"])
+            self.assertIn("reports/dc_cap_optimization.rpt\n", (payload / "expected/dc_required.txt").read_text())
+
     def test_missing_and_unknown_keys_rejected(self):
         for key in prep.PROFILE_KEYS:
             with self.subTest(top=key):
@@ -651,6 +680,26 @@ proc stub_result {name} {
     if {[info exists ::STUB(result,$name)]} {return $::STUB(result,$name)}
     return 1
 }
+proc compile {args} {
+    stub_call compile {*}$args
+    if {[info exists ::STUB(expect_cap_scale)]} {
+        foreach pin {fake_tt/BUF/Y fake_tt/DFF/Q} {
+            if {$::STUB(cap,$pin) != $::STUB(original,$pin) * $::STUB(expect_cap_scale)} {
+                error "stub compile saw incorrect cap scale"
+            }
+        }
+    }
+    set ::STUB(compiled) 1
+    if {[info exists ::STUB(throw_compile)]} {error "stub compile raised"}
+    return [stub_result compile]
+}
+proc stub_original_caps {} {
+    if {[info exists ::STUB(compiled)]} {
+        foreach pin {fake_tt/BUF/Y fake_tt/DFF/Q} {
+            if {$::STUB(cap,$pin) != $::STUB(original,$pin)} {error "stub final output saw tightened cap"}
+        }
+    }
+}
 set ::search_path {.}
 set ::sh_product_version STUB-NOT-SYNOPSYS
 proc set_app_var {name value} {stub_call set_app_var $name $value; set ::$name $value; return $value}
@@ -660,6 +709,7 @@ proc redirect {flag var script} {
     return ""
 }
 proc stub_text {name} {
+    stub_original_caps
     if {[info exists ::STUB(text,$name)]} {return $::STUB(text,$name)}
     return "stub $name output"
 }
@@ -672,7 +722,40 @@ proc check_design {args} {return ""}
 proc check_timing {args} {return ""}
 # Observed on W-2024.09: redirected list_libs/report_lib text may be empty; report_lib has no stub.
 proc list_libs {} {return ""}
-proc get_attribute {object name} {stub_call get_attribute $object $name; return $::STUB(attr,$name)}
+proc get_attribute {args} {
+    set object [lindex $args end-1]; set name [lindex $args end]
+    stub_call get_attribute $object $name
+    if {[string match LIBPIN:* $object]} {
+        set pin [string range $object 7 end]
+        if {$name eq "direction"} {return $::STUB(direction,$pin)}
+        if {$name eq "max_capacitance"} {
+            set value $::STUB(cap,$pin)
+            if {[info exists ::STUB(bad_cap_readback)] && $value != $::STUB(original,$pin)} {
+                return [expr {$value + 1}]
+            }
+            return $value
+        }
+    }
+    return $::STUB(attr,$name)
+}
+proc get_lib_pins {args} {
+    stub_call get_lib_pins {*}$args
+    set result {}
+    foreach pin $::STUB(libpins) {
+        if {[string match [lindex $args end] $pin]} {lappend result LIBPIN:$pin}
+    }
+    return $result
+}
+proc foreach_in_collection {var collection body} {uplevel 1 [list foreach $var $collection $body]}
+proc set_attribute {object name value} {
+    stub_call set_attribute $object $name $value
+    set pin [string range $object 7 end]
+    if {$value == $::STUB(original,$pin) && [info exists ::STUB(false_cap_restore)]} {return 0}
+    if {$value == $::STUB(original,$pin) && [info exists ::STUB(throw_cap_restore)]} {error "stub restore rejected"}
+    if {$value == $::STUB(original,$pin) && [info exists ::STUB(no_op_cap_restore)]} {return $object}
+    set ::STUB(cap,$pin) $value
+    return $object
+}
 proc elaborate {args} {
     stub_call elaborate {*}$args
     set ::STUB(current) "switch_top_N_SRC$::PARAM_N_SRC\_POLICY$::PARAM_POLICY"
@@ -732,11 +815,13 @@ proc sizeof_collection {collection} {
     }
 }
 proc write {args} {
+    stub_original_caps
     stub_call write {*}$args
     set handle [open [lindex $args end] w]; ::stub_real_puts $handle "module switch_top (clk);"; close $handle
     return 1
 }
 proc write_sdc {args} {
+    stub_original_caps
     stub_call write_sdc {*}$args
     set handle [open [lindex $args end] w]; ::stub_real_puts $handle "create_clock"; close $handle
     return 1
@@ -871,6 +956,11 @@ class TclStubFlowTests(unittest.TestCase):
         other = valid_profile()
         other["library"]["name"] = "other_name"
         cls.outputs["profile-name-mismatch"] = prepare(cls.tmp, "syn", "fcfs", 4, other, name="syn-other-name")
+        scaled = valid_profile()
+        scaled["optimization"] = {"max_capacitance_scale": 0.75}
+        cls.outputs["cap-scaled"] = prepare(cls.tmp, "syn", "fcfs", 4, scaled, name="syn-cap-scaled")
+        scaled["optimization"]["max_capacitance_scale"] = 1
+        cls.outputs["cap-unit"] = prepare(cls.tmp, "syn", "fcfs", 4, scaled, name="syn-cap-unit")
         cls.counter = 0
 
     @classmethod
@@ -885,6 +975,13 @@ class TclStubFlowTests(unittest.TestCase):
                  "text,report_units": DC_UNITS_OBSERVED, "text,report_analysis_coverage": PT_COVERAGE_OBSERVED,
                  "text,report_timing": TIMING_PATH_TEXT,
                  "text,report_area": AREA_TEXT}
+        state["libpins"] = "fake_tt/BUF/Y fake_tt/DFF/Q fake_tt/UNDEFINED/Y fake_tt/BUF/A"
+        for pin, cap in (("fake_tt/BUF/Y", 16), ("fake_tt/DFF/Q", 8)):
+            state[f"cap,{pin}"] = cap
+            state[f"original,{pin}"] = cap
+        for pin in ("fake_tt/BUF/Y", "fake_tt/DFF/Q", "fake_tt/UNDEFINED/Y"):
+            state[f"direction,{pin}"] = "out"
+        state["direction,fake_tt/BUF/A"] = "in"
         for port, bits in exp["port_bits"].items():
             state[f"port,{port}"] = bits
         state["cells,cxl_desc_fifo*"] = exp["fifo_instances"]
@@ -928,6 +1025,68 @@ class TclStubFlowTests(unittest.TestCase):
 
     def calls_named(self, name):
         return [call for call in self.full_calls if call.split()[0] == name]
+
+    def test_cap_scale_applied_during_compile_and_restored_before_outputs(self):
+        code, stdout, run_dir, calls, tcl = self.run_tcl("cap-scaled", "syn/ppa_dc.tcl", {"expect_cap_scale": "0.75"})
+        self.assertEqual(code, "0", stdout)
+        for pin, original in (("BUF/Y", "16"), ("DFF/Q", "8")):
+            self.assertEqual(float(tcl.eval(f"set ::STUB(cap,fake_tt/{pin})")), float(original))
+        edits = self.calls_named("set_attribute")
+        self.assertEqual(len(edits), 4)
+        self.assertIn("max_capacitance 12.0", edits[0])
+        self.assertIn("max_capacitance 6.0", edits[1])
+        self.assertEqual(calls[:calls.index("compile")].count("set_attribute"), 2)
+        self.assertEqual(calls[calls.index("compile") + 1:calls.index("write")].count("set_attribute"), 2)
+        report = (run_dir / "reports/dc_cap_optimization.rpt").read_text()
+        for fact in ("max_capacitance_scale = 0.75", "applied_count = 2", "restored_count = 2",
+                     "undefined_output_limit_count = 1", "original_limit_bin = 8 count=1",
+                     "original_limit_bin = 16 count=1", "final_library_limits = ORIGINAL"):
+            self.assertIn(fact, report)
+        self.assertNotIn("fake_tt/BUF", report)  # Aggregate evidence, not a library dump.
+
+    def test_cap_scale_absent_or_one_leaves_library_and_reporting_unchanged(self):
+        for key in (("syn", "fcfs", 4), "cap-unit"):
+            with self.subTest(key=key):
+                code, stdout, run_dir, calls, _ = self.run_tcl(key, "syn/ppa_dc.tcl", {"expect_cap_scale": "1"})
+                self.assertEqual(code, "0", stdout)
+                self.assertNotIn("set_attribute", calls)
+                self.assertNotIn("get_lib_pins", calls)
+                self.assertFalse((run_dir / "reports/dc_cap_optimization.rpt").exists())
+
+    def test_cap_scale_restores_on_compile_false_or_exception(self):
+        for failure in ({"result,compile": "0"}, {"throw_compile": "1"}):
+            with self.subTest(failure=failure):
+                code, stdout, run_dir, calls, tcl = self.run_tcl(
+                    "cap-scaled", "syn/ppa_dc.tcl", {"expect_cap_scale": "0.75", **failure})
+                self.assertEqual(code, "1", stdout)
+                self.assertFalse((run_dir / "reports/dc_status.rpt").exists())
+                self.assertNotIn("write", calls)
+                self.assertEqual(float(tcl.eval("set ::STUB(cap,fake_tt/BUF/Y)")), 16)
+                self.assertEqual(float(tcl.eval("set ::STUB(cap,fake_tt/DFF/Q)")), 8)
+                report = (run_dir / "reports/dc_cap_optimization.rpt").read_text()
+                self.assertIn("compile_status = FAILED_OR_NOT_RUN", report)
+                self.assertIn("restored_count = 2", report)
+                self.assertIn("final_library_limits = ORIGINAL", report)
+
+    def test_cap_scale_bad_apply_readback_restores_attempted_edit(self):
+        code, stdout, run_dir, calls, tcl = self.run_tcl("cap-scaled", "syn/ppa_dc.tcl", {"bad_cap_readback": "1"})
+        self.assertEqual(code, "1", stdout)
+        self.assertIn("readback", stdout)
+        self.assertNotIn("compile", calls)
+        self.assertEqual(float(tcl.eval("set ::STUB(cap,fake_tt/BUF/Y)")), 16)
+        self.assertFalse((run_dir / "reports/dc_status.rpt").exists())
+
+    def test_cap_scale_false_or_throwing_restore_blocks_handoff_and_tries_every_pin(self):
+        for failure in ({"false_cap_restore": "1"}, {"throw_cap_restore": "1"}, {"no_op_cap_restore": "1"}):
+            with self.subTest(failure=failure):
+                code, stdout, run_dir, calls, _ = self.run_tcl("cap-scaled", "syn/ppa_dc.tcl", failure)
+                self.assertEqual(code, "1", stdout)
+                self.assertIn("restoration failed", stdout)
+                self.assertEqual(len(self.calls_named("set_attribute")), 4)
+                self.assertNotIn("write", calls)
+                self.assertNotIn("write_sdc", calls)
+                self.assertFalse((run_dir / "reports/dc_status.rpt").exists())
+                self.assertIn("final_library_limits = RESTORE_FAILED", (run_dir / "reports/dc_cap_optimization.rpt").read_text())
 
     def test_dc_probe_and_syn_complete_with_required_outputs(self):
         for key, (summary, payload) in self.outputs.items():

@@ -30,6 +30,14 @@ Status 2026-10-20: **PRIMARY_NINE_COMMANDS_COMPLETED; SETUP_MET_8_OF_9; ELECTRIC
 
 Only the primary nine: `--policy fcfs|rr|fai-main` (POLICY 0/1/2) × `--n-src 4|8|16`, always `RR_QUANTUM=10`, `FAI_W=5000000`, D16, M1, 105-bit descriptor. Algorithm-2, RR quantum1 and stress windows are rejected. The synthesis boundary is the whole `switch_top` (all D16 FIFOs, hold controller, policy state); nothing is blackboxed, no timing exception is written, `rst_n` is an ordinary timed input, and there is no policy-specific script path, staging, macro or optimization. Power is always `NOT_RUN`.
 
+### Optional synthesis-only capacitance target (candidate flow)
+
+A separately reviewed profile may add `"optimization": {"max_capacitance_scale": 0.75}`. The scale must be a finite JSON number strictly above0 and at most1; no other optimization keys are accepted. Missing optimization means1 and leaves baseline config, required outputs and library operations unchanged. The frozen primary profile is not edited or automatically replaced. The0.75 value is an experimental candidate informed by the FCFS4 driver-population diagnostic, not demonstrated closure or a bound for all nine.
+
+For scale<1, DC iterates the selected target library's output/inout pins and tightens defined positive `max_capacitance` values in memory immediately before compile. Every attempted edit retains its original value and requires exact numeric readback. No `.db` or library asset is written. Immediately after compile, including a false result or Tcl exception, it attempts restoration/readback for every attempted pin. A partial apply, failed compile, failed restore, or incorrect readback prevents completion; failed restores also prevent final design reports and netlist/SDC handoff. The original library limits are required for final acceptance reports and exported SDC; PT is unmodified and loads the original `.db` in a separate process.
+
+Active runs require `reports/dc_cap_optimization.rpt`, which records the scale, applied/restored counts, skipped undefined limits, aggregate original-limit bins and final-library restoration status. It contains no full library dump. Native W-2024.09 support for an in-memory library-pin cap edit and its DC constraint-engine effect was observed in `closure-cap-canary-20261020a`; the new full-loop compile/restoration flow still needs an actual FastX pilot. Local schema/fake-tool/Tcl-stub checks are infrastructure evidence only. A candidate must retain common settings and be measured/reviewed across all nine before adoption; original-limit PT cap/slew, setup/hold and structural checks remain required.
+
 ## 2. Preparing a run (local)
 
 ```bash

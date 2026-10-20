@@ -361,6 +361,98 @@ proc ppa_area_summary {area} {
     if {[llength $problems]} {ppa_fail "area check: [join $problems {; }]"}
 }
 
+# Optional optimization-only library limit overlay. The original .db is never written; every
+# attempted edit is restored/read back before final reporting or the netlist/SDC handoff.
+proc ppa_cap_write {pin value} {
+    set ::ppa_cap_pin $pin
+    set ::ppa_cap_value $value
+    set ::ppa_cap_result ""
+    set text [ppa_capture cap_limit {set ::ppa_cap_result [set_attribute $::ppa_cap_pin max_capacitance $::ppa_cap_value]}]
+    ppa_check_capture cap_limit $text 0
+    if {$::ppa_cap_result eq "0"} {ppa_fail "setting library cap returned 0"}
+    set actual [get_attribute $pin max_capacitance]
+    if {![string is double -strict $actual] || $actual != $value} {
+        ppa_fail "library cap readback $actual differs from requested $value"
+    }
+}
+
+proc ppa_cap_apply {scale} {
+    set pins [get_lib_pins -quiet "$::LIB_NAME/*/*"]
+    foreach_in_collection pin $pins {
+        set direction [get_attribute $pin direction]
+        if {$direction ni {out inout}} {continue}
+        if {[catch {get_attribute -quiet $pin max_capacitance} original] || [string trim $original] eq ""} {
+            incr ::PPA_CAP_SKIPPED
+            continue
+        }
+        if {![string is double -strict $original] || !($original > 0 && $original < Inf)} {
+            ppa_fail "output library pin has no finite positive max_capacitance"
+        }
+        set target [expr {$scale * $original}]
+        if {$target <= 0 || $target >= $original} {ppa_fail "cap scale does not produce a positive tighter limit"}
+        set name [get_object_name $pin]
+        # Save before attempting the write: even a false result or bad readback may have edited it.
+        lappend ::PPA_CAP_ORIGINALS [list $name $original]
+        dict incr ::PPA_CAP_BINS [format %.12g $original]
+        ppa_cap_write $pin $target
+        incr ::PPA_CAP_APPLIED
+    }
+    if {$::PPA_CAP_APPLIED == 0} {ppa_fail "cap tightening found no positive output library limits"}
+}
+
+proc ppa_cap_restore {} {
+    set problems {}
+    foreach pair $::PPA_CAP_ORIGINALS {
+        lassign $pair name original
+        if {[catch {
+            set pin [get_lib_pins -quiet $name]
+            if {[sizeof_collection $pin] != 1} {ppa_fail "restore library pin $name is missing or ambiguous"}
+            ppa_cap_write $pin $original
+        } detail]} {
+            lappend problems "$name: $detail"
+        } else {
+            incr ::PPA_CAP_RESTORED
+        }
+    }
+    if {[llength $problems]} {ppa_fail "library cap restoration failed: [join $problems {; }]"}
+}
+
+proc ppa_compile {} {
+    switch -- $::COMPILE_MAP_EFFORT {
+        tool_default {ppa_step compile {compile}}
+        medium - high {ppa_step compile {compile -map_effort $COMPILE_MAP_EFFORT}}
+        default {ppa_fail "unknown compile effort $::COMPILE_MAP_EFFORT"}
+    }
+}
+
+proc ppa_compile_with_cap_limits {} {
+    # No new config/report/library operations for the absent-field baseline (scale = 1).
+    set scale 1
+    if {[info exists ::MAX_CAPACITANCE_SCALE]} {set scale $::MAX_CAPACITANCE_SCALE}
+    if {![string is double -strict $scale] || !($scale > 0 && $scale <= 1)} {ppa_fail "invalid max-capacitance scale"}
+    if {$scale == 1} {ppa_compile; return}
+    set ::PPA_CAP_ORIGINALS {}
+    set ::PPA_CAP_BINS [dict create]
+    set ::PPA_CAP_APPLIED 0
+    set ::PPA_CAP_RESTORED 0
+    set ::PPA_CAP_SKIPPED 0
+    set failed [catch {ppa_cap_apply $scale; ppa_compile} detail]
+    # Always attempt every original limit, including after an apply/compile Tcl or tool failure.
+    set restore_failed [catch {ppa_cap_restore} restore_detail]
+    set content "max_capacitance_scale = $scale\napplied_count = $::PPA_CAP_APPLIED\nrestored_count = $::PPA_CAP_RESTORED\n"
+    append content "undefined_output_limit_count = $::PPA_CAP_SKIPPED\n"
+    foreach limit [lsort -real [dict keys $::PPA_CAP_BINS]] {
+        append content "original_limit_bin = $limit count=[dict get $::PPA_CAP_BINS $limit]\n"
+    }
+    append content "compile_status = [expr {$failed ? {FAILED_OR_NOT_RUN} : {COMPLETED}}]\n"
+    if {$failed} {append content "compile_or_apply_error = $detail\n"}
+    append content "final_library_limits = [expr {$restore_failed ? {RESTORE_FAILED} : {ORIGINAL}}]\n"
+    append content "final_reports_and_handoff = original library limits required; PT reads original .db\nlibrary_file_write = NONE\n"
+    ppa_write reports/dc_cap_optimization.rpt $content
+    if {$restore_failed} {ppa_fail $restore_detail}
+    if {$failed} {ppa_fail $detail}
+}
+
 proc ppa_syn {} {
     ppa_check_profile_library
     ppa_apply_methodology
@@ -368,11 +460,7 @@ proc ppa_syn {} {
     ppa_profile_report
     ppa_report check_design_pre.rpt {check_design} 0
     ppa_report check_timing_pre.rpt {check_timing} 0
-    switch -- $::COMPILE_MAP_EFFORT {
-        tool_default {ppa_step compile {compile}}
-        medium - high {ppa_step compile {compile -map_effort $COMPILE_MAP_EFFORT}}
-        default {ppa_fail "unknown compile effort $::COMPILE_MAP_EFFORT"}
-    }
+    ppa_compile_with_cap_limits
     ppa_report check_design_post.rpt {check_design} 0
     ppa_report check_timing_post.rpt {check_timing} 0
     # -significant_digits 6 (observed accepted by W-2024.09 DC) keeps ~0.001 slew violations visible.
