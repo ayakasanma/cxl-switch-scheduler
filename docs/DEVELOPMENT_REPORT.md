@@ -2,6 +2,8 @@
 
 更新：2026-10-21（Asia/Taipei）。本檔是持續更新的工程紀錄與總報告素材；原始 Spec、測試、合成報告仍是各項主張的依據。只記錄實際結果，規劃不算完成，工具指令 exit0 不等於功能、時序或 signoff 驗收。
 
+最新完成：共同v2九組（source759f86b、canonical6f4777f0…）全部實跑並通過Codex與native獨立審查，接受為**pre-layout comparative area／STA**資料。Setup／hold／電氣9/9 MET；最小setup+1.158148ns，542065used output-driver pins均通過原始limit核對。140個untested checks全部constant_disabled，非全測／physical signoff。完整新表與review見[PPA_RESULTS_2026-10-21](PPA_RESULTS_2026-10-21.md)及第9節；前面原v1／pilot歷史保留，不混用。
+
 ## 1. 目前總結與報告邊界
 
 Spec v1.0 已由 Project owner 於2026-10-13批准。FCFS、RR10、FAI-inspired Main 已完成既有功能驗收，原始九組 DC/PT 量測完成。原始 Main N16 setup 未達標，九組均有電氣違規。後續 cap075 方法在 FCFS4、Main16 兩組 pilot 消除原始 library 限制下的電容/slew 違規，但 Main16 仍有32個setup違規、最差−0.907946ns。功耗尚未量測，Algorithm-2 尚未實作。
@@ -195,10 +197,48 @@ setup改善2.066094ns，總面積增加393.669405units（+0.09004%）；143344�
 
 每次更新至少記錄：日期、來源commit／dirty-file hashes、agent與actual model／effort、改動原因、實際commands／run IDs／exit、PASS/FAIL/SKIP/NOT_RUN、失敗原因與修復範圍、原始證據位置、是否改變共同條件、採納／拒絕與下一步。進度總覽同步[STATUS](STATUS.md)、[PROGRESS_TRACKER](PROGRESS_TRACKER.md)與[續接說明](RESUME_CLAUDE.md)。
 
-## 9. 2026-10-21共同v2九組量測（續接中）
+## 9. 2026-10-21共同v2九組量測（已完成與驗收）
 
 本輪起點clean `e131f85f1164725ab7a3d186a8b8fbccd574ae27`，沿用已驗收比較器及完整功能結果，不重跑未變更RTL的長回歸。新增`saed32-rvt-tt-25ns-forqa-cap075-v2` profile作為共同固定方法；除profile_id、status與review metadata外，與成功cap075 pilot全部欄位完全相同。25ns、TT corner、I/O、uncertainty、transition、FO4、ForQA/top、compile-medium／one core及0.75記憶體內限制收緊均未改；PT仍以原始library限制驗收。FROZEN只表示固定比較方法，不表示九組已達標。原v1與PILOT profile保留。
 
 v2 canonical SHA256 `6f4777f001fba4e80c28ebda22bd071bc316d6ff3b2b267ff688145d8aa9774d`。Codex已以既有validator實際檢查並assert所有非metadata欄位相同。Claude Code2.1.304／RTL Agent Team0.14.6已再次確認；實際native `synthesis-reviewer` session`b73c8c4f-2906-4b42-956e-098749f8d110`以Opus5.5/medium完成exit0，68個assistant response records均為`claude-opus-5-5`，無fallback／permission denial。Read/Bash/Write probe成功，已讀frozen Spec與actual pilot／functional gates。97/97 profile綁定檢查通過；Windows generator suite44collected、36PASS、8有明確platform原因的SKIP，屬流程基礎測試，不是scheduler coverage。最初Windows Python收到POSIX path而失敗，改用Windows path後檢查exit0，原失敗log保留。審查[PASS_COMMON_METHOD](../reviews/phase-5-verify/common-profile-v2-review.md)，唯一執行前條件是提交profile並從單一clean commit準備九組。native logs／prompt／diff位於`.setup-logs/implementation/rebaseline-20261021/native-review/`；Codex單獨維護本報告，native只寫指定review。凍結時九組仍NOT_RUN，方法通過不預先代表數值達標。
 
 本輪SSH以原批准pinned key登入，唯讀preflight exit0：backend `fastx4-34.ews.illinois.edu`，DC/PT W-2024.09既有路徑，library hash844d4474…未變，遠端新control目錄不存在、可安全新建，home/cxl空間足夠。證據`.setup-logs/fastx-20261020/remote/230812-v2-preflight.*`。後續依相同source/profile依序執行FCFS／RR／Main × N4/8/16；工具或傳輸失敗保留並停止，不能以exit0代替timing／電氣／coverage審查。預定每組另做唯讀used-driver負載核對，確認0.75 remap後不靠未定義library限制漏檢。Power與Algorithm-2本輪尚未開始。
+
+方法凍結commit `759f86b24f13ed5984c19034eeeea2ca43b0e971`已解決native review的MJ-1（先提交、clean export）。9份manifest全部`worktree_clean=true`、相同source759f86b／canonical6f4777f0…；8個RTL files hashes與已驗收comparator pilot逐檔相同，沒有新的RTL變更。準備清單`.setup-logs/fastx-20261021/v2-prepared-inventory.json`，封包`artifacts/ppa-prep/primary-20261021-v2-{policy}-n{N}/`。9份21檔payload上傳與SHA核對均通過，remote staging exit0，log`231337-v2-stage-all.*`。
+
+九組已實際啟動，RUNNING，尚未驗收。沿用原先順序／fail-fast控制script，只改新prefix：`.setup-logs/fastx-20261021/primary-20261021-v2-run.sh`，remote control `~/cxl/experiments/primary-20261021-v2-control/`；每case保存開始／結束UTC與exit、獨立console、原始DC/PT reports及hash。來源／方法不可在case之間改動，report updates不影響已提交export。原始v1／pilot目錄完全保留。最終仍需逐組原始數值、constraints、coverage reasons、mapped storage、library restoration與used-driver負載核對。
+
+早期觀察（不是完整九組驗收）：FCFS4、RR4工具與wrapper均exit0，84files/case已經allowlist取回且hash驗證；FCFS4 setup+13.071612／hold+0.033790ns、0timing／電氣違規，但64untested皆`constant_disabled`，不宣稱全tested；RR4 setup+20.519341／hold+0.049066ns、27356checks全tested/met。其餘仍依序執行。最後獨立總audit會逐組核對，未完成者保持NOT_RUN／RUNNING。
+
+進度觀察：已完成8/9工具命令，最後Main16 RUNNING。N8 FCFS／RR／Main setup分別+8.714740／+19.669725／+5.713676ns，hold皆+0.103860ns；N16 FCFS setup+3.891612／hold+0.103860ns，RR setup+18.694050／hold+0.095469ns。已取回的所有結果均0timing／電氣違規。N4 Main有68untested、N8 FCFS與Main各4untested，皆明確`constant_disabled`；RR全tested，N16 FCFS全tested。原始six-case audit已核對source/result/SDC/storage/area/reference/coverage，最後仍須完整nine-case與used-driver audit。數字屬v2同方法，不能拼入原v1 table。
+
+九組最後均完成exit0（remote case-exits UTC23:13:50至23:38:41，即Asia/Taipei2026-10-21 07:13:50至07:38:41），整批wrapper exit0。756個own report／netlist／SDC／manifest檔案已依allowlist取回，無proprietary assets。完整原始audit核對profile/source/result hashes、原始library、SDC完整I/O/clock/reset、mapped cell／reference area、storage metadata與coverage，9/9timing與電氣MET；140個untested分屬FCFS4=64／Main4=68／FCFS8=4／Main8=4，皆`constant_disabled`，不宣稱全九組全tested。Main16重跑結果與pilot相同：area437622.506788、FF35773、setup+1.158148／hold+0.084335ns。機讀[新九組摘要](ppa/primary-20261021-v2.json)先標記review PENDING；driver surveys正在執行，native最終結果審查尚未完成，不能把命令完成當最終採納。
+
+九組唯讀driver survey其後全部exit0，90個reports經allowlist取回，hash驗證通過。逐pin核對542065個used output drivers原始limit均defined／positive，ordinary／CCS cap violations皆0；80個constant pseudo-drivers另列。netlist／SDC source-before/after一致，survey不compile、不寫netlist。各組pin數FCFS4=27243／RR4=20719／Main4=29458／FCFS8=54818／RR8=41529／Main8=58674／FCFS16=109599／RR16=83032／Main16=116993。證據`.setup-logs/fastx-20261021/v2-nine-full-load-audit.json`與`artifacts/fastx/primary-20261021-v2-loads-*/`。native synthesis-reviewer已實際續接同一session、要求Opus5.5/medium，審查全部新結果／警告／constraints／storage／load等證據；最終review尚未完成，仍保持採納PENDING，Codex維護[新九組報告](PPA_RESULTS_2026-10-21.md)。
+
+### 最終審查、失敗紀錄與採納
+
+Native synthesis-reviewer最終完成exit0，verdict[ACCEPTED_FOR_PRE-LAYOUT_COMPARATIVE_AREA_STA](../reviews/phase-5-verify/primary-v2-results-review.md)。獨立492/492 assertions通過，重新計算hash／mapped storage／area／SDC／coverage／driver loads；67個實際assistant response records均為Opus5.5、effort medium，無fallback／permission denial。同session期間有一次API `server_error` mid-response，synthetic錯誤record保留，隨後恢復並實際寫出review／checks／inventory，未將錯誤本身當完成。
+
+Native首次strict check因九組emitted SDC `set_load 2.65683`與profile2.656828fF不完全相等而exit1。檢查確認DC固定五位小數serialization且舊pilot／v1相同，依實際表示精度使用5e-6fF界限，差值2e-6fF，最終492checks過。原strict失敗outputs保留，沒有更動profile、SDC或電氣limit。Codex再算area partition發現review概略FIFO占比93–98%應為92.40–98.63%，已標明Codex數值校正，不影響verdict／raw results。
+
+原始檢查確認完整descriptor storage=N*16*105bits；FCFS／Main timestamp=N*16*32＋32bit counter，RR無timestamp。Disabled arcs僅propagated constant，沒有user／case／loop停用。所有九組390/390限制還原、20undefined library outputs未被用來漏檢；542065實際driver limits皆正，0ordinary／CCS超限。資料核對見`.setup-logs/fastx-20261021/codex-v2-stage-checks.json`及native-results-review內原始Python／JSON／logs。
+
+| N | Policy | Cell area（library units） | FF cells | Setup ns | Hold ns | Untested |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 4 | FCFS | 103970.058316 | 8856 | +13.071612 | +0.033790 | 64 |
+| 4 | RR10 | 79047.172316 | 6782 | +20.519341 | +0.049066 | 0 |
+| 4 | Main | 110089.845892 | 9011 | +10.496409 | +0.039940 | 68 |
+| 8 | FCFS | 208437.730604 | 17677 | +8.714740 | +0.103860 | 4 |
+| 8 | RR10 | 158260.808962 | 13556 | +19.669725 | +0.103860 | 0 |
+| 8 | Main | 219344.574607 | 17932 | +5.713676 | +0.103860 | 4 |
+| 16 | FCFS | 416886.135213 | 35318 | +3.891612 | +0.103860 | 0 |
+| 16 | RR10 | 316614.126327 | 27102 | +18.694050 | +0.095469 | 0 |
+| 16 | Main | 437622.506788 | 35773 | +1.158148 | +0.084335 | 0 |
+
+九組timing／電氣皆MET；只有上表四組共140constant_disabled未測checks。Main相對FCFS完整switch面積增幅N4/8/16為5.89%／5.23%／4.97%，相對RR為39.27%／38.60%／38.22%；差值含必要metadata與mapping context。最小setup margin在Main16，pre-layout wireload／ideal clock下達標不代表加入physical parasitics後仍保證達標。沒有Fmax、功耗、公平收益或paper cycle-identical主張。
+
+全部實驗與survey及846個own files取回／hash驗證完成後，額外remote收尾查詢遇SSH master timeout／broken pipe；該查詢無輸出，終止卡住的唯讀程序後helper exit241。重新連線也未正常返回並結束，最後本機`ps -C ssh`確認無殘留SSH程序。既有九組library logs與最後成功完整control讀取均證實844d4474…未變；不把失敗收尾查詢冒稱再次核對成功。失敗／重試紀錄保留，沒有影響先前EDA／survey／transfer exit0。
+
+**最終採納：v2取代舊v1作為新的共同pre-layout area／STA比較資料，舊資料完整保留作歷史。不是physical／multicorner／commercial-equivalence signoff。** 更新[JSON](ppa/primary-20261021-v2.json)、[結果報告](PPA_RESULTS_2026-10-21.md)、STATUS／TRACKER／RESUME。下一milestone為獨立Algorithm-2 N4實作／功能與行為驗證，再採同方法合成比較；power需另外建立實際activity annotation與coverage／工具能力。架構／Spec決策無新阻塞，沒有在本輪開啟RTL實作。

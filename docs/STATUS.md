@@ -1,5 +1,13 @@
 # CXL Scheduler status
 
+## Common v2 nine-case results accepted —2026-10-21
+
+**ACCEPTED_FOR_PRE_LAYOUT_COMPARATIVE_AREA_STA.** All9 actual DC/PT/wrapper runs exit0 from clean759f86b under one frozen cap075-v2 profile/canonical6f4777f0…. Setup9/9, hold9/9 and original-limit electrical9/9 MET. Minimum setupMain16+1.158148ns, hold+0.084335ns, area437622.506788/FF35773.140untested checks in4cases are allconstant_disabled;5cases alltested.542065used driver pins have positive original caps and0ordinary/CCS violations,390temporary limits restored per case. Codex raw audits and native RTL Agent Team synthesis-reviewer Opus5.5/medium492checks pass, CLIexit0. [Results](PPA_RESULTS_2026-10-21.md),[JSON](ppa/primary-20261021-v2.json),[native review](../reviews/phase-5-verify/primary-v2-results-review.md),[development record](DEVELOPMENT_REPORT.md).
+
+Accepted comparator functional regressions preserved; no RTL/Spec/flow code change this stage. v2 is the new common comparison dataset; v1/pilots remain history. Power/Algorithm-2/physical/multicorner/commercial equivalence unrun. Next: Algorithm-2 N4 implementation and independent model/functional/behavior review, then same-method supplementary synthesis. Final readonly SSH query failed after complete retrieval; logs retained and no local SSH process remains.
+
+## Earlier checkpoints (historical)
+
 ## Common v2 measurement freeze —2026-10-21
 
 Profile `saed32-rvt-tt-25ns-forqa-cap075-v2` fixes the same numerical/flow settings as the successful cap075 pilots for all nine configurations, canonical SHA256 `6f4777f001fba4e80c28ebda22bd071bc316d6ff3b2b267ff688145d8aa9774d`. Native RTL Agent Team synthesis-reviewer / Opus5.5/medium exit0,97binding checks pass, verdict[PASS_COMMON_METHOD](../reviews/phase-5-verify/common-profile-v2-review.md). Commit the profile and prepare one clean source for all nine; actual new results remain NOT_RUN at freeze. RTL/Spec/SDC/flow code unchanged, accepted functional gates preserved. FROZEN means fixed methodology, not all-case signoff. [Development record](DEVELOPMENT_REPORT.md) retains provenance and pending work.

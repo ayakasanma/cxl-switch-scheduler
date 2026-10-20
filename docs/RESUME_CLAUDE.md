@@ -1,5 +1,15 @@
 # Continue after accepted Main functional integration
 
+## Latest completed common-v2 milestone —2026-10-21
+
+**ACCEPTED_FOR_PRE_LAYOUT_COMPARATIVE_AREA_STA**: actual9/9DC/PT/wrapperexit0 from clean759f86b, samecap075-v2 canonical6f4777f0…, setup/hold/electrical9/9MET.140untested checks allconstant_disabled (4cases);5cases alltested.542065used driver pins audited, original positive caps,0ordinary/CCS violations,390limits restored percase. Native synthesis-reviewer sessionb73c8c4f-2906-4b42-956e-098749f8d110 /Opus5.5 mediumcompletedexit0,492checks pass;one transientserver_error recovered, nofallback. Codex independent raw audits agree. Read[PPA results](PPA_RESULTS_2026-10-21.md),[JSON](ppa/primary-20261021-v2.json),[native review](../reviews/phase-5-verify/primary-v2-results-review.md),[detailed development record](DEVELOPMENT_REPORT.md). No RTL/Spec/flow-code change; do not rerun accepted tests/sweep absent a new concern.
+
+Next task: approved supplementary Algorithm-2 N4 implementation with shared framework and separate model/verification/behavior comparisons, then same-method synthesis; do not replace Main in the primarynine. No pipeline/FIFO/hold/semantics change. Power needs real activity annotation/capability/coverage; allphysical/multicorner/commercialequivalence remainNOT_RUN. Future nativeOpus5.5medium; owner-approvedquota fallbackSol/high unchanged. Native CLI/plugin verified2.1.304/0.14.6. Preserve single-writer ownership, actual logs/hashes/model records, and DEVELOPMENT_REPORT updates.
+
+FastX all experiment/survey/allowlisted retrieval commands finished before final readonly cleanup query hitmastertimeout/brokenpipe. Failed query/reconnect logs preserved; no localSSHprocess remains. Future remote work needs authentication, same approvedpinnedkey; do not guess saved master availability, disable checking or persist credentials. Existing remote759f86b case directories and raw local evidence remain intact.
+
+## Earlier checkpoints (historical; completed outcome above supersedes RUNNING/NOT_RUN entries)
+
 ## Active common-v2 measurement task —2026-10-21
 
 Native RTL Agent Team synthesis-reviewer / Opus5.5/medium sessionb73c8c4f-2906-4b42-956e-098749f8d110 completed exit0 with PASS_COMMON_METHOD and97/97binding checks. New `syn/profiles/saed32-rvt-tt-25ns-forqa-cap075-v2.json` is frozen with canonical6f4777f001fba4e80c28ebda22bd071bc316d6ff3b2b267ff688145d8aa9774d; all numerical settings equal the successful pilot. Commit first, prepare all nine from one clean source, then run/retrieve/audit using existing flow and source/result guards. Evidence under `.setup-logs/fastx-20261021/` and native-review under `.setup-logs/implementation/rebaseline-20261021/`. Actual measurement status is recorded in DEVELOPMENT_REPORT; NOT_RUN at freeze, never infer it from methodology approval. Keep prior completed functional tests and v1/pilot data. No RTL/Spec/architecture change is part of this task.

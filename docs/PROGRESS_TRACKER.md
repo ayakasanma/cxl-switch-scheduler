@@ -1,5 +1,11 @@
 # CXL Project progress tracker
 
+## Completed common-v2 PPA milestone —2026-10-21
+
+**Nine-case pre-layout comparative area/STA dataset ACCEPTED.** One clean source759f86b, one frozen cap075-v2 canonical6f4777f0…, no RTL/Spec/flow-code edit. Actual setup/hold/electrical9/9MET, minsetupMain16+1.158148ns.140constant_disabled untested checks explicitly retained,5cases alltested.542065drivers audited under original limits,0ordinary/CCS violations;390temporary limits restored per case. Codex raw/result/source/SDC/storage checks plus native synthesis-reviewer Opus5.5/medium492checks PASS, CLIexit0. [Results](PPA_RESULTS_2026-10-21.md),[JSON](ppa/primary-20261021-v2.json),[review](../reviews/phase-5-verify/primary-v2-results-review.md). v1history preserved; physical/multicorner/power unrun. Next: separate Algorithm-2 N4 implementation/verification/behavior comparison. [Development report](DEVELOPMENT_REPORT.md) records failures, numeric precision, API recovery and post-retrieval SSH timeout; no experiment loss.
+
+## Earlier checkpoints (historical)
+
 ## Common v2 measurement —2026-10-21
 
 Method review PASS_COMMON_METHOD, actual native RTL Agent Team synthesis-reviewer / Opus5.5/medium exit0,97/97binding checks. New cap075-v2 profile is numerically identical to the successful pilot settings and will apply uniformly to nine cases; canonical6f4777f0…. Freeze/clean export precedes execution. New nine-case results NOT_RUN at freeze; original v1 dataset and all pilot results preserved. No RTL/Spec/flow code change, no new scheduler test claim. See[method review](../reviews/phase-5-verify/common-profile-v2-review.md) and[development record](DEVELOPMENT_REPORT.md).
