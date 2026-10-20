@@ -55,10 +55,18 @@ module cxl_fcfs_sel #(
   // --- Functions ---
   // a is strictly older than b: (b - a) mod 2^TS_W is non-zero and below 2^(TS_W-1).
   // Pure: uses only its arguments.
+  // Computed without forming the full difference d = (b - a) mod 2^TS_W:
+  //   - d != 0  <=>  a != b (subtraction mod 2^TS_W is a bijection), a parallel equality test;
+  //   - d[TS_W-1] = b[TS_W-1] ^ a[TS_W-1] ^ borrow, where borrow is the borrow into bit TS_W-1,
+  //     i.e. borrow = (b[TS_W-2:0] < a[TS_W-2:0]) as (TS_W-1)-bit unsigned values.
+  // Identical to (d != 0) && !d[TS_W-1] for every bit vector a, b, including a == b and
+  // exactly-half-range differences. Needs TS_W >= 2 (checked below).
   function automatic logic ts_older(input logic [TS_W-1:0] a, input logic [TS_W-1:0] b);
-    logic [TS_W-1:0] diff;
-    diff     = b - a;  // TS_W-bit unsigned, wraps modulo 2^TS_W
-    ts_older = (diff != '0) && !diff[TS_W-1];
+    logic borrow;  // borrow into bit TS_W-1 of b - a
+    logic d_msb;   // bit TS_W-1 of (b - a) mod 2^TS_W
+    borrow   = (b[TS_W-2:0] < a[TS_W-2:0]);
+    d_msb    = b[TS_W-1] ^ a[TS_W-1] ^ borrow;
+    ts_older = (a != b) && !d_msb;
   endfunction
 
   // --- Signal declarations ---
