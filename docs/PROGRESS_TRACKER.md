@@ -14,6 +14,12 @@ See [nine-case results and self-inspection links](PPA_RESULTS_2026-10-20.md), [m
 
 Next milestone: investigate the DC/PT electrical-rule discrepancy and Main N16 critical path under the shared framework, then review a common closure plan. Do not silently change RTL, add policy-specific stages or timing exceptions, relax library rules, or call these measurements accepted PPA. Any common flow revision requires new provenance and a fresh comparable nine-case sweep; supplementary Algorithm-2 remains separate.
 
+## Closure diagnostic follow-up —2026-10-20
+
+Same-net DC/PT re-read probes and an isolated FCFS N4 high-effort DC/PT pilot actually completed. Three sampled pins show DC ordinary capacitance below the library limit while DC CCS totals match PT violating loads; available setting sensitivities did not remove DC0/PT1118 findings. High-effort FCFS4 emits the same mapped module bodies and unchanged area/slack/cap/slew results as medium, so it is not adopted. Main16 path analysis attributes20.249199ns to the shared balanced FCFS selector, including120 ripple-carry cells across four32-bit subtractors. No RTL/frozen profile/Spec change or Main16 high-effort run.
+
+See [diagnosis, actual pilot and common closure gates](PPA_CLOSURE_DIAGNOSIS_2026-10-20.md). Next engineering step is full-net receiver-load comparison and a supported, conservative synthesis optimization target while retaining original PT/library acceptance limits. The sampled discrepancy is explained; all-nine electrical closure and Main16 setup remain OPEN. Power/Algorithm-2 are unchanged.
+
 ## Functional acceptance and historical handoff —2026-10-17
 
 Owner handoff2026-10-17: 本階段功能驗收收尾，FastX由 owner依[手動手冊](FASTX_HANDOFF.md)執行；[中文小結](STAGE_SUMMARY_2026-10-17.md)集中列出完成與未完成項目。操作範本／來源匯出不等於商用工具執行或九組 PPA完成。

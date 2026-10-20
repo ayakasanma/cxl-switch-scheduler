@@ -116,3 +116,5 @@ Native RTL Agent Team實際以Opus5.5/high完成runner與三輪修正；另一�
 - N16 FAI Main：[area](../artifacts/fastx/primary-20261020-v1-fai-main-n16/reports/area.rpt)、[setup](../artifacts/fastx/primary-20261020-v1-fai-main-n16/reports/pt_timing_max.rpt)、[hold](../artifacts/fastx/primary-20261020-v1-fai-main-n16/reports/pt_timing_min.rpt)、[DRC](../artifacts/fastx/primary-20261020-v1-fai-main-n16/reports/pt_constraints.rpt)、[coverage](../artifacts/fastx/primary-20261020-v1-fai-main-n16/reports/pt_coverage_untested.rpt)。
 
 原始 evidence 位於本機 ignored `artifacts/fastx/primary-20261020-v1-*/` 與 FastX `~/cxl/experiments/` 對應新子目錄；沒有下載 `.db/.lib`、license 或 proprietary executables。Git保存流程、frozen profile與摘要，raw logs/netlists/SDCs/result hashes 保存在本機與遠端。
+
+後續[收斂診斷與實際high-effort pilot](PPA_CLOSURE_DIAGNOSIS_2026-10-20.md)保留為另一份執行紀錄：三個抽查pin的DC/PT差異已定位到receiver-load計算值，FCFS N4 high-effort未改善結果。原始九組數字、profile與OPEN狀態不變，沒有用pilot取代失敗組合。
