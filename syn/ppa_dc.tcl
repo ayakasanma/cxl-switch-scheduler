@@ -363,16 +363,23 @@ proc ppa_area_summary {area} {
 
 # Optional optimization-only library limit overlay. The original .db is never written; every
 # attempted edit is restored/read back before final reporting or the netlist/SDC handoff.
-proc ppa_cap_write {pin value} {
+proc ppa_cap_write {pin value {original ""}} {
     set ::ppa_cap_pin $pin
     set ::ppa_cap_value $value
     set ::ppa_cap_result ""
     set text [ppa_capture cap_limit {set ::ppa_cap_result [set_attribute $::ppa_cap_pin max_capacitance $::ppa_cap_value]}]
     ppa_check_capture cap_limit $text 0
     if {$::ppa_cap_result eq "0"} {ppa_fail "setting library cap returned 0"}
+    # Native W-2024.09 calibration: library attributes store float32 and get_attribute prints
+    # six decimals (50.76502425 -> 50.765026). Predict that representation, not a loose tolerance.
+    binary scan [binary format f $value] f rounded
+    set expected [format %.6f $rounded]
     set actual [get_attribute $pin max_capacitance]
-    if {![string is double -strict $actual] || $actual != $value} {
-        ppa_fail "library cap readback $actual differs from requested $value"
+    if {![string is double -strict $actual] || !($actual > 0 && $actual < Inf) || $actual != $expected} {
+        ppa_fail "library cap readback $actual differs from calibrated $expected (requested $value)"
+    }
+    if {$original ne "" && $actual >= $original} {
+        ppa_fail "represented library cap $actual is not strictly below original $original"
     }
 }
 
@@ -394,7 +401,7 @@ proc ppa_cap_apply {scale} {
         # Save before attempting the write: even a false result or bad readback may have edited it.
         lappend ::PPA_CAP_ORIGINALS [list $name $original]
         dict incr ::PPA_CAP_BINS [format %.12g $original]
-        ppa_cap_write $pin $target
+        ppa_cap_write $pin $target $original
         incr ::PPA_CAP_APPLIED
     }
     if {$::PPA_CAP_APPLIED == 0} {ppa_fail "cap tightening found no positive output library limits"}
@@ -441,6 +448,7 @@ proc ppa_compile_with_cap_limits {} {
     set restore_failed [catch {ppa_cap_restore} restore_detail]
     set content "max_capacitance_scale = $scale\napplied_count = $::PPA_CAP_APPLIED\nrestored_count = $::PPA_CAP_RESTORED\n"
     append content "undefined_output_limit_count = $::PPA_CAP_SKIPPED\n"
+    append content "readback_model = float32 storage, six-decimal report; exact represented comparison\n"
     foreach limit [lsort -real [dict keys $::PPA_CAP_BINS]] {
         append content "original_limit_bin = $limit count=[dict get $::PPA_CAP_BINS $limit]\n"
     }

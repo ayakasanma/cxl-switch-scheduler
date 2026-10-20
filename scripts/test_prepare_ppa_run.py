@@ -753,7 +753,12 @@ proc set_attribute {object name value} {
     if {$value == $::STUB(original,$pin) && [info exists ::STUB(false_cap_restore)]} {return 0}
     if {$value == $::STUB(original,$pin) && [info exists ::STUB(throw_cap_restore)]} {error "stub restore rejected"}
     if {$value == $::STUB(original,$pin) && [info exists ::STUB(no_op_cap_restore)]} {return $object}
-    set ::STUB(cap,$pin) $value
+    if {[info exists ::STUB(native_cap_storage)]} {
+        binary scan [binary format f $value] f rounded
+        set ::STUB(cap,$pin) [format %.6f $rounded]
+    } else {
+        set ::STUB(cap,$pin) $value
+    }
     return $object
 }
 proc elaborate {args} {
@@ -1075,6 +1080,28 @@ class TclStubFlowTests(unittest.TestCase):
         self.assertNotIn("compile", calls)
         self.assertEqual(float(tcl.eval("set ::STUB(cap,fake_tt/BUF/Y)")), 16)
         self.assertFalse((run_dir / "reports/dc_status.rpt").exists())
+
+    def test_cap_scale_native_float32_six_decimal_readback(self):
+        overrides = {
+            "libpins": "fake_tt/TNBUFF/Y", "direction,fake_tt/TNBUFF/Y": "out",
+            "cap,fake_tt/TNBUFF/Y": "67.686699", "original,fake_tt/TNBUFF/Y": "67.686699",
+            "native_cap_storage": "1",
+        }
+        code, stdout, run_dir, calls, tcl = self.run_tcl("cap-scaled", "syn/ppa_dc.tcl", overrides)
+        self.assertEqual(code, "0", stdout)
+        self.assertIn("50.76502425", self.calls_named("set_attribute")[0])
+        self.assertEqual(tcl.eval("set ::STUB(cap,fake_tt/TNBUFF/Y)"), "67.686699")
+        # Observed native calibration fixtures, not implementation-mirroring approximate bounds.
+        for requested, expected in (("50.76502425", "50.765026"), ("50.765024", "50.765022"),
+                                    ("50.765020", "50.765018"), ("50.765000", "50.764999"),
+                                    ("12", "12.000000"), ("6", "6.000000")):
+            tcl.call("ppa_cap_write", "LIBPIN:fake_tt/TNBUFF/Y", requested, "67.686699")
+            self.assertEqual(tcl.eval("set ::STUB(cap,fake_tt/TNBUFF/Y)"), expected)
+        # Rounding that erases the intended tightening is not allowed, even at a near-one scale.
+        with self.assertRaisesRegex(Exception, "not strictly below"):
+            tcl.call("ppa_cap_write", "LIBPIN:fake_tt/TNBUFF/Y", "67.6866989999", "67.686699")
+        tcl.call("ppa_cap_write", "LIBPIN:fake_tt/TNBUFF/Y", "67.686699")
+        self.assertEqual(tcl.eval("set ::STUB(cap,fake_tt/TNBUFF/Y)"), "67.686699")
 
     def test_cap_scale_false_or_throwing_restore_blocks_handoff_and_tries_every_pin(self):
         for failure in ({"false_cap_restore": "1"}, {"throw_cap_restore": "1"}, {"no_op_cap_restore": "1"}):
