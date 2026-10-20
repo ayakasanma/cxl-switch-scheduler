@@ -1,5 +1,9 @@
 # CXL Project progress tracker
 
+## Common v2 measurement —2026-10-21
+
+Method review PASS_COMMON_METHOD, actual native RTL Agent Team synthesis-reviewer / Opus5.5/medium exit0,97/97binding checks. New cap075-v2 profile is numerically identical to the successful pilot settings and will apply uniformly to nine cases; canonical6f4777f0…. Freeze/clean export precedes execution. New nine-case results NOT_RUN at freeze; original v1 dataset and all pilot results preserved. No RTL/Spec/flow code change, no new scheduler test claim. See[method review](../reviews/phase-5-verify/common-profile-v2-review.md) and[development record](DEVELOPMENT_REPORT.md).
+
 ## Current continuation —2026-10-21
 
 Shared comparator `d82f1b54ca54af2344ad07d914680547003f526f`: **FULL_FUNCTIONAL_REGRESSION_ACCEPTED; MAIN16_SINGLE_PILOT_MET.** Native Opus5.5/medium implementation and Codex independent audit complete. M1/M2/M3/M4/M4-q1/M5 pass286/526/550/430/195/805; primary180/180, Main stress30/30 and production3/3 with60million measured cycles/12windows. Interrupted partial primary preserved, full rerun passes. Actual RTL comparison/native and independent each21configs/81,108,288vectors; no formal-tool signoff.

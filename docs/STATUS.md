@@ -1,5 +1,9 @@
 # CXL Scheduler status
 
+## Common v2 measurement freeze —2026-10-21
+
+Profile `saed32-rvt-tt-25ns-forqa-cap075-v2` fixes the same numerical/flow settings as the successful cap075 pilots for all nine configurations, canonical SHA256 `6f4777f001fba4e80c28ebda22bd071bc316d6ff3b2b267ff688145d8aa9774d`. Native RTL Agent Team synthesis-reviewer / Opus5.5/medium exit0,97binding checks pass, verdict[PASS_COMMON_METHOD](../reviews/phase-5-verify/common-profile-v2-review.md). Commit the profile and prepare one clean source for all nine; actual new results remain NOT_RUN at freeze. RTL/Spec/SDC/flow code unchanged, accepted functional gates preserved. FROZEN means fixed methodology, not all-case signoff. [Development record](DEVELOPMENT_REPORT.md) retains provenance and pending work.
+
 ## Current comparator candidate —2026-10-21
 
 Shared `cxl_fcfs_sel` at `d82f1b54ca54af2344ad07d914680547003f526f`, clean synthesis sourceb257ee8, frozen Spec1af80967. **FULL_FUNCTIONAL_REGRESSION_ACCEPTED; MAIN16_SINGLE_PILOT_MET.** Native RTL Agent Team `rtl-coder` / Opus5.5/medium exit0; all74 response records match. Native and independent actual RTL comparisons each pass21configs/81,108,288vectors; general equivalence is hand-derived, not formal-tool signoff. M1/M2/M3/M4/M4-q1/M5 pass286/526/550/430/195/805; primary180/180, Main stress30/30 (18million trace cycles), production3/3 (60million non-reset measured cycles,12complete windows). Raw JUnit/lint/full_scope/metrics and per-stage76source hashes independently checked. Original SIGHUP-interrupted Main primary preserved as incomplete; full replacement run passes.

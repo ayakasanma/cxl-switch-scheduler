@@ -1,5 +1,9 @@
 # Continue after accepted Main functional integration
 
+## Active common-v2 measurement task —2026-10-21
+
+Native RTL Agent Team synthesis-reviewer / Opus5.5/medium sessionb73c8c4f-2906-4b42-956e-098749f8d110 completed exit0 with PASS_COMMON_METHOD and97/97binding checks. New `syn/profiles/saed32-rvt-tt-25ns-forqa-cap075-v2.json` is frozen with canonical6f4777f001fba4e80c28ebda22bd071bc316d6ff3b2b267ff688145d8aa9774d; all numerical settings equal the successful pilot. Commit first, prepare all nine from one clean source, then run/retrieve/audit using existing flow and source/result guards. Evidence under `.setup-logs/fastx-20261021/` and native-review under `.setup-logs/implementation/rebaseline-20261021/`. Actual measurement status is recorded in DEVELOPMENT_REPORT; NOT_RUN at freeze, never infer it from methodology approval. Keep prior completed functional tests and v1/pilot data. No RTL/Spec/architecture change is part of this task.
+
 ## Latest completed checkpoint —2026-10-21
 
 **FULL_COMPARATOR_FUNCTIONAL_REGRESSION_ACCEPTED; MAIN16_SINGLE_PILOT_MET.** Read [detailed report source](DEVELOPMENT_REPORT.md) and [pilot/test report](PPA_COMPARATOR_PILOT_2026-10-21.md). RTL commitd82f1b5, clean synthesis sourceb257ee8, Spec1af80967 unchanged. Native RTL Agent Team rtl-coder / Opus5.5/medium completed exit0, actual model records checked. M1/M2/M3/M4/M4-q1/M5 pass286/526/550/430/195/805; primary180/180; stress30/30; production3/3,60million measured cycles/12windows. Raw JUnit, full_scope, source hashes and unchanged functional metrics independently audited. No reason to repeat completed regression without a new change/failure. First batch SIGHUP during Main primary is preserved as incomplete; resume1 all six stages ended exit0 at2026-10-21 03:10:36 Asia/Taipei.

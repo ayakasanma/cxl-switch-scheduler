@@ -194,3 +194,11 @@ setup改善2.066094ns，總面積增加393.669405units（+0.09004%）；143344�
 後續必需：共用比較器等價／功能回歸、實際合成改善評估、同一採納方法的九組重測與審查。Algorithm-2補充仍獨立；power需要真實workload activity annotation與能力／coverage確認；商用equivalence、APR、post-layout與multicorner未跑。Formal不應把局部combinational proof誤稱完整switch等價signoff。
 
 每次更新至少記錄：日期、來源commit／dirty-file hashes、agent與actual model／effort、改動原因、實際commands／run IDs／exit、PASS/FAIL/SKIP/NOT_RUN、失敗原因與修復範圍、原始證據位置、是否改變共同條件、採納／拒絕與下一步。進度總覽同步[STATUS](STATUS.md)、[PROGRESS_TRACKER](PROGRESS_TRACKER.md)與[續接說明](RESUME_CLAUDE.md)。
+
+## 9. 2026-10-21共同v2九組量測（續接中）
+
+本輪起點clean `e131f85f1164725ab7a3d186a8b8fbccd574ae27`，沿用已驗收比較器及完整功能結果，不重跑未變更RTL的長回歸。新增`saed32-rvt-tt-25ns-forqa-cap075-v2` profile作為共同固定方法；除profile_id、status與review metadata外，與成功cap075 pilot全部欄位完全相同。25ns、TT corner、I/O、uncertainty、transition、FO4、ForQA/top、compile-medium／one core及0.75記憶體內限制收緊均未改；PT仍以原始library限制驗收。FROZEN只表示固定比較方法，不表示九組已達標。原v1與PILOT profile保留。
+
+v2 canonical SHA256 `6f4777f001fba4e80c28ebda22bd071bc316d6ff3b2b267ff688145d8aa9774d`。Codex已以既有validator實際檢查並assert所有非metadata欄位相同。Claude Code2.1.304／RTL Agent Team0.14.6已再次確認；實際native `synthesis-reviewer` session`b73c8c4f-2906-4b42-956e-098749f8d110`以Opus5.5/medium完成exit0，68個assistant response records均為`claude-opus-5-5`，無fallback／permission denial。Read/Bash/Write probe成功，已讀frozen Spec與actual pilot／functional gates。97/97 profile綁定檢查通過；Windows generator suite44collected、36PASS、8有明確platform原因的SKIP，屬流程基礎測試，不是scheduler coverage。最初Windows Python收到POSIX path而失敗，改用Windows path後檢查exit0，原失敗log保留。審查[PASS_COMMON_METHOD](../reviews/phase-5-verify/common-profile-v2-review.md)，唯一執行前條件是提交profile並從單一clean commit準備九組。native logs／prompt／diff位於`.setup-logs/implementation/rebaseline-20261021/native-review/`；Codex單獨維護本報告，native只寫指定review。凍結時九組仍NOT_RUN，方法通過不預先代表數值達標。
+
+本輪SSH以原批准pinned key登入，唯讀preflight exit0：backend `fastx4-34.ews.illinois.edu`，DC/PT W-2024.09既有路徑，library hash844d4474…未變，遠端新control目錄不存在、可安全新建，home/cxl空間足夠。證據`.setup-logs/fastx-20261020/remote/230812-v2-preflight.*`。後續依相同source/profile依序執行FCFS／RR／Main × N4/8/16；工具或傳輸失敗保留並停止，不能以exit0代替timing／電氣／coverage審查。預定每組另做唯讀used-driver負載核對，確認0.75 remap後不靠未定義library限制漏檢。Power與Algorithm-2本輪尚未開始。
