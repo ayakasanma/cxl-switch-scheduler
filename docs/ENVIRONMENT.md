@@ -1,5 +1,7 @@
 # Environment audit — 2026-10-13
 
+Current FastX follow-up2026-10-20: owner-authorized, strictly pinned SSH access is VERIFIED; module `Synopsys_x86-64/2024`, actual DC/PT W-2024.09 execution and the existing SAED32 RVT library read/hash are VERIFIED. Scheduler DC/PT pilots and the complete25ns FCFS N4 wrapper run executed; electrical-rule findings remain open. All earlier initial-audit pending-access/no-RTL statements below are historical, not the current project status. See [actual evidence](PPA_EXECUTION_2026-10-20.md) and [STATUS](STATUS.md). The original local/WSL setup and sole repository are preserved; no proprietary asset was copied locally.
+
 ## Current follow-up
 
 The following tables preserve the **initial pre-install audit**, not current WSL availability. On 2026-10-13 the user explicitly selected and authorized the WSL Verilator/cocotb/minimal verification toolchain, plus FastX DC/PT/SAED32 for commercial runs. The selected WSL profile is now installed and checked: Verilator5.052, cocotb2.1.0, pytest9.1.1, Verible v0.0-4296-g0f262651 and required build/runtime tools. Real temporary-fixture lint and simulator/VPI integration passed. Evidence and reproduction are maintained in `docs/WSL_SETUP.md`; `docs/PROGRESS_TRACKER.md` separates this environment work from unstarted scheduler work. No second repository was created.

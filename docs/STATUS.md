@@ -1,5 +1,17 @@
 # CXL Scheduler status
 
+## Current FastX execution —2026-10-20
+
+**PILOTS_EXECUTED; COMMON_MEASUREMENT_PROFILE_FROZEN; PRIMARY_NINE_PENDING.** Owner-authorized SSH and pinned host-key verification succeeded. Actual FastX DC/PT W-2024.09 read the existing SAED32 RVT library and ran scheduler synthesis/STA. Source83cec17 was uploaded into a new `~/cxl` subdirectory and all150 exported checksums verified. No proprietary asset was downloaded; RTL/models/TB/frozen Spec remain unchanged.
+
+FCFS N4 at10ns and Main N16 at20ns pilots completed DC/PT with no setup/hold violations. The final full wrapper pilot, FCFS N4 at25ns, also completed both batches, exact markers, mandatory reports and result-hash review. Its cell area103009.393996, PT worst setup+9.860374ns/hold+0.049066ns;1118 PT max-capacitance and31 max-transition violations remain OPEN. Its64 untested setup/hold checks are explicitly constant-disabled D pins. This is actual execution, not electrical-rule closure or PPA signoff.
+
+Native RTL Agent Team Opus5.5/high authored and repaired the reproducible runner; all263 actual inference records use the required model and all three CLI invocations exited0. Codex independently reviewed it, fixed the common DC core limit and reran36 infrastructure tests across Windows/WSL, with all36 unique tests actually executed in at least one environment. The25ns/TT/FO4/ForQA-top/compile-medium/single-core profile is frozen for the forthcoming nine comparative measurements. Outstanding electrical-rule findings are recorded, not waived. Power, Algorithm-2, formal equivalence and physical implementation remain NOT_RUN/NOT_STARTED.
+
+See [actual runs, failures and limitations](PPA_EXECUTION_2026-10-20.md), [runner documentation](phase-5-verification/PPA-runner-preparation.md), and [frozen measurement profile](../syn/profiles/saed32-rvt-tt-25ns-forqa-v1.json). The dated17th-October handoff/access statements below are historical and superseded by this execution record.
+
+## Functional acceptance and historical handoff —2026-10-17
+
 Owner handoff2026-10-17: [階段小結](STAGE_SUMMARY_2026-10-17.md) and [FastX手動操作](FASTX_HANDOFF.md). Functional work is closed for this stage; the owner will run commercial EDA. The handoff describes explicit N/policy selection in a manual DC copy; generic remote runner parameterization and all actual FastX execution remain pending. No RTL/model/test/toolchain or frozen Spec changes in this handoff.
 
 Updated2026-10-17 (Asia/Taipei). **M5_MAIN_FUNCTIONAL_ACCEPTED**. Approved Spec v1.0 remains frozen at `1af80967bbc2fb83224f4725c4fb450889e69c62`. Verified source: `cefbbb0bda8dab21c9dd962378041fc5e0c4a426`. This accepts Main functional integration and the common/FCFS/RR regression, not the whole project or PPA.

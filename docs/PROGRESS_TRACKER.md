@@ -1,5 +1,15 @@
 # CXL Project progress tracker
 
+## Current FastX execution —2026-10-20
+
+**PILOTS_EXECUTED; PRIMARY_NINE_PENDING.** Owner-authorized SSH, pinned host key, module, DC/PT W-2024.09 license use and existing SAED32 library read are VERIFIED by actual commands. The original functional RTL/Spec/model/TB remains intact; source83cec17 was uploaded and all150 export checksums verified. No university assets copied.
+
+The complete25ns FCFS N4 `run.sh` pilot has real DC/PT exit0, matching markers and independently checked result hashes. Its cell area103009.393996 and PT worst setup+9.860374ns/hold+0.049066ns are measured.1118 capacitance/31 slew violations are OPEN;64 untested checks are constant-disabled, not silently accepted as full coverage. Main N16's20ns pilot also has no negative setup/hold paths. The common25ns/TT/FO4/ForQA-top/compile-medium/single-core measurement profile is frozen, with no claim of electrical closure. Nine comparative DC/PT measurements are pending; power is NOT_RUN and Algorithm-2 remains NOT_STARTED.
+
+Native Opus5.5/high authored the runner and repairs; Codex independently reviewed/tested it. All36 infrastructure tests actually executed across Windows/WSL (28PASS+8 platform skips each; zero jointly skipped tests). These are infrastructure tests, not new RTL coverage. See [execution record](PPA_EXECUTION_2026-10-20.md) and [current status](STATUS.md). The dated17th-October NOT_VERIFIED/NOT_RUN statements below retain the earlier handoff history and are superseded where this section records actual commercial execution.
+
+## Functional acceptance and historical handoff —2026-10-17
+
 Owner handoff2026-10-17: 本階段功能驗收收尾，FastX由 owner依[手動手冊](FASTX_HANDOFF.md)執行；[中文小結](STAGE_SUMMARY_2026-10-17.md)集中列出完成與未完成項目。操作範本／來源匯出不等於商用工具執行或九組 PPA完成。
 
 Updated2026-10-17 (Asia/Taipei). **M5_MAIN_FUNCTIONAL_ACCEPTED**. Approved Spec v1.0 remains frozen at `1af80967bbc2fb83224f4725c4fb450889e69c62`. Verified source: `cefbbb0bda8dab21c9dd962378041fc5e0c4a426`. This accepts Main functional integration and the common/FCFS/RR regression, not the whole project or PPA.
