@@ -40,6 +40,8 @@ No `.db` or library asset is written. Immediately after compile, including a fal
 
 Active runs require `reports/dc_cap_optimization.rpt`, which records the scale, applied/restored counts, skipped undefined limits, aggregate original-limit bins and final-library restoration status. It contains no full library dump. Native W-2024.09 support for an in-memory library-pin cap edit and its DC constraint-engine effect was observed in `closure-cap-canary-20261020a`; the new full-loop compile/restoration flow still needs an actual FastX pilot. Local schema/fake-tool/Tcl-stub checks are infrastructure evidence only. A candidate must retain common settings and be measured/reviewed across all nine before adoption; original-limit PT cap/slew, setup/hold and structural checks remain required.
 
+Actual follow-up: after the preserved initial exact-double readback failure, the calibrated full-loop flow completed FCFS4 and Main16 DC/PT pilots with390/390 limits applied/restored and original-limit PT cap/slew0/0 in both. FCFS4 meets timing; Main16 retains32setup violations, worst−0.907946ns. All used remapped output pins have original positive limits, so20 undefined skipped library outputs are unused in these results. The candidate remains PILOT, no replacement sweep/adoption; see [actual results and failed attempts](../PPA_CLOSURE_DIAGNOSIS_2026-10-20.md). The44 unique Windows/WSL infrastructure tests and actual commercial runs remain separate evidence.
+
 ## 2. Preparing a run (local)
 
 ```bash

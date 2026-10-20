@@ -120,3 +120,5 @@ Native RTL Agent Team實際以Opus5.5/high完成runner與三輪修正；另一�
 後續[收斂診斷與實際high-effort pilot](PPA_CLOSURE_DIAGNOSIS_2026-10-20.md)保留為另一份執行紀錄：三個抽查pin的DC/PT差異已定位到receiver-load計算值，FCFS N4 high-effort未改善結果。原始九組數字、profile與OPEN狀態不變，沒有用pilot取代失敗組合。
 
 再後續的cap075 FCFS N4 pilot已實際達到原始library限制下PT電容/slew0/0，setup+9.881229ns、hold+0.033790ns，面積103730.908806（約+0.70%）；390暫時限制已還原。原始FCFS4全部1118違規的load差異已完成逐pin核對，新映射全27231driver也有原始定義限制且0CCS cap違規。這是另一個PILOTprofile的單組結果；Main16及九組整體OPEN狀態不變，詳見同份診斷的實際cap075結果。
+
+相同cap075 profile的Main N16 pilot也已完成：電容/slew0/0，但仍有32setup違規、最差−0.907946ns，hold+0.085328ns，面積437228.837383（約+0.2244%）。原始九組表格不以新pilot替換；候選仍PILOT，不宣稱完整時序收斂，詳見診斷的Main16結果。

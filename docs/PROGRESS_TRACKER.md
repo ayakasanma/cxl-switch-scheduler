@@ -1,6 +1,8 @@
 # CXL Project progress tracker
 
-## Current FastX results —2026-10-20
+## Preserved primary FastX results —2026-10-20
+
+See the closure follow-up below for the latest two cap075 pilots. They clear measured cap/slew while Main16 setup still fails; the original primary-nine matrix here remains unchanged.
 
 **PRIMARY_NINE_COMMANDS_COMPLETED; SETUP_MET_8_OF_9; ELECTRICAL_CLOSURE_OPEN.** All nine DC/PT W-2024.09 batches actually ran on FastX from clean flow/export commit `081f8a219911909bda8472ae4b257d3e6ed3122d`, with the same frozen25ns/SAED32 RVT TT/FO4/ForQA-top/compile-medium/single-core profile. Each batch exited0, with exact completion markers, mandatory reports and independently verified source/result hashes. This establishes completed measurements, not signoff acceptance.
 
@@ -15,6 +17,8 @@ See [nine-case results and self-inspection links](PPA_RESULTS_2026-10-20.md), [m
 Next milestone: investigate the DC/PT electrical-rule discrepancy and Main N16 critical path under the shared framework, then review a common closure plan. Do not silently change RTL, add policy-specific stages or timing exceptions, relax library rules, or call these measurements accepted PPA. Any common flow revision requires new provenance and a fresh comparable nine-case sweep; supplementary Algorithm-2 remains separate.
 
 ## Closure diagnostic follow-up —2026-10-20
+
+**TWO_CAP075_PILOTS_ELECTRICAL_MET; MAIN16_SETUP_NOT_MET.** Main N16 same-profile DC/PT/wrapper actually exited0 ataa89771: area437228.837383 (+0.2244%),FF35773, setup−0.907946ns (32violated checks),hold+0.085328ns;0cap/0slew.390temporary limits restored; all116345 used output pins have original positive caps and0CCS cap violations. No new nine-case replacement/adoption; original baseline measurements remain unchanged. Next: shared comparator RTL equivalence/verification candidate rather than more cap-only retries. RTL/models/TB/Spec remain unchanged in this stage; power NOT_RUN.
 
 **CAP075_FCFS4_PILOT_MET; PRIMARY_NINE_BASELINE_UNCHANGED.** Original FCFS4 full-driver calibration26731pins reconciles all1118 PT cap violations. Optional synthesis-only cap scale0.75 is implemented with native float32/six-decimal readback and mandatory restoration;44 unique infrastructure tests executed across Windows/WSL. Fresh actual DC/PT/wrapper exit0 at046721b: area103730.908806 (+0.70%),FF8856, setup+9.881229/hold+0.033790ns,0cap/0slew violations under original library limits.390temporary limits restored and SDC unchanged in constraint semantics. All27231 remapped output pins have original defined cap limits and0CCS cap violations.64constant-disabled timing checks remain untested. Failed initial exact-double readback attempt retained. No RTL/Spec/model/TB change, no scheduler functional regression rerun, no new all-nine/profile adoption claim. Next: Main N16 same-method pilot and review.
 
