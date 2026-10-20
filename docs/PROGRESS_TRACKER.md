@@ -1,12 +1,18 @@
 # CXL Project progress tracker
 
-## Current FastX execution —2026-10-20
+## Current FastX results —2026-10-20
 
-**PILOTS_EXECUTED; PRIMARY_NINE_PENDING.** Owner-authorized SSH, pinned host key, module, DC/PT W-2024.09 license use and existing SAED32 library read are VERIFIED by actual commands. The original functional RTL/Spec/model/TB remains intact; source83cec17 was uploaded and all150 export checksums verified. No university assets copied.
+**PRIMARY_NINE_COMMANDS_COMPLETED; SETUP_MET_8_OF_9; ELECTRICAL_CLOSURE_OPEN.** All nine DC/PT W-2024.09 batches actually ran on FastX from clean flow/export commit `081f8a219911909bda8472ae4b257d3e6ed3122d`, with the same frozen25ns/SAED32 RVT TT/FO4/ForQA-top/compile-medium/single-core profile. Each batch exited0, with exact completion markers, mandatory reports and independently verified source/result hashes. This establishes completed measurements, not signoff acceptance.
 
-The complete25ns FCFS N4 `run.sh` pilot has real DC/PT exit0, matching markers and independently checked result hashes. Its cell area103009.393996 and PT worst setup+9.860374ns/hold+0.049066ns are measured.1118 capacitance/31 slew violations are OPEN;64 untested checks are constant-disabled, not silently accepted as full coverage. Main N16's20ns pilot also has no negative setup/hold paths. The common25ns/TT/FO4/ForQA-top/compile-medium/single-core measurement profile is frozen, with no claim of electrical closure. Nine comparative DC/PT measurements are pending; power is NOT_RUN and Algorithm-2 remains NOT_STARTED.
+FAI Main N16 has **32 setup violations**, worst PT setup **−0.870709ns**; all nine hold checks meet their constraints. FCFS N16's +0.000811ns setup margin is only about0.81ps and is not robust timing closure. Every case has OPEN PT max-capacitance findings; FCFS N4, Main N4 and Main N16 also have slew violations. DC/PT capacitance-report disagreement remains unresolved. The main N16 failure is preserved; the earlier20ns pilot is a separate mapping run and does not replace the failed25ns result. No constraints or library limits were waived.
 
-Native Opus5.5/high authored the runner and repairs; Codex independently reviewed/tested it. All36 infrastructure tests actually executed across Windows/WSL (28PASS+8 platform skips each; zero jointly skipped tests). These are infrastructure tests, not new RTL coverage. See [execution record](PPA_EXECUTION_2026-10-20.md) and [current status](STATUS.md). The dated17th-October NOT_VERIFIED/NOT_RUN statements below retain the earlier handoff history and are superseded where this section records actual commercial execution.
+Owner-authorized SSH, pinned host key, module, DC/PT license use and existing SAED32 library read/hash are VERIFIED by actual commands. No proprietary asset was downloaded. RTL/models/TB/frozen Spec are unchanged. Existing functional acceptance remains180/180 primary plus the recorded Main unit/stress/production runs; the36 Windows/WSL runner infrastructure tests are separate evidence.
+
+Native RTL Agent Team Opus5.5/high actually authored the runner and repairs before the owner changed future calls to medium. The subsequent native synthesis-reviewer hit HTTP429/session limit, exited1 and did not write a review; the explicitly authorized **GPT6.1 Sol/high** fallback completed the independent nine-case methodology review. Preserve the original failed invocation and fallback provenance. Power, commercial equivalence, physical implementation and multicorner signoff remain NOT_RUN; Algorithm-2 is NOT_STARTED.
+
+See [nine-case results and self-inspection links](PPA_RESULTS_2026-10-20.md), [machine-readable results](ppa/primary-20261020-v1.json), [execution and repair history](PPA_EXECUTION_2026-10-20.md), [methodology review](../reviews/phase-5-verify/FastX-PPA-methodology-review.md) and [frozen profile](../syn/profiles/saed32-rvt-tt-25ns-forqa-v1.json). Earlier dated handoff/pilot/quota statements below are historical and superseded where these results record actual execution.
+
+Next milestone: investigate the DC/PT electrical-rule discrepancy and Main N16 critical path under the shared framework, then review a common closure plan. Do not silently change RTL, add policy-specific stages or timing exceptions, relax library rules, or call these measurements accepted PPA. Any common flow revision requires new provenance and a fresh comparable nine-case sweep; supplementary Algorithm-2 remains separate.
 
 ## Functional acceptance and historical handoff —2026-10-17
 
@@ -32,7 +38,7 @@ Existing sole repository: `C:\Users\jay92\Documents\Coding Space\CXL\cxl-schedul
 | Shared architecture | ACCEPTED_FUNCTIONAL | Same FIFO/hold/timing; RR timestamp exclusion and FCFS/Main positive controls. |
 | Primary functional matrix | COMPLETE_180_OF_180 | FCFS60 + RR60 + Main60; repeated runs are not new configurations. |
 | Algorithm-2 supplement | NOT_STARTED | Separate, after the primary nine synthesis configurations. |
-| FastX access | NOT_VERIFIED | Connection/auth/library path and actual preflight pending. |
+| FastX access | VERIFIED_2026_10_20 | Actual pinned SSH, module/library hash and DC/PT command execution; supersedes initial handoff. |
 
 | Scope | Actual tests | Run ID |
 | --- | --- | --- |
@@ -53,19 +59,21 @@ Full stress30 covers N4/8/16 x W64/256 x seeds509..513,400,000/800,000 measured 
 
 Production3 runs each simulate20,000,000 actual non-reset measured cycles at W5,000,000:60million total and12 complete windows. No time skip, state deposit/preload or smaller-window substitute. All three N configurations verify closing-edge fire inclusion, S=sum(B), exact integer thresholds, Main class changes, held grants across boundaries and final drain/response conservation. B/S/index are23-bit and threshold operations unsigned32-bit. Per-cycle oracle, independent pin/history, full105-bit/source/order/hold checks remain active.
 
-## Nine primary synthesis configurations
+## Nine primary synthesis configurations — actual2026-10-20 results
+
+All entries have DC/PT command exit0. Timing labels below refer only to setup/hold; **electrical closure is OPEN for every entry, power NOT_RUN**.
 
 | Policy | N4 | N8 | N16 |
 | --- | --- | --- | --- |
-| FCFS | NOT_RUN | NOT_RUN | NOT_RUN |
-| RR quantum10 | NOT_RUN | NOT_RUN | NOT_RUN |
-| Main FAI W5,000,000;10/10 | NOT_RUN | NOT_RUN | NOT_RUN |
+| FCFS | MEASURED / TIMING_MET | MEASURED / TIMING_MET | MEASURED / TIMING_MET, setup only+0.000811ns |
+| RR quantum10 | MEASURED / TIMING_MET | MEASURED / TIMING_MET | MEASURED / TIMING_MET |
+| Main FAI W5,000,000;10/10 | MEASURED / TIMING_MET | MEASURED / TIMING_MET | MEASURED / SETUP_NOT_MET, −0.870709ns /32 checks |
 
 Algorithm-2 is NOT_STARTED, remains a separate approved interpretation, and follows the primary nine synthesis experiments. No IEEE PDF inspection or cycle-identical paper reproduction is claimed; Main four-state hysteresis and the shared one-output10/10 alternation follow the approved project specification. Multi-output/APR/optional extensions remain deferred.
 
-All nine FastX synthesis/STA/power/PPA configurations are NOT_RUN. SSH/tool/license access is NOT_VERIFIED; the registered-adder smoke is user-reported environment evidence only. Existing remote templates need reviewed N/policy parameter selection and a frozen pilot-derived common methodology before the sweep. Formal/CDC/SystemC/UVM, numerical coverage and RTL mutation campaigns are NOT_RUN/deferred, not PASS; prior14 model mutants do not establish RTL coverage. Strict Verilator checks passed; the earlier default Verible style conflicts remain separately recorded.
+Historical2026-10-17 handoff checkpoint (superseded by actual2026-10-20 results above): all nine FastX synthesis/STA/power/PPA configurations were NOT_RUN. SSH/tool/license access was NOT_VERIFIED; the registered-adder smoke is user-reported environment evidence only. Existing remote templates need reviewed N/policy parameter selection and a frozen pilot-derived common methodology before the sweep. Formal/CDC/SystemC/UVM, numerical coverage and RTL mutation campaigns are NOT_RUN/deferred, not PASS; prior14 model mutants do not establish RTL coverage. Strict Verilator checks passed; the earlier default Verible style conflicts remain separately recorded.
 
-Next milestone: the owner runs the manual FastX preflight/pilot, freezes one common PPA profile and then runs the nine DC/PT configurations. Use the exported source snapshot and FASTX_HANDOFF.md; the manual parameter-selection instructions are not yet validated on the host. Required there: working FastX login/tool licenses, a writable project directory, the existing absolute SAED32 RVT `.db` path/permission and pilot-derived constraints. SSH hostname/authentication/host key are needed only if the optional remote automation route is chosen; sharing SSH access with Codex is not required for this manual handoff. Do not copy proprietary assets. DC/PT W-2024.09, module `Synopsys_x86-64/2024`, SAED32 RVT `saed32rvt_tt0p78v25c.db` remain the user-reported target environment.
+Historical2026-10-17 next step (completed by the2026-10-20 execution above): the owner runs the manual FastX preflight/pilot, freezes one common PPA profile and then runs the nine DC/PT configurations. Use the exported source snapshot and FASTX_HANDOFF.md; the manual parameter-selection instructions are not yet validated on the host. Required there: working FastX login/tool licenses, a writable project directory, the existing absolute SAED32 RVT `.db` path/permission and pilot-derived constraints. SSH hostname/authentication/host key are needed only if the optional remote automation route is chosen; sharing SSH access with Codex is not required for this manual handoff. Do not copy proprietary assets. DC/PT W-2024.09, module `Synopsys_x86-64/2024`, SAED32 RVT `saed32rvt_tt0p78v25c.db` remain the user-reported target environment.
 
 Parameter plumbing, source lists and constraint proposals are engineering work; final shared clock/uncertainty/I/O/load/transition/effort/wire-load/reporting and power assumptions must be recorded from the real pilot. No new correctness-critical architecture choice or fresh Spec approval is currently needed. Do not start the supplementary Algorithm-2 implementation or claim mapped policy overhead before actual synthesis.
 

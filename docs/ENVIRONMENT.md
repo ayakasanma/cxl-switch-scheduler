@@ -1,6 +1,6 @@
 # Environment audit — 2026-10-13
 
-Current FastX follow-up2026-10-20: owner-authorized, strictly pinned SSH access is VERIFIED; module `Synopsys_x86-64/2024`, actual DC/PT W-2024.09 execution and the existing SAED32 RVT library read/hash are VERIFIED. Scheduler DC/PT pilots and the complete25ns FCFS N4 wrapper run executed; electrical-rule findings remain open. All earlier initial-audit pending-access/no-RTL statements below are historical, not the current project status. See [actual evidence](PPA_EXECUTION_2026-10-20.md) and [STATUS](STATUS.md). The original local/WSL setup and sole repository are preserved; no proprietary asset was copied locally.
+Current FastX follow-up2026-10-20: owner-authorized, strictly pinned SSH access, module `Synopsys_x86-64/2024`, actual DC/PT W-2024.09 license use and existing SAED32 RVT library read/hash are VERIFIED. All nine scheduler DC/PT measurements completed under one frozen25ns profile:8/9 setup MET,9/9 hold MET; Main N16 has32 setup violations, worst−0.870709ns. Electrical closure remains OPEN in all nine; power is NOT_RUN. See [actual results](PPA_RESULTS_2026-10-20.md), [execution history](PPA_EXECUTION_2026-10-20.md) and [STATUS](STATUS.md). Initial pending-access/no-RTL statements below are historical. The sole repository and local/WSL setup are preserved; no proprietary asset was copied locally.
 
 ## Current follow-up
 

@@ -1,8 +1,8 @@
-# PPA runner preparation (DC/PT) — pilot-ready candidate
+# PPA runner (DC/PT) — executed nine-case measurement flow
 
 Independent Codex orchestration review added an explicit common `set_host_options -max_cores 1` in the DC flow and its test stub after native revision3 completed. This preserves the pilot's single-core methodology for every policy/N instead of inheriting site defaults. The applied profile report records the limit; no RTL or timing-constraint change.
 
-Status 2026-10-20: **FULL_WRAPPER_PILOT_EXECUTED; ELECTRICAL_RULES_OPEN.** The common measurement profile is frozen in `syn/profiles/saed32-rvt-tt-25ns-forqa-v1.json`; see [actual execution record](../PPA_EXECUTION_2026-10-20.md). Freezing measurement assumptions does not accept the outstanding electrical-rule violations or claim signoff.
+Status 2026-10-20: **PRIMARY_NINE_COMMANDS_COMPLETED; SETUP_MET_8_OF_9; ELECTRICAL_RULES_OPEN.** All nine exported from clean flow commit081f8a2 actually completed DC/PT; Main N16 has32 setup violations, worst−0.870709ns, and all nine hold results meet constraints. All cases retain OPEN capacitance findings. See [actual nine-case results](../PPA_RESULTS_2026-10-20.md) and [independent methodology review](../../reviews/phase-5-verify/FastX-PPA-methodology-review.md). The preparation/repair checkpoints below preserve history; their pending-execution statements are superseded by this final result. The common measurement profile is frozen in `syn/profiles/saed32-rvt-tt-25ns-forqa-v1.json`; see [actual execution record](../PPA_EXECUTION_2026-10-20.md). Freezing measurement assumptions does not accept the outstanding electrical-rule violations or claim signoff.
 
 - These files prepare one self-contained Design Compiler / PrimeTime run per configuration.
 - Revision 1 was uploaded and run once by Codex on FastX. It stopped at `RUN_FAILURE [tools]: dc_shell -version failed`; that evidence is preserved, unchanged, in `artifacts/fastx/runner-probe-fcfs-n4-failure-a/`.
@@ -16,7 +16,7 @@ Status 2026-10-20: **FULL_WRAPPER_PILOT_EXECUTED; ELECTRICAL_RULES_OPEN.** The c
   - PT coverage was 0 violated / 64 untested (constant-disabled).
   - This validates Tcl syntax and units on the host. It does not validate the `-f` wrapper path, the revision 3 changes or the formal nine.
 - The final revision3 plus explicit common DC core limit ran through `run.sh` on FastX: both actual batches exited0, exact markers and every result hash checked, with positive worst-path reports. FCFS N4 at25ns has cell area103009.393996, PT worst setup slack+9.860374ns and hold+0.049066ns. Evidence: `artifacts/fastx/runner-syn-fcfs-n4-wrapper-c/`. Electrical-rule findings remain open.
-- Nine common-profile measurements are the next execution step; power remains NOT_RUN. Codex independently reran all36 infrastructure tests after the core-limit addition: Windows28PASS/8 platform skips, WSL28PASS/8 platform skips, with every unique test actually executed in at least one environment and no jointly skipped tests.
+- Nine common-profile measurements have completed; timing/electrical findings are preserved and power remains NOT_RUN. Codex independently reran all36 infrastructure tests after the core-limit addition: Windows28PASS/8 platform skips, WSL28PASS/8 platform skips, with every unique test actually executed in at least one environment and no jointly skipped tests.
 - Source basis: HEAD `83cec17`, frozen Spec `1af80967`, accepted RTL `cefbbb0`/`3006b23`. RTL, models, testbenches, Spec and the existing `remote_eda.py`, `syn/dc.tcl`, `sta/pt.tcl` and guides are unchanged.
 
 | File | Role |
@@ -48,7 +48,7 @@ Payload contents: the seven sources exactly as listed by `rtl/filelist_switch.f`
 
 Attribution: RTL, filelist and approval must byte-match their `HEAD` blobs or preparation stops. Flow scripts are exported as-is and recorded with `matches_head`; while they are uncommitted, the manifest shows `false` and the summary lists them under `uncommitted_flow_files`. The manifest also records HEAD, its commit time, `git status --porcelain`, per-file SHA256/git blob, the generator SHA256, profile hashes and `content_bundled: false` for the library. Only allowlisted text types are bundled; `.db/.lib/.so/.lic`, hidden, `.git`, symlinked, junctioned or out-of-workspace paths are refused.
 
-## 3. Executing on the EDA host (Codex/owner; not done here)
+## 3. Executing on the EDA host (actually completed by Codex for all nine)
 
 ```bash
 sha256sum -c payload.tar.sha256
@@ -161,7 +161,7 @@ PT then:
 
 Hold is reported but not fixed (no `set_fix_hold`), and clocks are ideal, pre-layout, under the common wire-load assumption. The runner adds no extra compile pass, design-rule-only incremental compile or constraint beyond the profile.
 
-## 7. W-2024.09 facts behind revision 2, and what is still unconfirmed
+## 7. W-2024.09 revision2 facts and historical pre-execution questions
 
 **Observed on FastX.** These come from Codex's runs (reported by Codex, or read by me in `artifacts/fastx/pilot-fcfs-n4-pt-20261020a/reports/` and `design-rule-20261020a/reports/`):
 
@@ -188,7 +188,7 @@ Hold is reported but not fixed (no `set_fix_hold`), and clocks are ideal, pre-la
 
 None of this is adopted methodology; the profile, clock and sweep decisions belong to Codex. The runner only reports these facts with six digits. It neither fails nor waives on them, and it does not add a design-rule pass.
 
-**Still unconfirmed for this runner.** Check these in its first real logs; a failure stops with preserved logs, and a check must never be weakened to make a run pass.
+**Historical pre-execution checklist, now exercised in actual final nine-case logs.** The final wrapper and independent audit confirmed the items below, including actual units, marker/error scans, structure, coverage and populated met/violated timing reports. Their validity does not waive the measured setup/electrical failures. A future failure still stops with preserved logs; checks must not be weakened to make a run pass.
 
 1. The exact `-version` banner text matches the identity/release rule in §3, step 3. Codex holds the real banner in the preserved failed-probe logs.
 2. Inside `redirect -variable`:
@@ -256,11 +256,8 @@ Also checked: `bash -n` on generated probe/syn `run.sh` and Tcl `info complete` 
 
 None of these local tests is evidence of Synopsys execution, library facts, timing, area or power. Those come only from Codex's real FastX runs.
 
-## 9. Next steps (Codex/owner)
+## 9. Completed execution and next milestone
 
-1. Optionally commit the four flow files so that manifests attribute them to a commit; until then they show `matches_head: false`.
-2. Prepare a new revision 3 bundle and rerun the N4 FCFS probe (and optionally N16 Main) through `run.sh`. Revision 1 and 2 bundles are superseded.
-3. Write a `PILOT` profile from its reports and run one syn pilot.
-4. Review the logs and reports, then mark the profile `FROZEN` (new hash) and prepare and run all nine.
+The four flow files plus frozen profile were committed at081f8a2; all final bundle manifests attribute the clean exported files to that commit. The revision3/full-wrapper pilot and the nine-case sweep have actually executed. Do not repeat those completed steps without a new flow/source change or unresolved evidence issue.
 
-Stop on the first failure; do not add a timing exception or blackbox, or vary the profile per policy or N.
+Preserve the measured Main N16 setup failure and all9 electrical findings. Investigate the DC/PT capacitance discrepancy and the Main classification path before proposing a common closure iteration. A revised profile/flow requires a new identifier/hash and the same methodology for all nine; retain this baseline for comparison. Do not add timing exceptions, blackbox storage, vary effort per policy, relax library rules or silently insert stages. Power and supplementary Algorithm-2 remain separate incomplete work.
