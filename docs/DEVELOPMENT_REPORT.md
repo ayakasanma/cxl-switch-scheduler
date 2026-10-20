@@ -142,6 +142,23 @@ Codex審查發現新腳本預設baseline=HEAD，未來commit後可能讓新舊�
 
 修正後獨立run `20261020T165753Z_1026`：同樣21組、81,108,288向量ALL_PASS，程序exit0；script hash `d3aad33f9c7e36bd90b0c6a16ea8a6ae00eec6dd239f46010a414afa78328515`。提交d82f1b5後，以HEAD明確指定相同來源，確實exit2並顯示`refusing identical DUT and baseline sources`；不是意外零向量PASS。此腳本以Git executable mode100755保存。獨立[RTL／共同架構審查](../reviews/phase-4-rtl/codex-comparator-review.md)未發現新增架構衝突。Native74個assistant response records均為Opus5.5，最終result success、無permission denial；原本prompt／diff／logs完整保留。
 
+### 本輪主要／長時間回歸追蹤
+
+| Scope | 狀態／實際結果 | Run ID |
+| --- | --- | --- |
+| M3-primary | 60/60 PASS，100,000 cycles/run；raw JUnit與full_scope核對通過；60筆summary run records與既有FCFS基線完全相同。 | `20261020T165716Z_534` |
+| M4-primary | 60/60 PASS；raw JUnit/full_scope通過；60筆run records與舊RR基線完全相同。FCFS與RR共120個trace hashes均符合固定FCFS record。 | `20261020T170247Z_5075` |
+| Main stress | 30/30 PASS，18million trace cycles；raw JUnit/full_scope通過，每run四狀態／16轉換均出現。完整功能metrics與舊stress結果相同，僅主機wall-time、cycles/s與RSS欄位有差異。 | `20261020T170825Z_8460` |
+| Main primary | RUNNING。 | 以batch stages.tsv最終完成紀錄為準。 |
+| Main production | 排程中，NOT_RUN。 | 同上。 |
+| M1／M2／M4／M4-q1 | 排程中，NOT_RUN for candidate。 | 同上。 |
+
+本輪Main16本地export已準備（尚未上傳／執行）：乾淨來源`b257ee8d878b94c14fb7ad78d03ff0ddb2ee7ee6`，payload SHA256 `f122192ee6ca7f4d9cc5d0f86f7325a7bb3377c86ebf87d5c334e9df31771093`，相同cap075 canonical profile `51a518e98d01ffd5788ee73ab4e39951e680411f494294c59da52bd4cb98fe6f`。位置：ignored `artifacts/ppa-prep/comparator-cap075-main-n16-20261021a/`。初次指定不存在parent及非artifacts輸出位置被既有guard拒絕，改用允許目錄後exit0；沒有因此變更guard。這是可重現payload，不是合成結果。
+
+2026-10-21已依原批准host key重新登入FastX，唯讀preflight exit0：backend `fastx4-23.ews.illinois.edu`，DC/PT均為W-2024.09既有路徑，library雜湊仍為844d4474…，home/cxl所在檔案系統空間足夠。原始log `.setup-logs/fastx-20261020/remote/170852-comparator-readonly-preflight.*`（延用既有helper目錄，不代表執行日期為20日）。未下載library，尚未合成新RTL；task SSH master完成後須關閉，未保存憑證。
+
+續接時實際觀察到中斷：原batch於2026-10-21 01:25:53 Asia/Taipei收到SIGHUP，exit129；WSL其後重啟，無殘留模擬／SSH master。已完成的M3-primary、M4-primary、M5-stress保留有效；Main primary run20261020T172119Z_10354僅部分完成，原summary停留RUNNING但程序已不存在，**NOT_ACCEPTED_INCOMPLETE**，不是完整PASS，也不是RTL功能失敗。原始log／summary不覆寫，另記interruption JSON。以`.setup-logs/implementation/comparator-20261021/regression-resume1/`重跑完整Main primary及後續階段，不重跑前三個已完成scope。尚未合成候選。
+
 ## 8. 總報告撰寫規則與尚缺工作
 
 本檔按「原始baseline／改動候選／新量測」區分版本。總報告比較表必須使用同一已審查共同methodology，不能把舊medium九組、high pilot與cap075兩組混成同一公平比較。政策subtree與完整switch差值分開；完整差值含metadata與mapping context，不能稱純selector cost。
