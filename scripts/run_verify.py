@@ -122,12 +122,13 @@ _FIFO_DEFAULTS = {"DEPTH": 16, "DESC_W": 105, "TS_W": 32}
 _M1_SEEDS = [509, 510, 511, 512, 513]
 _GENERATED = "Vtop*.h"
 # Pinned pytest counts. refc/tests = 54 (FIFO/common/FCFS models) + 39 RR model tests (d09db33)
-# + 103 FAI Main model tests (M5, refc/tests/test_fai_main_model.py) = 196; a different count
+# + 103 FAI Main model tests (M5, refc/tests/test_fai_main_model.py) = 196, + 45 FAI Algorithm-2
+# model tests (M6, refc/tests/test_fai_alg2_model.py; actual collection) = 241; a different count
 # (e.g. silently uncollected RR or FAI tests) FAILS. sim/common/tests = 23 (input hold, traffic
 # trace, tag responses; d09db33) + 16 M5 tests of the pure-Python FAI stress/production stimulus and
 # streaming-statistics helpers (sim/common/tests/test_fai_stream.py) = 39. Every milestone that runs
 # the full sim/common/tests collection (M3, M4, M5) pins this actual total.
-_REFC_EXPECT_TESTS = 196
+_REFC_EXPECT_TESTS = 241
 _TB_UTILS_EXPECT_TESTS = 39
 
 # ----- M2 ---------------------------------------------------------------------------------------
@@ -154,19 +155,20 @@ _HOLD_DEFAULTS = {"DESC_W": 105}
 _HOLD_EXPECT_TESTS = 7
 _POLICY_NAMES = ["POLICY_FCFS", "POLICY_RR", "POLICY_FAI_MAIN", "POLICY_FAI_ALG2"]
 # M3: POLICY_FCFS (0) is implemented; M4: POLICY_RR (1) is implemented; M5: POLICY_FAI_MAIN (2)
-# is implemented. All three get STRICT POSITIVE lint in every milestone that lints several
-# switch_top policies (M2, M3, M4, M5). Only the supplementary Algorithm-2 interpretation (spec
-# 8.6) is still unimplemented and remains an explicit negative elaboration check in every such
-# milestone (1 policy x N4/8/16 = 3 XREJECT).
-_UNIMPLEMENTED_POLICIES = [(3, "POLICY_FAI_ALG2")]
+# is implemented; M6: the supplementary POLICY_FAI_ALG2 (3, spec 8.6) is implemented. All four
+# encodings of cxl_sched_pkg::policy_e therefore elaborate. Until M6 every milestone that linted
+# several switch_top policies (M2..M5) carried 3 XREJECT for the then-unimplemented POLICY=3; since
+# M6 that stale rejection is REPLACED by the strict rejection of the first value outside policy_e,
+# POLICY=4 (switch_top default branch: "is not a cxl_sched_pkg::policy_e encoding"), again at
+# N4/8/16 = 3 XREJECT with exact diagnostics. POLICY=3 now gets strict positive lint/probes in M6.
+_UNKNOWN_POLICIES = [4]
 # Pins of the absent policy-slot part B of switch_top: exactly these signals, and nothing else, are
 # reported undriven / unused while the selected policy branch is an intentional $fatal. Since M3
-# the arrival timestamp (policy-slot part A) is always driven (counter for FCFS/FAI, '0 for RR),
-# so arrival_ts is no longer undriven. The ALG2 branch elaborates only its $fatal, so this set is
-# unchanged by the RR and FAI Main branches (M4 re-derived it from the actual Verilator output of
-# the six FAI configurations; M5 re-derived it from the actual output of the three ALG2
-# configurations N4/8/16 with the FAI Main branch present: identical, 1 USERFATAL + these 3
-# undriven + these 6 unused, "Exiting due to 10 warning(s)").
+# the arrival timestamp (policy-slot part A) is always driven (counter for FCFS/FAI, '0 for RR and
+# unknown encodings), so arrival_ts is no longer undriven. M4/M5 derived this set from the actual
+# Verilator output of the then-$fatal POLICY=3 branch; M6 re-derived it from the actual output of
+# POLICY=4 N4/8/16 (TS_EN=0, default branch) with both FAI branches present: identical, 1 USERFATAL
+# + these 3 undriven + these 6 unused, "Exiting due to 10 warning(s)".
 _SLOT_UNDRIVEN = ["cand_valid", "cand_source", "cand_ctx"]
 _SLOT_UNUSED = ["head_ts", "fifo_count", "push", "grant_ctx", "grant_held", "fire"]
 _SWITCH_FILELIST = "rtl/filelist_switch.f"
@@ -191,13 +193,13 @@ def _fixture_lint(params: dict) -> dict:
     }
 
 
-def _switch_reject(n_src: int, policy: int, policy_name: str) -> dict:
+def _switch_reject(n_src: int, policy: int) -> dict:
     return {
         "name": f"switch_top_n{n_src}_policy{policy}",
         "top": "switch_top",
         "filelist": _SWITCH_FILELIST,
         "params": {"N_SRC": n_src, "POLICY": policy},
-        "expect_message": f"switch_top: policy {policy_name} (POLICY={policy}) is not implemented",
+        "expect_message": f"switch_top: POLICY={policy} is not a cxl_sched_pkg::policy_e encoding",
         "allowed_undriven": _SLOT_UNDRIVEN,
         "allowed_unused": _SLOT_UNUSED,
         # exact sets: every declared consequence must actually be reported, once
@@ -207,7 +209,7 @@ def _switch_reject(n_src: int, policy: int, policy_name: str) -> dict:
 
 
 def _switch_rejects() -> List[dict]:
-    return [_switch_reject(n, policy, pname) for n in (4, 8, 16) for policy, pname in _UNIMPLEMENTED_POLICIES]
+    return [_switch_reject(n, policy) for n in (4, 8, 16) for policy in _UNKNOWN_POLICIES]
 
 
 def _switch_fcfs_lint(n_src: int) -> dict:
@@ -700,6 +702,165 @@ def _fai_lints_all() -> List[dict]:
     )
 
 
+# ----- M6 ---------------------------------------------------------------------------------------
+# Supplementary FAI Algorithm-2 (POLICY=3, spec 8.6, docs/phase-3-uarch/fai_alg2.md): the same
+# cxl_fai_main_sched with INTERP=1 in switch_top gen_policy_fai_alg2. Initial supplementary scope
+# is N4 (spec 8.5/8.6): directed + short random cocotb at the stress windows W64/W256 x seeds
+# 509..513, plus a production-parameter SMOKE (RTL default W=5,000,000, no window closes). N8/16
+# get strict positive lint and structural probes only (no supplementary experiments).
+_M6_SEEDS = [509, 510, 511, 512, 513]
+_M6_ALG2_EXPECT_TESTS = 16
+_M6_SMOKE_SEED = 509
+_M6_SMOKE_CYCLES = 20000
+_FAI_INTERP_ALG2 = 1
+
+
+def _switch_fai_alg2_lint(n_src: int, fai_w: Optional[int] = None) -> dict:
+    """switch_top POLICY=3. ``fai_w`` None = the RTL default FAI_W (5,000,000, production)."""
+    params = {"N_SRC": n_src, "POLICY": 3}
+    if fai_w is not None:
+        params["FAI_W"] = fai_w
+    return {
+        "name": f"switch_top_n{n_src}_fai_alg2" + ("" if fai_w is None else f"_w{fai_w}"),
+        "top": "switch_top",
+        "filelist": _SWITCH_FILELIST,
+        "params": params,
+    }
+
+
+def _fai_sched_alg2_lint(n_src: int, window: int) -> dict:
+    return {
+        "name": f"cxl_fai_main_sched_alg2_n{n_src}_w{window}",
+        "top": "cxl_fai_main_sched",
+        "filelist": "rtl/filelist_common.f",
+        "params": {"N_SRC": n_src, "W": window, "INTERP": _FAI_INTERP_ALG2},
+    }
+
+
+def _fai_alg2_lints_all() -> List[dict]:
+    return (
+        [_switch_fai_alg2_lint(n, w) for w in _FAI_W_STRESS for n in (4, 8, 16)]
+        + [_switch_fai_alg2_lint(n) for n in (4, 8, 16)]
+        + [_fai_sched_alg2_lint(n, w) for w in _FAI_W_STRESS + [_FAI_W_PRODUCTION] for n in (4, 8, 16)]
+    )
+
+
+def _fai_interp_reject() -> dict:
+    """cxl_fai_main_sched with an unsupported interpretation selector: rejected for that reason only
+    (standalone block, no other consequence: exactly 1 USERFATAL, nothing undriven / unused)."""
+    return {
+        "name": "cxl_fai_main_sched_interp2",
+        "top": "cxl_fai_main_sched",
+        "filelist": "rtl/filelist_common.f",
+        "params": {"INTERP": 2},
+        "expect_message": "cxl_fai_main_sched: INTERP=2 is not supported (0 Main, 1 Algorithm-2)",
+        "allowed_undriven": [],
+        "allowed_unused": [],
+        "expect_undriven": [],
+        "expect_unused": [],
+    }
+
+
+def _switch_fai_alg2_elab_checks() -> List[dict]:
+    fai = "switch_top__DOT__gen_policy_fai_alg2__DOT__u_fai_sched__DOT__"
+    checks = [
+        {"glob": _GENERATED, "pattern": r"arrival_cnt_q", "expect": "present",
+         "why": "FAI_ALG2: the shared 32-bit arrival counter is in the Verilated model (spec 6)"},
+        {"glob": _GENERATED, "pattern": r"ts_mem_q", "expect": "present",
+         "why": "FAI_ALG2: per-entry arrival timestamp storage exists (spec 6, fai_alg2.md 1)"},
+        {"glob": _GENERATED, "pattern": fai + r"u_fcfs_sel", "expect": "present",
+         "why": "FAI_ALG2: the shared oldest-head selector is instantiated inside the FAI block"},
+        {"glob": _GENERATED, "pattern": r"gen_policy_fai_main", "expect": "absent",
+         "why": "FAI_ALG2: separate selection, the Main branch is not elaborated"},
+        {"glob": _GENERATED, "pattern": r"u_rr_sched", "expect": "absent", "why": "FAI_ALG2: no RR policy block"},
+        _held_ctx_check(5, "FAI_ALG2: the unchanged common hold controller carries the same 5-bit context"),
+    ]  # fmt: skip
+    for reg in ("cls_q", "idx_q", "b_q", "s_q", "turn_q", "used_q"):
+        checks.append(
+            {
+                "glob": _GENERATED,
+                "pattern": fai + reg + ";",
+                "expect": "present",
+                "why": f"FAI_ALG2 state register {reg} is in the Verilated model (fai_alg2.md 2)",
+            }
+        )
+    return checks
+
+
+def _switch_fai_alg2_probe(n_src: int) -> dict:
+    """FAI_ALG2 positive structural control (production default W): verilate only, no test."""
+    return {
+        "name": f"switch_top_fai_alg2_n{n_src}_metadata_control",
+        "top": "switch_top",
+        "filelist": _SWITCH_FILELIST,
+        "params": {"N_SRC": n_src, "POLICY": 3},
+        "elab_checks": _switch_fai_alg2_elab_checks(),
+    }
+
+
+def _switch_fai_alg2_cocotb(n_src: int, fai_w: int) -> dict:
+    return {
+        "name": f"switch_top_fai_alg2_w{fai_w}_n{n_src}",
+        "top": "switch_top",
+        "filelist": _SWITCH_FILELIST,
+        "params": {"N_SRC": n_src, "POLICY": 3, "FAI_W": fai_w},
+        "default_params": _SWITCH_DEFAULTS,
+        "test_dir": "sim/switch_top_fai_alg2",
+        "test_module": "test_switch_fai_alg2",
+        "seeds": _M6_SEEDS,
+        "env": {},
+        "expect_tests": _M6_ALG2_EXPECT_TESTS,
+        "elab_checks": _switch_fai_alg2_elab_checks(),
+        "artifacts": [
+            {"file": "fai_alg2_short_random.json", "required": True},
+            {"file": "fai_alg2_class_dynamics.json", "required": True},
+        ],
+    }
+
+
+def _switch_fai_alg2_smoke_cocotb(n_src: int) -> dict:
+    return {
+        "name": f"switch_top_fai_alg2_production_smoke_n{n_src}",
+        "top": "switch_top",
+        "filelist": _SWITCH_FILELIST,
+        # FAI_W is NOT passed with -G: the RTL default (5,000,000) is the configuration under test.
+        "params": {"N_SRC": n_src, "POLICY": 3},
+        "default_params": {**_SWITCH_DEFAULTS, "FAI_W": _FAI_W_PRODUCTION},
+        "test_dir": "sim/switch_top_fai_alg2",
+        "test_module": "test_switch_fai_alg2_production_smoke",
+        "seeds": [_M6_SMOKE_SEED],
+        "env": {"CXL_SMOKE_CYCLES": _M6_SMOKE_CYCLES},
+        "expect_tests": 1,
+        "elab_checks": _switch_fai_alg2_elab_checks(),
+        "artifacts": [{"file": "fai_alg2_production_smoke.json", "required": True}],
+    }
+
+
+# M6-compare: Main (POLICY=2) and Algorithm-2 (POLICY=3) replay the IDENTICAL intended class-dynamics
+# trace (fai_stream.make_fai_stress_trace, same seed / N / length / W) with every harness layer
+# active; scripts/compare_fai_interps.py then diffs the records (observations, no fairness claim).
+_COMPARE_CYCLES = {64: 64000, 256: 128000}  # 1,000 / 500 nominal windows
+_COMPARE_RECORD = "fai_compare_record.json"
+
+
+def _switch_fai_compare_cocotb(policy: int, fai_w: int) -> dict:
+    tag = {2: "main", 3: "alg2"}[policy]
+    return {
+        "name": f"switch_top_fai_compare_{tag}_w{fai_w}_n4",
+        "top": "switch_top",
+        "filelist": _SWITCH_FILELIST,
+        "params": {"N_SRC": 4, "POLICY": policy, "FAI_W": fai_w},
+        "default_params": _SWITCH_DEFAULTS,
+        "test_dir": "sim/switch_top_fai_alg2",
+        "test_module": "test_switch_fai_compare",
+        "seeds": _M6_SEEDS,
+        "env": {"CXL_COMPARE_CYCLES": _COMPARE_CYCLES[fai_w]},
+        "expect_tests": 1,
+        "elab_checks": _switch_fai_elab_checks() if policy == 2 else _switch_fai_alg2_elab_checks(),
+        "artifacts": [{"file": _COMPARE_RECORD, "required": True}],
+    }
+
+
 def _fixture_cocotb(params: dict) -> dict:
     ts_en = bool(params["TS_EN"])
     return {
@@ -838,8 +999,8 @@ MILESTONES: Dict[str, dict] = {
     "M2": {
         "description": "Common output hold controller + common FIFO integration (sim-only "
         "candidate-injection fixture); switch_top FCFS, RR and FAI_MAIN (production default "
-        "FAI_W) strict positive lint N4/8/16; only FAI_ALG2 (POLICY=3) rejected at elaboration "
-        "(3 XREJECT); refc pytest pinned at 196",
+        "FAI_W) strict positive lint N4/8/16; unknown POLICY=4 rejected at elaboration "
+        "(3 XREJECT; was POLICY=3 before M6); refc pytest pinned",
         "implemented": True,
         "lint": [_hold_lint(c) for c in _HOLD_CONFIGS]
         + [_fixture_lint(c) for c in _FIXTURE_CONFIGS]
@@ -856,8 +1017,8 @@ MILESTONES: Dict[str, dict] = {
     "M3": {
         "description": "FCFS policy: switch_top POLICY=0 + shared selector + independent Python "
         "model; directed + short random cocotb N4/8/16 (unit scope, seeds 509..513); RR and "
-        "FAI_MAIN strict positive lint controls, only FAI_ALG2 rejected (3 XREJECT); refc pytest "
-        "pinned at 196",
+        "FAI_MAIN strict positive lint controls, unknown POLICY=4 rejected (3 XREJECT; was POLICY=3 "
+        "before M6); refc pytest pinned",
         "implemented": True,
         "lint": [_switch_fcfs_lint(n) for n in (4, 8, 16)]
         + [_fcfs_sel_lint(n) for n in (4, 8, 16)]
@@ -893,8 +1054,8 @@ MILESTONES: Dict[str, dict] = {
         "description": "RR policy: switch_top POLICY=1 (cxl_rr_sched) + independent Python RR oracle; "
         "directed + short random cocotb N4/8/16 at the primary quantum 10 (RTL default; unit scope, "
         "seeds 509..513). Quantum 1 is the separate supplementary scope M4-q1. FCFS and FAI_MAIN "
-        "strict positive lint + structural probes, only FAI_ALG2 rejected (3 XREJECT); refc pytest "
-        "pinned at 196",
+        "strict positive lint + structural probes, unknown POLICY=4 rejected (3 XREJECT; was POLICY=3 "
+        "before M6); refc pytest pinned",
         "implemented": True,
         "lint": [_switch_rr_lint(n, q) for q in (_RR_QUANTUM_PRIMARY, _RR_QUANTUM_SUPP) for n in (4, 8, 16)]
         + [_rr_sched_lint(n, q) for q in (_RR_QUANTUM_PRIMARY, _RR_QUANTUM_SUPP) for n in (4, 8, 16)]
@@ -941,9 +1102,9 @@ MILESTONES: Dict[str, dict] = {
     "M5": {
         "description": "FAI-inspired Main policy (POLICY=2, cxl_fai_main_sched) UNIT scope: strict positive "
         "lint switch_top N4/8/16 x FAI_W 64/256/default 5,000,000 + standalone cxl_fai_main_sched + "
-        "FCFS/RR(q10,q1) lint controls; only FAI_ALG2 (POLICY=3) rejected (3 XREJECT); structural "
+        "FCFS/RR(q10,q1) lint controls; unknown POLICY=4 rejected (3 XREJECT; POLICY=3 before M6); structural "
         "probes (FAI metadata/state/5-bit context; FCFS and RR without FAI block, RR without "
-        "timestamps); refc pytest 196 + TB utils; 19-case cocotb test_switch_fai at N4/8/16 x stress "
+        "timestamps); refc pytest (pinned) + TB utils; 19-case cocotb test_switch_fai at N4/8/16 x stress "
         "W64/W256 (6 configs x seeds 509..513 = 30 jobs)",
         "implemented": True,
         "lint": _fai_lints_all()
@@ -1030,6 +1191,39 @@ MILESTONES: Dict[str, dict] = {
             "min_windows": _PRODUCTION_MIN_WINDOWS,
             "require_all_transitions": False,
         },
+    },
+    "M6": {
+        "description": "SUPPLEMENTARY FAI Algorithm-2 (POLICY=3, spec 8.6; cxl_fai_main_sched INTERP=1 in "
+        "gen_policy_fai_alg2) UNIT scope: strict positive lint switch_top FAI_ALG2 N4/8/16 x FAI_W "
+        "64/256/default 5,000,000 + standalone INTERP=1, all Main/FCFS/RR(q10,q1) lint controls; unknown "
+        "POLICY=4 rejected at N4/8/16 + INTERP=2 rejected (4 XREJECT); structural probes (FAI_ALG2 "
+        "metadata/state/5-bit context without Main block; unchanged Main/FCFS/RR probes); refc pytest + "
+        "TB utils; 16-case cocotb test_switch_fai_alg2 at N4 x stress W64/W256 (2 configs x seeds "
+        "509..513 = 10 jobs) + 1 production-parameter smoke N4 (default W, no closing)",
+        "implemented": True,
+        "lint": _fai_alg2_lints_all()
+        + _fai_lints_all()
+        + [_switch_fcfs_lint(n) for n in (4, 8, 16)]
+        + [_switch_rr_lint(n, q) for q in (None, _RR_QUANTUM_SUPP) for n in (4, 8, 16)],
+        "elab_reject": _switch_rejects() + [_fai_interp_reject()],
+        "elab_probe": [_switch_fai_alg2_probe(n) for n in (4, 8, 16)]
+        + [_switch_fai_probe(n) for n in (4, 8, 16)]
+        + [_switch_fcfs_probe_m5(n) for n in (4, 8, 16)]
+        + [_switch_rr_probe_m5(n) for n in (4, 8, 16)],
+        "pytest": [
+            {"name": "refc_models", "target": "refc/tests", "min_tests": 1, "expect_tests": _REFC_EXPECT_TESTS},
+            {"name": "tb_trace_utils", "target": "sim/common/tests", "min_tests": 1, "expect_tests": _TB_UTILS_EXPECT_TESTS},
+        ],
+        "cocotb": [_switch_fai_alg2_cocotb(4, w) for w in _FAI_W_STRESS] + [_switch_fai_alg2_smoke_cocotb(4)],
+    },
+    "M6-compare": {
+        "description": "SUPPLEMENTARY Main vs Algorithm-2 behavior RECORDS: switch_top POLICY=2 and POLICY=3, "
+        f"N4 x FAI_W 64 / 256 x seeds {_M6_SEEDS[0]}..{_M6_SEEDS[-1]} (20 runs), identical intended "
+        f"class-dynamics traces of {_COMPARE_CYCLES[64]:,} / {_COMPARE_CYCLES[256]:,} cycles, every cycle "
+        "checked by all harness layers; diff with scripts/compare_fai_interps.py (observations only)",
+        "implemented": True,
+        "lint": [_switch_fai_lint(4, w) for w in _FAI_W_STRESS] + [_switch_fai_alg2_lint(4, w) for w in _FAI_W_STRESS],
+        "cocotb": [_switch_fai_compare_cocotb(p, w) for p in (2, 3) for w in _FAI_W_STRESS],
     },
 }
 

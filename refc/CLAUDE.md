@@ -1,6 +1,6 @@
 # C Reference Model
 
-Project override: approved Spec v1.0 requires independent Python cycle-level models. Independent FIFO/common/FCFS/RR/Main FAI models are implemented and functionally verified in cxl_model/; Algorithm-2 remains NOT_STARTED. Current evidence and limits are in ../docs/STATUS.md and ../docs/phase-5-verification/M5-results.md. C11/DPI-C conventions below remain inactive imported examples. Preserve serial Claude authorship and real WSL verification; no SystemC installation is required.
+Project override: approved Spec v1.0 requires independent Python cycle-level models. Independent FIFO/common/FCFS/RR/Main FAI models are implemented and functionally verified in cxl_model/; Algorithm-2 has a separate abstract model and accepted N4 directed/behavior scope; full production-window verification remains pending. Current evidence and limits are in ../docs/STATUS.md and ../docs/phase-5-verification/M5-results.md. C11/DPI-C conventions below remain inactive imported examples. Preserve serial Claude authorship and real WSL verification; no SystemC installation is required.
 
 ## Standards
 

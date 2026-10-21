@@ -1,4 +1,10 @@
-"""Cycle-exact cocotb harness for switch_top with POLICY=2 (FAI-inspired Main), milestone M5.
+"""Cycle-exact cocotb harness for switch_top with POLICY=2 (FAI-inspired Main), milestone M5, and,
+through the explicit interpretation selector ``FAI_INTERPS`` (M6), POLICY=3 (supplementary FAI
+Algorithm-2, spec 8.6). The selector chooses only the oracle class (``FaiMainSwitchModel`` /
+``FaiAlg2SwitchModel``), the layer-2 transition table (literal spec 8.2 / spec 8.6, both typed in
+this file), the effective-class map, the cls_q decode, the reset state and the switch_top generate
+scope (gen_policy_fai_main / gen_policy_fai_alg2). Every other rule below is shared and unchanged.
+Where the text below says "spec 8.2", "H" or "Main", read the selected interpretation for POLICY=3.
 
 DUT pins (spec 3): clk, rst_n, i_in_valid[N], o_in_ready[N], i_in_desc[N*105], o_out_valid,
 i_out_ready, o_out_desc[105], o_out_source[clog2 N]. Internal state is observed READ-ONLY through
@@ -97,11 +103,12 @@ from switch_fcfs_tb import (  # noqa: F401  (re-exported for the FAI tests)
 )
 
 import cocotb
-from cxl_model import FaiMainSwitchModel, FcfsSwitchModel, ctx_to_hw
+from cxl_model import FaiAlg2SwitchModel, FaiMainSwitchModel, FcfsSwitchModel, ctx_to_hw
 from input_hold import InputHoldChecker
 from tag_response import TagResponder
 
 POLICY_FAI_MAIN = 2
+POLICY_FAI_ALG2 = 3
 SUPPORTED_W = (64, 256, 5_000_000)  # spec 8.1/8.5: production + the two stress windows
 
 # ----- layer-2 definitions, written from the spec (NOT imported from refc) -----------------------
@@ -122,6 +129,45 @@ CLS_CODE = {"H": 0b00, "L": 0b01, "B_H": 0b10, "B_L": 0b11}
 CODE_CLS = {v: k for k, v in CLS_CODE.items()}
 STATES = ("H", "B_H", "L", "B_L")
 EVIDENCE = ("UP", "DOWN", "KEEP", "S0")
+
+# Spec 8.6 Algorithm-2 table (M6), transcribed literally here, NOT imported from refc: stable High /
+# stable Low, or Buffer with stored target p serviced immediately in p. "KEEP / zero-service
+# window" is one column, so S0 maps like KEEP (no cancellation).
+SPEC_8_6 = {
+    "STABLE_HIGH": {"UP": "STABLE_HIGH", "DOWN": "BUFFER_P_LOW", "KEEP": "STABLE_HIGH", "S0": "STABLE_HIGH"},
+    "STABLE_LOW": {"UP": "BUFFER_P_HIGH", "DOWN": "STABLE_LOW", "KEEP": "STABLE_LOW", "S0": "STABLE_LOW"},
+    "BUFFER_P_HIGH": {"UP": "STABLE_HIGH", "DOWN": "STABLE_LOW", "KEEP": "BUFFER_P_HIGH", "S0": "BUFFER_P_HIGH"},
+    "BUFFER_P_LOW": {"UP": "STABLE_HIGH", "DOWN": "STABLE_LOW", "KEEP": "BUFFER_P_LOW", "S0": "BUFFER_P_LOW"},
+}
+ALG2_EFFECTIVE = {"STABLE_HIGH": HIGH, "STABLE_LOW": LOW, "BUFFER_P_HIGH": HIGH, "BUFFER_P_LOW": LOW}
+# RTL-facing fact (fai_alg2.md 2): same 2-bit register, bit0 = effective class = target p, bit1 = Buffer.
+ALG2_CLS_CODE = {"STABLE_HIGH": 0b00, "STABLE_LOW": 0b01, "BUFFER_P_HIGH": 0b10, "BUFFER_P_LOW": 0b11}
+ALG2_STATES = ("STABLE_HIGH", "BUFFER_P_LOW", "STABLE_LOW", "BUFFER_P_HIGH")
+
+
+@dataclass(frozen=True)
+class FaiInterp:
+    """Explicit interpretation selector of the harness (POLICY 2 = Main, 3 = Algorithm-2). Everything
+    else in the harness (pins, scoreboard, hold, window/B/S/evidence, visit tracker) is shared."""
+
+    policy: int
+    name: str
+    scope: str  # generate block of switch_top that holds u_fai_sched
+    model_cls: type
+    table: Dict[str, Dict[str, str]]
+    effective: Dict[str, str]
+    code_cls: Dict[int, str]
+    states: Tuple[str, ...]
+    reset_state: str
+
+
+FAI_INTERPS = {
+    POLICY_FAI_MAIN: FaiInterp(POLICY_FAI_MAIN, "FAI_MAIN", "gen_policy_fai_main", FaiMainSwitchModel, SPEC_8_2,
+                               EFFECTIVE, CODE_CLS, STATES, "H"),
+    POLICY_FAI_ALG2: FaiInterp(POLICY_FAI_ALG2, "FAI_ALG2", "gen_policy_fai_alg2", FaiAlg2SwitchModel, SPEC_8_6,
+                               ALG2_EFFECTIVE, {v: k for k, v in ALG2_CLS_CODE.items()}, ALG2_STATES,
+                               "STABLE_HIGH"),
+}  # fmt: skip
 
 
 def spec_evidence(n_src: int, b: int, s: int) -> str:
@@ -209,8 +255,8 @@ class ObsFai:
     edge: object = None
 
 
-def _transitions() -> Dict[str, int]:
-    return {f"{s}/{e}": 0 for s in STATES for e in EVIDENCE}
+def _transitions(states: Tuple[str, ...] = STATES) -> Dict[str, int]:
+    return {f"{s}/{e}": 0 for s in states for e in EVIDENCE}
 
 
 @dataclass
@@ -324,16 +370,19 @@ class SwitchFaiTb:
         self.depth = param_from_env("DEPTH")
         self.desc_w = param_from_env("DESC_W")
         self.ts_w = param_from_env("TS_W")
-        if self.policy != POLICY_FAI_MAIN:
-            raise RuntimeError(f"this harness verifies POLICY=2 (FAI Main), built with POLICY={self.policy}")
+        if self.policy not in FAI_INTERPS:
+            raise RuntimeError(
+                f"this harness verifies POLICY=2 (FAI Main) or 3 (FAI Algorithm-2), built with POLICY={self.policy}"
+            )
+        self.interp = FAI_INTERPS[self.policy]
         if self.w not in SUPPORTED_W:
             raise RuntimeError(f"FAI_W={self.w}: only {SUPPORTED_W} are approved")
         self.src_w = (self.n - 1).bit_length()
         self.all_src = (1 << self.n) - 1
         self.idx_w = (self.w - 1).bit_length()  # ceil(log2 W)
         self.bs_w = self.w.bit_length()  # ceil(log2(W+1))
-        self.model = FaiMainSwitchModel(self.n, self.w, self.depth, self.desc_w, self.ts_w)
-        self.cov = CoverageFai()
+        self.model = self.interp.model_cls(self.n, self.w, self.depth, self.desc_w, self.ts_w)
+        self.cov = self._new_cov()
         self.cycle_no = 0
         self.epoch = 0  # pin-level TB epoch, +1 per reset edge
         self.sb: List[Deque[SbEntry]] = [deque() for _ in range(self.n)]
@@ -358,7 +407,7 @@ class SwitchFaiTb:
         self.fcfs_checked = 0
         self._reset_trackers()
         # internal handles (read-only except the counter deposit)
-        fai = dut.gen_policy_fai_main.u_fai_sched
+        fai = getattr(dut, self.interp.scope).u_fai_sched
         self.h_cnt = dut.gen_arrival_ts.arrival_cnt_q
         self.h_head_valid = dut.head_valid
         self.h_head_desc = dut.head_desc
@@ -386,9 +435,12 @@ class SwitchFaiTb:
         self.h_class_live = fai.class_live
         self.h_visit_end = fai.visit_end
 
+    def _new_cov(self) -> CoverageFai:
+        return CoverageFai(transitions=_transitions(self.interp.states))
+
     def _reset_trackers(self) -> None:
         """Layer-2 policy trackers at their spec 5 / Q1 reset values."""
-        self.pin_cls: List[str] = ["H"] * self.n
+        self.pin_cls: List[str] = [self.interp.reset_state] * self.n
         self.pin_visit: Tuple[str, int] = (HIGH, 0)
         self.pin_edges = 0  # non-reset edges since the last reset edge (TB cycle count)
         self.pin_b: List[int] = [0] * self.n
@@ -468,7 +520,7 @@ class SwitchFaiTb:
         self.in_reset_run = True
         for _ in range(reset_cycles - 1):
             await self.cycle(push={h: (h + 1) * 0x1111 for h in range(self.n)}, out_ready=1, rst_n=0)
-        self.cov = CoverageFai()  # bring-up reset is not a covered reset event
+        self.cov = self._new_cov()  # bring-up reset is not a covered reset event
         self.in_reset_run = False
 
     # ----- one cycle -----------------------------------------------------------------------------
@@ -556,7 +608,7 @@ class SwitchFaiTb:
             i_grant_ctx=int(self.h_grant_ctx.value),
             i_held_ctx=int(self.h_held_ctx.value),
             i_counter=int(self.h_cnt.value),
-            i_cls=[CODE_CLS[(cls >> (2 * h)) & 3] for h in range(n)],
+            i_cls=[self.interp.code_cls[(cls >> (2 * h)) & 3] for h in range(n)],
             i_idx=int(self.h_idx.value),
             i_b=[(bq >> (h * bs)) & ((1 << bs) - 1) for h in range(n)],
             i_s=int(self.h_s.value),
@@ -765,7 +817,7 @@ class SwitchFaiTb:
             cov.reset_nonempty += int(any(occ))
             cov.reset_mid_window += int(self.pin_edges % self.w != 0)
             cov.reset_mid_visit += int(self.pin_visit[1] > 0)
-            cov.reset_non_h += int(any(c != "H" for c in self.pin_cls))
+            cov.reset_non_h += int(any(c != self.interp.reset_state for c in self.pin_cls))
             self._close_epoch()
             # Spec 5 / Q1: a reset edge restores every source to H, the High visit with no fires,
             # window index 0 and B = S = 0; reset edges are not window cycles.
@@ -789,7 +841,8 @@ class SwitchFaiTb:
         assert o.out_valid == int(any(occ)), f"{w}: o_out_valid={o.out_valid} with pin occupancy {occ}"
 
         nonempty = [h for h in range(n) if occ[h]]
-        eff = [EFFECTIVE[c] for c in self.pin_cls]  # class map of THIS cycle
+        effective = self.interp.effective
+        eff = [effective[c] for c in self.pin_cls]  # class map of THIS cycle
         cov.states_seen.update((h, c) for h, c in enumerate(self.pin_cls))
         offered: Optional[Tuple[str, int]] = None
         if prev[0] == "stall":
@@ -926,7 +979,7 @@ class SwitchFaiTb:
             o.s_close = self.pin_s
             o.evidence = [spec_evidence(n, b, self.pin_s) for b in self.pin_b]
             o.old_cls = list(self.pin_cls)
-            o.new_cls = [SPEC_8_2[c][ev] for c, ev in zip(self.pin_cls, o.evidence)]
+            o.new_cls = [self.interp.table[c][ev] for c, ev in zip(self.pin_cls, o.evidence)]
             cov.windows_closed += 1
             cov.closing_fire += o.fire
             for h in range(n):
@@ -934,16 +987,16 @@ class SwitchFaiTb:
                 cov.transitions[key] += 1
                 cov.transitions_seen.add((h, o.old_cls[h], o.evidence[h]))
                 cov.evidence[o.evidence[h]] += 1
-                cov.effective_changes += int(EFFECTIVE[o.old_cls[h]] != EFFECTIVE[o.new_cls[h]])
+                cov.effective_changes += int(effective[o.old_cls[h]] != effective[o.new_cls[h]])
             if o.out_valid and not o.out_ready:
                 src = o.out_source
-                cov.held_cls_change += int(EFFECTIVE[o.old_cls[src]] != EFFECTIVE[o.new_cls[src]])
+                cov.held_cls_change += int(effective[o.old_cls[src]] != effective[o.new_cls[src]])
                 self.hold_windows += 1
                 cov.max_windows_in_hold = max(cov.max_windows_in_hold, self.hold_windows)
             if o.fire:
                 # Derived convention (fai_main.md 4): class_live of the closing edge used the
                 # class map of the closing cycle; record where the new map would differ.
-                new_eff = [EFFECTIVE[c] for c in o.new_cls]
+                new_eff = [effective[c] for c in o.new_cls]
                 live_new = any(new_eff[h] == o.charged[0] and post[h] > 0 for h in range(n))
                 live_old = any(eff[h] == o.charged[0] and post[h] > 0 for h in range(n))
                 cov.closing_live_differs += int(live_new != live_old)

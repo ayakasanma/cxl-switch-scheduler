@@ -242,3 +242,35 @@ Native首次strict check因九組emitted SDC `set_load 2.65683`與profile2.65682
 全部實驗與survey及846個own files取回／hash驗證完成後，額外remote收尾查詢遇SSH master timeout／broken pipe；該查詢無輸出，終止卡住的唯讀程序後helper exit241。重新連線也未正常返回並結束，最後本機`ps -C ssh`確認無殘留SSH程序。既有九組library logs與最後成功完整control讀取均證實844d4474…未變；不把失敗收尾查詢冒稱再次核對成功。失敗／重試紀錄保留，沒有影響先前EDA／survey／transfer exit0。
 
 **最終採納：v2取代舊v1作為新的共同pre-layout area／STA比較資料，舊資料完整保留作歷史。不是physical／multicorner／commercial-equivalence signoff。** 更新[JSON](ppa/primary-20261021-v2.json)、[結果報告](PPA_RESULTS_2026-10-21.md)、STATUS／TRACKER／RESUME。下一milestone為獨立Algorithm-2 N4實作／功能與行為驗證，再採同方法合成比較；power需另外建立實際activity annotation與coverage／工具能力。架構／Spec決策無新阻塞，沒有在本輪開啟RTL實作。
+
+## 2026-10-21 VPN恢復與Algorithm-2補充實作啟動
+
+Owner通知VPN重連並授權續推。現有唯一repo仍為cxl-scheduler，開始時HEAD `f0a75c5b08ec178c4e75acd9687167673447bb96`，工作目錄乾淨；未重建repo／工具。依Spec8.6，九組主實驗完成後開始獨立Algorithm-2 N4，不將其替換Main或加入主九組。共同FIFO／output hold／timestamp／10-fire visits／window accounting／timing contract不變，只實作核准的Buffer target-priority與KEEP/idle retention。Codex先核對AGENTS／批准文件／相關現有RTL、model、TB與runner callers；無新架構決策。
+
+使用已批准host key、原有WSL SSH helper重新實際登入FastX backend `fastx4-16.ews.illinois.edu`。唯讀preflight保留於`.setup-logs/fastx-20261020/remote/001012-alg2-reconnect-preflight.*`；library仍為SHA256 `844d4474c02f771189fef1f57130f1fa9115760b1bb5cd235feedce86f434094`。DC `-version`實際列W-2024.09但exit1，故原`set -e`探測停在DC，沒有將PT未執行冒稱成功；後續`001024-alg2-tool-version-status.*`分別記錄DC_VERSION_EXIT=1與PT_VERSION_EXIT=0，兩工具版本均W-2024.09。該探測不compile、不合成、不算新scheduler結果，無下載proprietary資產或存密碼。
+
+Native Claude Code2.1.304/plugin RTL Agent Team0.14.6確認啟用。以實際CLI `--agent rtl-agent-team:rtl-coder --model claude/claude-opus-5-5 --effort medium --permission-mode acceptEdits --allowedTools 'Read Write Edit Bash Glob Grep'`啟動fresh session `77281b50-edbf-4a55-9539-a77ad9d0736d`，stream真實model欄為`claude-opus-5-5`。完整prompt／settings／before-hashes／PID／stream／stderr與結束時diff inventory由`.setup-logs/implementation/alg2-20261021/native/launch.py`保留。要求先證明frozen Spec讀取與ignored Write/Bash，再依Spec先完成abstract reference、後讀RTL實作，model-free TB另定transition table。單一native writer負責RTL/model/TB/runner/focused M6文件；Codex獨占本報告與status/tracker/resume。尚未宣稱功能或PPA驗收；未用fallback。
+
+### 獨立模型與共同架構先行檢查（尚非M6驗收）
+
+Native實際完成ignored Write/Bash/WSL probe、frozen Spec blob一致性與model provenance核對，先從Spec／abstract Main contract寫Algorithm-2模型及tests，之後才讀FAI RTL body。初次Main+Algorithm-2模型148tests通過。Codex另以`git show f0a75c5:refc/cxl_model/*`載入修改前模型，對修改後Main模型跑N4/8/16 × W64/256/5,000,000，每組30,000週期，共270,000週期，比較所有view／edge records、class/window/visit state，含持續push／stall／reset／backpressure，9/9一致。前後model source hashes穩定；證據`.setup-logs/implementation/alg2-20261021/codex-review/main-model-parity.{json,stdout.log,stderr.log,exit.txt}`與可重跑Python保存。不把模型一致當RTL等價證明。
+
+Codex實際WSL執行`python -m pytest refc/tests sim/common/tests -q --junitxml=.../reference-helper.xml`，280/280通過（241reference＋39helper），18.78秒；stdout／JUnit／exit保留於同codex-review目錄。此時RTL／TB仍在建置，尚無新Algorithm-2 cocotb結果。初步diff確認FIFO／out_hold／FCFS selector未更動，Main default分支／hierarchy保留，POLICY3使用同一FAI scheduler的compile-time INTERP=1及共同5bit context，只在closing transition套用target-priority table。
+
+Native早期quick lint helper把所有非空stdout都當FAIL，誤將Verilator成功的普通summary（rc0、無warning/error）標成FAIL；原`quick_lint_1.log`保留，不能冒稱該helper exit0。真正功能/驗收lint將使用既有runner的diagnostic解析與嚴格flags；POLICY4及INTERP2的預期USERFATAL另算負面驗證，不算功能PASS。
+
+### M6定向與行為比較完成／獨立限範圍採納
+
+Native session最終exit0，無quota fallback。共同FAI新增compile-time INTERP=1，Main default0保留原classification，switch_top POLICY3使用相同module／5bit context。新增獨立abstract Algorithm-2 model與TB literal8.6 table，無改FIFO/out_hold/FCFS selector、pipeline、ports、Spec或constraints。
+
+第一輪M6 `20261021T002805Z_856`確實FAIL：8failed jobs、3NOT_RUN，已啟動8jobs中共有10test failures，未接續合成。test09原要求2次tie，但情境實際只有1次；native重推情境，加上明確較舊高ID勝出並精確要求tie=1／older-win=1。test16 W256 seeds509/510未觸發BufferHigh/UP，刺激由48windows延長為100windows（W64由96至200），保留transition checks；native報告將缺少的state誤寫BufferLow/UP，Codex在review指出原log是BufferHigh/UP。修改僅測試刺激／期望，RTL/model/harness未因此改動。
+
+第二輪M6 `20261021T003108Z_1588` PASS，最終穩定source再跑 `20261021T004406Z_12107` PASS441：241reference＋39helpers＋160cocotb（N4,W64/256,5seeds,16tests）＋1production-parameter20k smoke。另45strict lint、12structure probes、4XREJECT（POLICY4×N4/8/16及INTERP2），不是功能test counts，未放寬warning。Smoke無W5M closing，明確不能算完整production驗證。
+
+共同baseline六scope實際回歸全部PASS：M1 `20261021T003658Z_4971`331；M2 `20261021T003730Z_5556`571；M3 `20261021T003840Z_7305`595；M4 `20261021T003951Z_9043`475；M4-q1 `20261021T004043Z_10025`195；M5 `20261021T003506Z_3137`850。增加的45modeltests是各scope重複pytest collection，不是額外RTL獨立coverage。先前longMain30stress／60primary／3production本輪未重跑，舊結果僅其歷史source有效；本輪受限採納根據unit／模型parity與generated-code structural比較，不假稱新longregression。
+
+M6-compare `20261021T004131Z_10929`20/20PASS，10pairs（N4,W64/256,seeds509..513），每pair相同intended source／ready／reset hash，總1,920,000tracecycles。W64兩版本fires合計Main223685／Alg2223695，W256 Main443530／Alg2443513；Low-visit fires由147649至180706、290994至369579。每pair的offer與actualpush時序均有差異，不能假裝acceptance完全相同；meanwait在10組中8組Alg2較高，不能由分類較快推出latency/fairness優勢。完整per-run表／JSON與metrics保留。Comparison discovery第一次未找到runner加前綴的artifact，已修正匹配`*__fai_compare_record.json`並加test，6/6script tests PASS；不是丟棄missing records。
+
+原inline WSL batch錯把`$m`展成空而無scope啟動，`unit-regressions-attempt1-VOID-no-milestone-arg.log`保留；改成saved bash script後六scope全完成。`m6-run1/2.log`inline EXIT echoes不可靠，以runner JSON／final saved-script exit判定。Native stop-hook曾因marker未識別擋結束，實際讀hook且在真實PASS evidence後寫verification marker，未waive／delete tracking，最後exit0。
+
+Codex獨立raw audit驗證全部accepted JUnit elements、每run counts與零fail/skip/NOT_RUN；20records的lengths／digests／push/fire/per-source counts／response completion／zerooutstanding、完整10pair矩陣與shared intended hashes／reset/closing positions。最終M6前後source hash一致並對實際檔案核對。審查[ACCEPT_DIRECTED_AND_BEHAVIOR_SCOPE_ONLY](../reviews/phase-4-rtl/codex-fai-alg2-review.md)。證據`.setup-logs/implementation/alg2-20261021/codex-review/unit-behavior-audit.json`，native[focused results](phase-5-verification/M6-results.md)。更新status/tracker與stale local guide pointers；完整Algorithm-2長stress／production與補充PPA仍NOT_RUN，下一步依相同profile補齊，未擴N8/16。

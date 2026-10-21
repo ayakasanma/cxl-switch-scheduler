@@ -1,5 +1,11 @@
 # CXL Scheduler status
 
+## Active supplementary work —2026-10-21
+
+Algorithm-2 N4 **DIRECTED_AND_BEHAVIOR_SCOPE_ACCEPTED**; full production-window verification and supplementary synthesis remain NOT_RUN. Native RTL Agent Team `rtl-coder`, Claude Code2.1.304/plugin0.14.6, actual `claude-opus-5-5` / medium, session `77281b50-edbf-4a55-9539-a77ad9d0736d`, exit0. Final M6 `20261021T004406Z_12107`:441 tests,45 strict lint,12 probes,4 expected rejections; six shared baseline unit scopes pass. Identical-stimulus comparison20runs/10pairs/1,920,000 total trace cycles passes. Codex independently checked raw JUnit, trace/digest/count integrity, full pairing and matching source hashes. See [M6 results](phase-5-verification/M6-results.md) and [independent review](../reviews/phase-4-rtl/codex-fai-alg2-review.md). Frozen Spec and accepted primary-nine dataset unchanged. No Algorithm-2 PPA claim.
+
+VPN-restored SSH verified on FastX backend4-16 with the previously approved pinned key. Library SHA256 still844d4474…; DC/PT reportW-2024.09. DC `-version` returns1 despite printing its version, so the first fail-fast preflight stopped before PT; separate captured version/status probe established PT version/exit0. This is connection/tool discovery, not scheduler synthesis.
+
 ## Common v2 nine-case results accepted —2026-10-21
 
 **ACCEPTED_FOR_PRE_LAYOUT_COMPARATIVE_AREA_STA.** All9 actual DC/PT/wrapper runs exit0 from clean759f86b under one frozen cap075-v2 profile/canonical6f4777f0…. Setup9/9, hold9/9 and original-limit electrical9/9 MET. Minimum setupMain16+1.158148ns, hold+0.084335ns, area437622.506788/FF35773.140untested checks in4cases are allconstant_disabled;5cases alltested.542065used driver pins have positive original caps and0ordinary/CCS violations,390temporary limits restored per case. Codex raw audits and native RTL Agent Team synthesis-reviewer Opus5.5/medium492checks pass, CLIexit0. [Results](PPA_RESULTS_2026-10-21.md),[JSON](ppa/primary-20261021-v2.json),[native review](../reviews/phase-5-verify/primary-v2-results-review.md),[development record](DEVELOPMENT_REPORT.md).

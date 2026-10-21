@@ -44,6 +44,16 @@ from .fai_main_model import (
     threshold_evidence,
     window_widths,
 )
+from .fai_alg2_model import (
+    ALG2_EFFECTIVE_CLASS,
+    ALG2_STATES,
+    ALG2_TRANSITIONS,
+    BUFFER_P_HIGH,
+    BUFFER_P_LOW,
+    STABLE_HIGH,
+    STABLE_LOW,
+    FaiAlg2SwitchModel,
+)
 from .rr_model import (
     RR_QUANTUM_PRIMARY,
     RR_QUANTUM_SUPPLEMENTARY,
@@ -105,6 +115,14 @@ __all__ = [
     "ctx_to_hw",
     "threshold_evidence",
     "window_widths",
+    "ALG2_EFFECTIVE_CLASS",
+    "ALG2_STATES",
+    "ALG2_TRANSITIONS",
+    "BUFFER_P_HIGH",
+    "BUFFER_P_LOW",
+    "STABLE_HIGH",
+    "STABLE_LOW",
+    "FaiAlg2SwitchModel",
     "RR_QUANTUM_PRIMARY",
     "RR_QUANTUM_SUPPLEMENTARY",
     "RrEdge",

@@ -1,7 +1,9 @@
 // cxl_fai_main_sched.sv — Block: FAI-inspired Main policy (policy slot part B of switch_top,
-//                         POLICY_FAI_MAIN)
-// Spec: specs/CXL_SPEC.md v1.0 sections 4, 5, 6, 8.1-8.5 (Q1-Q3); specs/DECISIONS.md D08, D12,
-//       D25-D27, D35; docs/phase-3-uarch/fai_main.md (binding implementation derivation)
+//                         POLICY_FAI_MAIN) and, with INTERP=1, the supplementary Algorithm-2
+//                         interpretation (POLICY_FAI_ALG2)
+// Spec: specs/CXL_SPEC.md v1.0 sections 4, 5, 6, 8.1-8.5 (Q1-Q3), 8.6; specs/DECISIONS.md D08,
+//       D12, D25-D27, D33, D35; docs/phase-3-uarch/fai_main.md and fai_alg2.md (binding
+//       implementation derivations)
 // Coding style: lowRISC SV Style Guide + project overrides (i_/o_ prefix, clk, synchronous rst_n)
 //
 // Policy state (the only registers of this block, all packed so they are VPI-readable as vectors):
@@ -32,7 +34,8 @@
 //   ctx[3:0] used : fires already charged to that visit before this transfer, 0..9
 //
 // Reset (spec 5, Q1; fai_main.md 4): an edge with rst_n=0 sets every cls_q[h] = CLS_H, idx_q = 0,
-// b_q = 0, s_q = 0, turn_q = High, used_q = 0. Reset edges are not window cycles.
+// b_q = 0, s_q = 0, turn_q = High, used_q = 0. Reset edges are not window cycles. (With INTERP=1
+// the same 2'b00 encoding is A2_STABLE_HIGH, no pending Buffer.)
 //
 // Candidate (combinational; beginning-of-cycle i_head_valid, i_head_ts and policy state ONLY,
 // never i_fire / pop of the same cycle; spec 5, 8.3, fai_main.md 3):
@@ -77,11 +80,31 @@
 //   Bounds: 0 <= b_q[h] <= s_q <= W and 10*N_SRC*W < 2^32 (elaboration check), so the 32-bit
 //   products are exact. No division, rounding, truncation, sign extension or multicycle classifier.
 //
+// Interpretation selector INTERP (compile-time; docs/phase-3-uarch/fai_alg2.md):
+//   0 = Main (default, spec 8.2 table above; switch_top POLICY_FAI_MAIN)
+//   1 = Algorithm-2 supplement (spec 8.6; switch_top POLICY_FAI_ALG2), see alg2_next(). The SAME
+//       candidate, visit/quota, B/S, window index, 32-bit thresholds, context and FCFS selector are
+//       used; only the closing-edge transition and the meaning of cls_q differ. Algorithm-2 reuses
+//       the 2-bit register with bit0 = effective class = stored target p and bit1 = Buffer, under
+//       its own names (alg2_cls_e):
+//         A2_STABLE_HIGH = 2'b00, A2_STABLE_LOW = 2'b01, A2_BUFFER_P_HIGH = 2'b10,
+//         A2_BUFFER_P_LOW = 2'b11
+//       A Buffer is serviced immediately in its target class p. Reset: every source A2_STABLE_HIGH
+//       (= the same 2'b00 encoding as CLS_H), visit High. A zero-service window is KEEP (no S0
+//       cancellation):
+//         cur            | UP             | DOWN            | KEEP / zero-service
+//         STABLE_HIGH    | STABLE_HIGH    | BUFFER_P_LOW    | STABLE_HIGH
+//         STABLE_LOW     | BUFFER_P_HIGH  | STABLE_LOW      | STABLE_LOW
+//         BUFFER_P_HIGH  | STABLE_HIGH    | STABLE_LOW      | BUFFER_P_HIGH
+//         BUFFER_P_LOW   | STABLE_HIGH    | STABLE_LOW      | BUFFER_P_LOW
+//   Any other value fails elaboration.
+//
 // N_SRC must be a power of two >= 2 (switch_top allows 4, 8, 16) and W one of 64, 256 (stress) or
 // 5,000,000 (production); both are checked at elaboration.
 module cxl_fai_main_sched #(
   parameter  int unsigned N_SRC    = 4,
   parameter  int unsigned W        = 5000000,
+  parameter  int unsigned INTERP   = 0,
   parameter  int unsigned TS_W     = cxl_sched_pkg::L_TS_W,
   parameter  int unsigned CNT_W    = $bits(cxl_sched_pkg::fifo_count_t),
   // Fixed by spec 8.3 (High/Low quotas 10/10), not overridable: context = {class, used}
@@ -140,6 +163,10 @@ module cxl_fai_main_sched #(
   // Bit of the four-state encoding that holds the effective class (1 = Low)
   localparam int unsigned L_EFF_LOW_BIT = 0;
 
+  // Interpretation selector values
+  localparam int unsigned L_INTERP_MAIN = 0;
+  localparam int unsigned L_INTERP_ALG2 = 1;
+
   // --- Types ---
   // Main four-state class: bit0 = effective Low, bit1 = pending (buffer) change
   typedef enum logic [1:0] {
@@ -148,6 +175,14 @@ module cxl_fai_main_sched #(
     CLS_B_H = 2'b10,  // buffer, effective High, decrease pending
     CLS_B_L = 2'b11   // buffer, effective Low, increase pending
   } fai_cls_e;
+
+  // Algorithm-2 state (INTERP = L_INTERP_ALG2): bit0 = effective class = target p, bit1 = Buffer
+  typedef enum logic [1:0] {
+    A2_STABLE_HIGH   = 2'b00,  // stable High
+    A2_STABLE_LOW    = 2'b01,  // stable Low
+    A2_BUFFER_P_HIGH = 2'b10,  // Buffer, serviced immediately in target class High
+    A2_BUFFER_P_LOW  = 2'b11   // Buffer, serviced immediately in target class Low
+  } alg2_cls_e;
 
   // Grant context carried through cxl_out_hold, {cls, used} (cls is the most significant bit)
   typedef struct packed {
@@ -186,6 +221,28 @@ module cxl_fai_main_sched #(
         else           cls_next = CLS_L;
       end
       default: cls_next = CLS_H;  // unreachable: all four encodings are states
+    endcase
+  endfunction
+
+  // Algorithm-2 closing-edge transition (spec 8.6 table). Pure: uses only its arguments.
+  // Neither up nor down (KEEP, including a zero-service window) retains the state and target.
+  function automatic alg2_cls_e alg2_next(input alg2_cls_e cur, input logic up,
+                                          input logic down);
+    case (cur)
+      A2_STABLE_HIGH: begin
+        if (down)    alg2_next = A2_BUFFER_P_LOW;
+        else         alg2_next = A2_STABLE_HIGH;
+      end
+      A2_STABLE_LOW: begin
+        if (up)      alg2_next = A2_BUFFER_P_HIGH;
+        else         alg2_next = A2_STABLE_LOW;
+      end
+      A2_BUFFER_P_HIGH, A2_BUFFER_P_LOW: begin
+        if (up)        alg2_next = A2_STABLE_HIGH;
+        else if (down) alg2_next = A2_STABLE_LOW;
+        else           alg2_next = cur;
+      end
+      default: alg2_next = A2_STABLE_HIGH;  // unreachable: all four encodings are states
     endcase
   endfunction
 
@@ -233,6 +290,7 @@ module cxl_fai_main_sched #(
   logic [N_SRC-1:0]                 ev_up;
   logic [N_SRC-1:0]                 ev_down;
   logic                             ev_s0;
+  fai_cls_e [N_SRC-1:0]             cls_cl;       // classification result of a closing edge
 
   // --- Elaboration-time parameter checks ---
   generate
@@ -246,6 +304,10 @@ module cxl_fai_main_sched #(
     if (L_UP_MAX_PRODUCT > L_THR_MAX) begin : gen_bad_thr_range
       $fatal(1, "cxl_fai_main_sched: 10*N_SRC*W (N_SRC=%0d, W=%0d) exceeds %0d-bit thresholds",
              N_SRC, W, L_THR_W);
+    end
+    if ((INTERP != L_INTERP_MAIN) && (INTERP != L_INTERP_ALG2)) begin : gen_bad_interp
+      $fatal(1, "cxl_fai_main_sched: INTERP=%0d is not supported (0 Main, 1 Algorithm-2)",
+             INTERP);
     end
   endgenerate
 
@@ -310,15 +372,35 @@ module cxl_fai_main_sched #(
     end
   end
 
+  // --- Closing-edge classification of every source in parallel (the only INTERP difference) ---
+  generate
+    if (INTERP == L_INTERP_ALG2) begin : gen_interp_alg2
+      // Zero service is ordinary KEEP for Algorithm-2: ev_s0 is deliberately not consumed
+      logic unused_alg2;
+
+      assign unused_alg2 = &{1'b0, ev_s0};
+
+      always_comb begin
+        for (int unsigned h = 0; h < N_SRC; h++) begin
+          cls_cl[h] = fai_cls_e'(alg2_next(alg2_cls_e'(cls_q[h]), ev_up[h], ev_down[h]));
+        end
+      end
+    end else begin : gen_interp_main
+      always_comb begin
+        for (int unsigned h = 0; h < N_SRC; h++) begin
+          cls_cl[h] = cls_next(cls_q[h], ev_up[h], ev_down[h], ev_s0);
+        end
+      end
+    end
+  endgenerate
+
   // --- Next state: window index, B/S and classes advance on every non-reset edge ---
   always_comb begin
     if (closing) begin
       idx_d = '0;
       b_d   = '0;
       s_d   = '0;
-      for (int unsigned h = 0; h < N_SRC; h++) begin
-        cls_d[h] = cls_next(cls_q[h], ev_up[h], ev_down[h], ev_s0);
-      end
+      cls_d = cls_cl;
     end else begin
       idx_d = idx_q + L_IDX_W'(1);
       b_d   = b_close;

@@ -1,5 +1,9 @@
 # CXL Project progress tracker
 
+## Active Algorithm-2 supplement —2026-10-21
+
+**DIRECTED_AND_BEHAVIOR_SCOPE_ACCEPTED.** Native rtl-coder session77281b50-edbf-4a55-9539-a77ad9d0736d, Opus5.5/medium exit0. M6 final441tests plus45lint/12probes/4XREJECT; M1/M2/M3/M4/M4-q1/M5 units331/571/595/475/195/850 PASS (repeated241reference/39helper tests are not unique RTL coverage). Main/Algorithm-2 comparison20runs,10paired identical intended traces,1,920,000 total cycles; actual acceptance differences retained. Codex raw/JUnit/digest/matrix/hash review passes. Production-parameter20k smoke is explicitly not a complete W5M-window test. Long Algorithm-2 stress/production and supplementary PPA remain NOT_RUN. Original failed M6/launches preserved. See[review](../reviews/phase-4-rtl/codex-fai-alg2-review.md) and[development record](DEVELOPMENT_REPORT.md). VPN/pinned FastX4-16 preflight verified; primary-nine dataset unchanged.
+
 ## Completed common-v2 PPA milestone —2026-10-21
 
 **Nine-case pre-layout comparative area/STA dataset ACCEPTED.** One clean source759f86b, one frozen cap075-v2 canonical6f4777f0…, no RTL/Spec/flow-code edit. Actual setup/hold/electrical9/9MET, minsetupMain16+1.158148ns.140constant_disabled untested checks explicitly retained,5cases alltested.542065drivers audited under original limits,0ordinary/CCS violations;390temporary limits restored per case. Codex raw/result/source/SDC/storage checks plus native synthesis-reviewer Opus5.5/medium492checks PASS, CLIexit0. [Results](PPA_RESULTS_2026-10-21.md),[JSON](ppa/primary-20261021-v2.json),[review](../reviews/phase-5-verify/primary-v2-results-review.md). v1history preserved; physical/multicorner/power unrun. Next: separate Algorithm-2 N4 implementation/verification/behavior comparison. [Development report](DEVELOPMENT_REPORT.md) records failures, numeric precision, API recovery and post-retrieval SSH timeout; no experiment loss.

@@ -1,6 +1,6 @@
 # FAI-inspired Main (POLICY=2) implementation derivation
 
-Authority: approved Spec v1.0 at `1af80967bbc2fb83224f4725c4fb450889e69c62`, sections 4, 5, 6, 8.1-8.5, Q1-Q3 (D08, D12, D25-D27, D35), and the accepted common framework (`common_framework.md`, `reviews/phase-4-rtl/codex-common-review.md`). This document derives implementation-level semantics only. It changes no approved architecture, timing, FIFO, hold or descriptor contract. It records no implemented or tested RTL; results live in `docs/phase-5-verification/M5-results.md`. Algorithm-2 (POLICY=3, spec 8.6) is out of scope and stays an elaboration-time rejection.
+Authority: approved Spec v1.0 at `1af80967bbc2fb83224f4725c4fb450889e69c62`, sections 4, 5, 6, 8.1-8.5, Q1-Q3 (D08, D12, D25-D27, D35), and the accepted common framework (`common_framework.md`, `reviews/phase-4-rtl/codex-common-review.md`). This document derives implementation-level semantics only. It changes no approved architecture, timing, FIFO, hold or descriptor contract. It records no implemented or tested RTL; results live in `docs/phase-5-verification/M5-results.md`. Algorithm-2 (POLICY=3, spec 8.6) is specified separately in fai_alg2.md and implemented by the shared scheduler with INTERP=1; Main remains the default INTERP=0. Current results and limits are in docs/STATUS.md and M6-results.md.
 
 ## 1. Placement in the common framework
 

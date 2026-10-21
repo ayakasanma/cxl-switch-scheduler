@@ -1,7 +1,9 @@
 """Abstract cycle-level model of the complete switch under the FAI-inspired Main policy (POLICY=2).
 
 Authority: specs/CXL_SPEC.md v1.0 sections 4, 5, 6 and 8.1-8.5, and the implementation derivation
-docs/phase-3-uarch/fai_main.md sections 2-4. Algorithm-2 (spec 8.6) is NOT modelled here.
+docs/phase-3-uarch/fai_main.md sections 2-4. Algorithm-2 (spec 8.6) is NOT modelled here; it is
+the separate ``fai_alg2_model``, which reuses these mechanics through the three-attribute
+interpretation hook of ``FaiMainSwitchModel`` (Main values are the defaults).
 
 Independence: this module was written from the spec contract and fai_main.md only. The FAI RTL
 (rtl/common/cxl_fai_main_sched.sv and the FAI branch of rtl/top/switch_top.sv) was NOT read. The
@@ -229,7 +231,18 @@ class FaiEdge(NamedTuple):
 
 
 class FaiMainSwitchModel:
-    """N per-source queues + common hold record + arrival metadata + Main FAI policy state."""
+    """N per-source queues + common hold record + arrival metadata + Main FAI policy state.
+
+    Interpretation hook (class attributes): the per-source state table, the effective-class map and
+    the reset state. Main uses the spec 8.2 values below; the separate Algorithm-2 model
+    (``fai_alg2_model``) overrides only these three. All FIFO/hold/FCFS/visit/window mechanics are
+    shared.
+    """
+
+    INTERPRETATION = "main"
+    TRANSITIONS: Dict[Tuple[str, str], str] = MAIN_TRANSITIONS
+    EFFECTIVE: Dict[str, str] = EFFECTIVE_CLASS
+    RESET_STATE = "H"
 
     def __init__(
         self,
@@ -261,7 +274,7 @@ class FaiMainSwitchModel:
 
     def _reset_policy(self) -> None:
         n = self.n_src
-        self.cls: List[str] = ["H"] * n
+        self.cls: List[str] = [self.RESET_STATE] * n
         self.visit = FaiCtx(HIGH, 0)
         self.win_pos = 0
         self.b: List[int] = [0] * n
@@ -275,7 +288,7 @@ class FaiMainSwitchModel:
         return tuple(self.cls) if self.state_known else None
 
     def effective_classes(self) -> Optional[Tuple[str, ...]]:
-        return tuple(EFFECTIVE_CLASS[c] for c in self.cls) if self.state_known else None
+        return tuple(self.EFFECTIVE[c] for c in self.cls) if self.state_known else None
 
     def window_state(self) -> Optional[Tuple[int, Tuple[int, ...], int]]:
         """(window position, B per source, S)."""
@@ -313,7 +326,7 @@ class FaiMainSwitchModel:
     def oldest_in(self, cls: str) -> Optional[int]:
         """FCFS-oldest nonempty head among sources whose effective class is ``cls``."""
         keyed = [(self._arrival[h][0], h) for h in range(self.n_src)
-                 if self._arrival[h] and EFFECTIVE_CLASS[self.cls[h]] == cls]  # fmt: skip
+                 if self._arrival[h] and self.EFFECTIVE[self.cls[h]] == cls]  # fmt: skip
         return min(keyed)[1] if keyed else None
 
     def candidate(self) -> FaiCandidate:
@@ -418,7 +431,7 @@ class FaiMainSwitchModel:
         cand = self.candidate()
         held_before = self.held_grant()
         old_classes = tuple(self.cls)
-        eff = tuple(EFFECTIVE_CLASS[c] for c in old_classes)  # class map of this cycle
+        eff = tuple(self.EFFECTIVE[c] for c in old_classes)  # class map of this cycle
         pos = self.win_pos
         begin_occ = [self.ctrl.occupancy(h) for h in range(n)]
         ts = self.counter()
@@ -496,7 +509,7 @@ class FaiMainSwitchModel:
             for b in b_close:
                 check_threshold_operands(n, self.window, b, s_close)
             evidence = tuple(threshold_evidence(n, b, s_close) for b in b_close)
-            new_classes = tuple(MAIN_TRANSITIONS[(old_classes[h], evidence[h])] for h in range(n))
+            new_classes = tuple(self.TRANSITIONS[(old_classes[h], evidence[h])] for h in range(n))
             self.window_log.append(FaiWindowClose(self.epoch, this_edge, self.windows_closed, b_close,
                                                   s_close, evidence, old_classes, new_classes))  # fmt: skip
             self.windows_closed += 1
