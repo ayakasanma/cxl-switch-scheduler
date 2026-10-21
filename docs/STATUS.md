@@ -1,5 +1,9 @@
 # CXL Scheduler status
 
+## Activity-annotated power continuation —2026-10-21
+
+**METHOD_CAPABILITY_VERIFIED; WORKLOAD_POWER_NOT_RUN.** Existing mapped MainN4 actually compiled/simulated in FastX VCS W-2024.09 and generated SAIF for100idlecycles/2500ns; PrimeTime enables power analysis and checks out PrimePower. RVT Verilog model was found remotely as `lib/rvt/verilog/saed32nm.v` (no download). Parent is calibrating SAIF scope/coverage, not claiming workload power from idle smoke. Native RTL Agent Team power-analyzer CLI2.1.305/plugin0.14.6 attempted Opus5.5/medium but exhausted session quota before inference; owner-authorized Sol/high `/root/sol_power_flow` owns focused replay/tooling, parent owns actual remote execution/independent review/report. No RTL/model/Spec/profile change. Evidence `.setup-logs/power-20261021/`, `artifacts/fastx/power-*`, and `.setup-logs/implementation/power-method-20261021/native/`.
+
 ## Active supplementary work —2026-10-21
 
 **SUPPLEMENTARY_N4_AREA_STA_ACCEPTED**, clean sourcec8e7ea8, unchangedfrozenv2profile. Actual FastX4-11 DC/PT/wrapper2/2exit0, setup/hold/electrical2/2MET. Main/Alg2area110089.845892/110058.332037 (−0.028626%), sequentialcells9011/9011, setup+10.496409/+10.547482ns, holdboth+0.039940ns. Each68constant_disabled untestedchecks retained.58906used drivers audited under positive original limits,0ordinary/CCSviolations,390temporarylimits restoredpercase; finalremotehashcheckexit0. [Supplement report](PPA_FAI_SUPPLEMENT_2026-10-21.md),[JSON](ppa/algorithm2-n4-20261021.json). No materialprimaryPPAconclusionchange; N8/16supplementdeferred. Primarynineunchanged; power/physical/multicorner/formalunrun.

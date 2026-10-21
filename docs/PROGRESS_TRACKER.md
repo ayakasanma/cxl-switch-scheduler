@@ -1,5 +1,9 @@
 # CXL Project progress tracker
 
+## Active power-method task —2026-10-21
+
+Actual VCS mapped-netlist SAIF smoke compile/sim0 (idle100cycles, not workload evidence), PT PrimePower license/commands/link verified on FastX4-24. Annotated workload power remains NOT_RUN. Native power-analyzer Opus5.5/medium request hit429sessionquota, no review produced; authorized Sol/high worker implements separate replay/test/prelayout-power tooling, parent handles remote/calibration/independent audit. Existing functional and area/STA acceptance retained; RTL/model/Spec/profile unchanged.
+
 ## Active Algorithm-2 supplement —2026-10-21
 
 **SUPPLEMENTARY_N4_COMPLETE_FOR_FUNCTIONAL_AND_PRE_LAYOUT_AREA_STA.** Sourcec8e7ea8, FastX4-11, samev2profile. TwoactualMainN4/Alg2N4DC/PT/wrapperexit0; timing/hold/electricalMET. Area−0.028626%, sequentialcellsunchanged9011; minimumsetup+10.496409ns, hold+0.039940ns. Each68constant_disableduntestedchecks;58906driversoriginalcaplimitsdefined/positiveand0violations. Allownartifactsretrieved/hashchecked; Codexindependentrawreviewaccepted. [Report](PPA_FAI_SUPPLEMENT_2026-10-21.md),[JSON](ppa/algorithm2-n4-20261021.json). N4differenceimmaterialtoexistingprimarycostconclusions; N8/16supplementdeferredperownercondition. Power/formal/physical/multicornerNOT_RUN.
