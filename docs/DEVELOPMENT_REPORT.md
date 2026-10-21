@@ -298,3 +298,23 @@ Production新classes按source0..3依序：[BPL,BPL,SH,BPL]、[SL,SH,SH,SL]、[BP
 同時準備explicit supplementary-alg2N4opt-in；原POLICIES仍三政策×三N=9，refuse無optin/N8/16/wrongpolicy/錯profile。Payload含6720descriptorbits＋2048timestamps、相同module／boundary，frozenv2profile canonical6f4777f0…。新增comparisonarraylength／digest／binaryfire-reset驗證與fullmatrix標籤，parent重驗前20records10pairs全有效。所有小checks最終329/329PASS，17.75s。PPAinfra Windows40PASS/8platformskips，WSLfinal34PASS/14platformskips/2885subtests；兩host的POSIX／Tclinterpreter測項互補，skip不算PASS，無EDA工具宣稱。
 
 保留失敗：第一savedbash含CRLF；第一WSL PPAinfra1FAIL源自舊assert期望「primary nine」而新guard回explicit opt-in error，僅修正testexpectedmessage未移除guard，parentfinalWSLrerunexit0。Solworker在longtests已完成後，finalturn收到API429並終止，尚未寫focused report／結案，不將該agenterror當測試失敗或完成訊號。Codex接手剩餘read-onlyaudit／infra rerun／報告，以[長測試記錄](phase-5-verification/M6-long-results.md)記載實際source/commands/outcomes。採納LONG_FUNCTIONAL_ACCEPTED，可進cleancommit/export和同方法MainN4/Alg2N4補充合成；目前仍無新PPA結果。無新owner架構決策。
+
+### 同source補充合成／STA啟動
+
+長驗證及preparer提交 `c8e7ea8c0e4530572b3abf5b14ea9958e24f1789`，clean export兩case：MainN4與Algorithm-2N4，profile皆frozenv2 canonical6f4777f0…。兩manifest source／exportedfiles／expectedstorage完全相同，只policyselector與supplementmetadata不同；payload tar SHA256分別c8437759…／e9dbcd56…。每份21ownfiles，無proprietarylibrary/licenses/executables。原primarynine結果保持其source/provenance不被覆寫。
+
+長測試期間SSH master／tmp known_hosts不再存在，首次strictconnect因此拒絕（沒有放寬hostkey）；從先前已批准pinnedkey檔還原並實際核對SHA256:5zgpZlHRW+DUNWDgSo8Qq8KhrCbOgNOXP+m5/sHY2L0，再登入。新backend `fastx4-11.ews.illinois.edu`。stage兩個全新remoteexperimentdirectories並sha256驗證成功，labels `supplement-20261021-main-n4`／`supplement-20261021-alg2-n4`。本次不重跑原九組，只為新variant準備同sourceMain對照。
+
+2026-10-21UTC02:57:57（Taipei10:57:57）實際啟動遠端serialbatchPID592827，root`~/cxl/experiments/supplement-20261021-pair`，先Main後Alg2，前case失敗即停。batch／case exits/status／host／timestamps都寫在該目錄。log／exactlaunchscript在`.setup-logs/fastx-alg2-20261021/`及既有remotehelperlogs；未改profile/Tcl/constraints/RTL。當下仍RUNNING，不把PID或成功上傳當合成結果；後續須actualDC/PT成功、allowlistedretrieval與independentraw/SDC/storage/library/load審查。
+
+### Algorithm-2 N4補充合成／STA實際完成與採納
+
+Main UTC02:57:58–02:59:51，Alg2 UTC02:59:51–03:01:35，兩組DC/PT/wrapper全部exit0，batchstatusCOMMANDS_COMPLETED_REVIEW_REQUIRED；此marker仍不是最終採納。168ownresultsfiles經既有allowlist取回，無DB/lib/license/executable/DDC；source/manifests/profile/hash/sourceclean已驗證。Main重跑數字精確等於先前primaryv2N4：area110089.845892，sequentialcells9011，setup+10.496409／hold+0.039940ns。
+
+Alg2area110058.332037，sequentialcells9011，setup+10.547482／hold+0.039940ns。同sourcepair總面積差−31.513855libraryunits（−0.0286255783%），policy-subtree7143.9879→7120.8608（−0.323728%），setupslack差+0.051073ns。共同RTL的mappedFIFO／holdsubtrees因mappingcontext略不同，故總差與policy-subtree差分開報，不能把差值宣稱純policygatecount，也不假設libraryunits=µm²／NAND2。僅singlemapping/corner測量，沒有variation/Fmax/power主張。
+
+每組36404timingchecks=36336MET+0violated+68untested，untested均constant_disabled；沒有user/case/looparcdisabling例外。DC及PTsetup/hold/electrical皆MET；每組390temporarymaxcaplimits還原、20undefinedlibraryoutputtargets明列，原DB未改。Codexrawpairaudit重新核對mappedhierarchy/referencearea／full6720descriptor+2048timestampstorage＋commoncounter／allportsclockresetSDC／profile/sourcehashes／completionmarkers／warnings/errors／resultchecksums，保存`.setup-logs/fastx-alg2-20261021/pair-independent-audit.json`。
+
+接著兩組read-onlydriver surveys各exit0，10+10ownreports取回，Main29458／Alg229448useddriverpins全都有positive/defined原始caplimits、0ordinary/CCS超限，9constantpseudodrivers各自另列。Survey不compile／不寫netlist，before/afterSDC/netlisthashes相同。`pair-full-load-audit.json`PASS。UTC03:03:39最後remote唯讀check實際exit0，兩case_RESULT_HASHES=OK且librarySHA256仍844d4474c02f771189fef1f57130f1fa9115760b1bb5cd235feedce86f434094，與前次連線收尾timeout歷史不同，本次明確成功。
+
+**採納ACCEPTED_FOR_SUPPLEMENTARY_PRE_LAYOUT_AREA_STA**，與完整N4longfunctional一起完成核准補充milestone。新的[報告](PPA_FAI_SUPPLEMENT_2026-10-21.md)與[JSON](ppa/algorithm2-n4-20261021.json)記錄來源、方法、數字、coverage／限制／agentprovenance，原九組primarydataset未取代。Main與Alg2在20identicalstimulusrecords有明顯selection/acceptancetiming差，但N4總面積差約0.029%、FF相同、timing皆MET，不實質改變primaryhardwarecost結論。依owner「material才擴」條件，N8/16supplementdeferred，無新增owner架構決策需問。Power/activityannotation、physical、多corner、commercialformal仍NOT_RUN，不以功能／areaSTA測量代替。NativeClaude與Sol後續429已記錄；本次補充結果是Codex獨立rawaudits採納，沒有虛構freshnative synthesis-reviewerverdict。

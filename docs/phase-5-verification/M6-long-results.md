@@ -1,6 +1,6 @@
 # Algorithm-2 N4 long functional verification and supplementary PPA preparation
 
-2026-10-21 Asia/Taipei. **LONG_FUNCTIONAL_ACCEPTED; SUPPLEMENTARY_PPA_NOT_RUN at this checkpoint.** Base1cec68d; no RTL/model/Spec/DC/PT Tcl/profile changes. Codex independently reviewed raw evidence and completed reporting after the fallback worker's API429 interruption. This report does not claim the worker finished its final turn.
+2026-10-21 Asia/Taipei. **LONG_FUNCTIONAL_ACCEPTED; supplementary PPA was not run at this checkpoint and subsequently completed in the separate [supplement report](../PPA_FAI_SUPPLEMENT_2026-10-21.md).** Base1cec68d; no RTL/model/Spec/DC/PT Tcl/profile changes. Codex independently reviewed raw evidence and completed reporting after the fallback worker's API429 interruption. This report does not claim the worker finished its final turn.
 
 Owner-authorized GPT6.1 Sol/high (`/root/sol_alg2_long`, explicitly selected model/effort, fork_turns none) continued after native Claude Opus5.5/medium exhausted its session allowance. The earlier native task completed the RTL; this fallback changed verification/tooling only. Provenance and exact commands/scripts/exits/source hashes are in `.setup-logs/implementation/alg2-long-sol-20261021/`; native failed follow-ups remain in `alg2-production-20261021/` and `alg2-long-workflow-20261021/`.
 
