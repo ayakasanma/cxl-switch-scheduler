@@ -2,7 +2,7 @@
 
 ## Active power-method task —2026-10-21
 
-Actual VCS mapped-netlist SAIF smoke compile/sim0 (idle100cycles, not workload evidence), PT PrimePower license/commands/link verified on FastX4-24. Annotated workload power remains NOT_RUN. Native power-analyzer Opus5.5/medium request hit429sessionquota, no review produced; authorized Sol/high worker implements separate replay/test/prelayout-power tooling, parent handles remote/calibration/independent audit. Existing functional and area/STA acceptance retained; RTL/model/Spec/profile unchanged.
+RR N4 actual workload pilot compile/sim/PT exit0, 100000cycles/2.5ms checked against independent model; 21276/21276nets and20660/20660leaf fully annotated, all6782FFclockpins file-source0.0799996/ns (199999endpoint transitions). Original shell exit1 retained: checker expected clean success but actual check_power returned0 with2ramp/1load table-domain issues. Remote diagnosis proves unused constant RRcontext/zero-load output; qualified prelayout estimate only, no clean-check claim. All6736TFIPC warnings audited as unused output omissions, no unconnected required inputs. Calibrated Windows9PASS/WSL8PASS+1Tkinter skip; raw errors and warning quality remain fail-closed. Tooling frozen at f1e58de for fresh primary-nine exports, same accepted mapped netlists/SDC; nine-case workload power NOT_RUN at this checkpoint. No RTL/model/Spec/profile change. Native power-analyzer quota failure and authorized Sol/high implementation provenance in DEVELOPMENT_REPORT and POWER_METHOD.md. Main remains untrained all-H; no physical/glitch/trained-fairness claim.
 
 ## Active Algorithm-2 supplement —2026-10-21
 
