@@ -81,3 +81,52 @@ The cocotb wheel prints a `Using Python 3.12.12` startup banner from the compile
 SystemC, CDC tooling, cloud dependencies, waveform GUIs, and formal toolchains are not installed by this profile. The full generic RTL Agent Team environment may list them as missing; they are not prerequisites for this project's selected lightweight Verilator/cocotb lint/simulation setup. Formal and CDC scope remain architecture review decisions. Claude Code's plugin is installed on Windows; sourcing this WSL profile does not install a separate WSL Claude CLI or imply a new `rat-setup` invocation.
 
 Commercial synthesis/STA still uses UIUC FastX, with Design Compiler/PrimeTime and SAED32 libraries remaining on the university host. This local installation does not establish FastX connectivity, licensing, remote script execution, or scheduler PPA results. See `FASTX.md` for the separate remote prerequisites and access status.
+
+## Four-state replay checks —2026-10-21 supplement
+
+The power testbench's X-rejection checks additionally use user-local Icarus12.0 on Ubuntu24.04
+amd64. This is separate from the original Verilator/cocotb profile and implements no scheduler
+in the Icarus fixture. The existing owner authorization covers this small necessary open-source
+verification dependency. No system package installation or global PATH change was performed.
+
+Observed package: `iverilog_12.0-2build2_amd64.deb`, SHA-256
+`f19394cee05ad526e0eb3873bc6c17a5828f56df17fbe2db40cb66513a2d4667`.
+The package was downloaded from Ubuntu noble/universe and unpacked under
+`~/.local/opt/cxl-scheduler/iverilog-12.0`. To reproduce that exact user-local installation on
+the same distribution/architecture, with the version still available in its configured archive:
+
+```bash
+cxl_ivl_cache="$HOME/.cache/cxl-scheduler/iverilog-12.0"
+mkdir -p "$cxl_ivl_cache"
+(cd "$cxl_ivl_cache" && apt-get download iverilog=12.0-2build2)
+(cd "$cxl_ivl_cache" && printf '%s  %s\n' \
+  f19394cee05ad526e0eb3873bc6c17a5828f56df17fbe2db40cb66513a2d4667 \
+  iverilog_12.0-2build2_amd64.deb | sha256sum -c -)
+dpkg-deb -x "$cxl_ivl_cache/iverilog_12.0-2build2_amd64.deb" \
+  "$HOME/.local/opt/cxl-scheduler/iverilog-12.0"
+```
+
+The test supplies `iverilog -B .../usr/lib/x86_64-linux-gnu/ivl` and `vvp -M` for the relocated
+runtime; invoking its binary without those paths initially failed to locate helpers. The
+package hash is the observed frozen download, not a claim of a publisher signature.
+From the repository root, run:
+
+```bash
+source scripts/wsl_env.sh
+python -m unittest discover -s scripts -p 'test_power*.py' -v
+```
+
+The exporter tests also require the preserved accepted primary-v2 own-design artifacts under
+`artifacts/fastx/primary-20261021-v2-{policy}-n{N}/`: manifest, run configuration, mapped netlist
+and SDC. They are present in this workspace and retained on FastX; a fresh clone must restore
+those accepted artifacts before this power-specific suite. They must not be replaced with
+fabricated measurement files. No proprietary cell library/model belongs in that directory.
+
+Independent final local runs used the pending tooling changes on base `4007f99`; their five
+code-file hashes match the subsequently committed `43bf975`. WSL22PASS/1explicit Tkinter-Tcl skip;
+Windows18PASS/5explicit Linux-simulator skips. The same suite on Windows covers the Tcl-stub
+check; WSL covers the actual Verilator and Icarus cases. All23 test cases therefore have an
+executed passing platform; the two run totals are not46 unique tests. Test logs and actual
+commands remain under `.setup-logs/implementation/power-extension-sol-20261021/`.
+These checks validate replay infrastructure, with separate actual commercial gate/power
+execution documented in [STATUS](STATUS.md). They do not create a new architecture approval.

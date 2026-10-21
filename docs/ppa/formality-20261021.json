@@ -1060,6 +1060,15 @@
   "tool": "Synopsys Formality W-2024.09",
   "backend": "FastX4-30",
   "scope": "14 RTL/mapped-netlist source/parameter pairs; not formal correctness against Spec",
-  "final_remote_hash_recheck": "14/14 PASS; remote exit0 at UTC04:59:54",
-  "report": "docs/FORMAL_EQUIVALENCE_2026-10-21.md"
+  "final_remote_hash_recheck": "14/14 PASS; remote exit0 UTC04:59:54\u201304:59:55, repeated after power at 2026-10-21T06:01:56Z",
+  "report": "docs/FORMAL_EQUIVALENCE_2026-10-21.md",
+  "postreview_hash_check": {
+    "start-utc.txt": "80f83092a1c0ac48e53627ed6f14ef5e7b28400c450df56323cc4626afe06e38",
+    "end-utc.txt": "229cf48c8950ce664b80f6c370fbe601eb3487e6e0e596c77a92181e99657db1",
+    "backend.txt": "47a18913f89a0dc4206ac13378e6b4a1110f93a2a31d87e411d4935d50051ee2",
+    "checks.json": "07207cf9fa06bd27322554d520d92aaeee480edb04c1f5358fefe399fceb7b7f",
+    "status.txt": "62e08ab568f34a7c345b528fc92a283cb59ca538b5e8208508a688a7b9643d87",
+    "start_utc": "2026-10-21T06:01:56Z",
+    "end_utc": "2026-10-21T06:02:00Z"
+  }
 }

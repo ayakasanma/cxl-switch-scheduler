@@ -1,5 +1,47 @@
 # CXL Scheduler status
 
+## Latest accepted test supplement —2026-10-21
+
+**TEST_GAPS_CLOSED_WITH_DOCUMENTED_LIMITATIONS.** Actual14/14 RTL/netlist Formality pairs pass
+(primary9, supplementary Main/Algorithm-2 N4 pair, current Main N4/8/16 bridges), with intentional
+mutation correctly failing. Actual18/18 cold seed510/511 and3/3 N4 real-boundary gate/SAIF/PT
+cases pass:32,098,500 checked cycles,2,100,000 measured. No shortened production W, preload,
+time skip or RTL/model/Spec/profile change. Frozen export source43bf975; original seed509
+dataset remains intact. [Equivalence](FORMAL_EQUIVALENCE_2026-10-21.md),
+[supplementary results](POWER_SUPPLEMENT_2026-10-21.md),[JSON](ppa/power-supplement-20261021.json).
+
+Independent actual raw audits,21case constant/range/unknown-record connectivity diagnoses and
+final source/SAIF hashes pass. Six N16 redirected empty-collection query errors were discovered,
+retained and repaired with explicit zero-inventory assertions; the accepted replacement reports
+have no errors.1,186,585 nets file annotated,368,663 FFclock pins reviewed;206 literal-constant
+cells and42 zero-activity range pins diagnosed. FCFS/RR table-range warnings remain qualified;
+cold transient X retained, three warmed measurement windows have no transient X/Z. Native
+weekly-quota block and owner-authorized Sol/high provenance retained; no new native PASS claim.
+
+N4 boundary total mW:FCFS3.383/RR2.586/Main3.495. Sample deliberately includes1classification/100k
+vs natural1/5M; not production-average power or clean physical signoff. Main high/low labels
+are model evidence, with full gate-pin agreement and independent equivalence. No active code
+writer/test batch remains; no owner architecture decision is pending. Next: final project report
+using accepted functional, area/STA, Algorithm-2N4, Formality and qualified power evidence.
+APR/SDFglitches/CTS/multicorner,Algorithm-2power and trainedN8/16 power remain deferred.
+
+**Earlier RUNNING/NOT_RUN checkpoints below are historical and superseded by this outcome.**
+
+## Supplementary execution in progress —2026-10-21 UTC05:27
+
+Clean tooling/export source `43bf9755810cb5ce920b14cc16deb258f352f150`. All18 cold seed510/511
+and all three true10,099,500-cycle N4 model exports completed exit0. Six cold intended-trace
+groups match across policies; the boundary intended trace also matches across all three.
+FCFS/Main600k cold pin rows are identical; the boundary pair first differs exactly at global
+cycle10,000,000, following the second closing. File comparison is not extra simulation coverage.
+
+Actual FastX supplementary VCS/PT runs are **RUNNING**, not accepted results yet. Latest parent
+raw audits14/18 cold cases pass; long gate replays Main/FCFS/RR are active (Main3M checked,
+FCFS2M at this checkpoint). Cold-only SAIF unknown residency and unused declarations are being
+audited separately. Existing primary seed509 dataset and14 accepted Formality proofs remain
+unchanged. Do not restart active jobs or mark model exports as completed gate/power tests.
+See DEVELOPMENT_REPORT and ignored `.setup-logs/power-20261021/` monitors/batch logs.
+
 ## Additional verification —2026-10-21
 
 **FORMALITY_EQUIVALENCE_ACCEPTED:**14/14 actual source/parameter pairs pass: primary9,

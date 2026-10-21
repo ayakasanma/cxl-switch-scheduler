@@ -75,6 +75,29 @@ counts, guidance, warnings and evidence directories. Raw own-design reports are 
 `formality-postmatch/` and `formality-negative1/`. Orchestration/audit logs are under
 `.setup-logs/power-20261021/`. University DB, models, licenses and executables stay on FastX.
 
+For a repeat using retained accepted own-design inputs on FastX, select a fresh scratch directory
+and the exact archived Tcl for the group. Example primary case, with paths set in the shell:
+
+```bash
+module load Synopsys_x86-64/2024
+# CXL_FM_ACCEPTED: accepted case directory with manifest, RTL, default.svf, run_config.tcl, output/.
+# CXL_FM_TCL: retained formality-primary9/reports/equiv.tcl (or its remote original).
+# CXL_FM_SCRATCH: a new directory; keep old reports intact.
+export CXL_FM_ACCEPTED
+mkdir "$CXL_FM_SCRATCH"
+cd "$CXL_FM_SCRATCH"
+mkdir reports
+/usr/bin/timeout 15m fm_shell -f "$CXL_FM_TCL" > reports/fm.log 2>&1
+```
+
+The supplemental pair's archived Tcl permits policy3; bridge Tcl also requires
+`CXL_FM_REFERENCE_ROOT` pointing at the accepted C8 RTL directory. Use its matching N4 or N8/16
+script and the original mapped-case `CXL_FM_ACCEPTED`. Hash every input before/after, require
+actual `verify_return=1` and no errors/failing/aborted/unverified/unmatched points, and inspect
+setup, exclusions, constants, black boxes and guidance. A tool exit alone is insufficient.
+These artifacts are ignored measurement evidence, so a fresh clone must restore them from the
+accepted retained run; do not synthesize substitute evidence or copy proprietary assets.
+
 This verifies RTL/netlist equivalence for the specified sources, parameters and library setup.
 It does not prove the RTL against the English specification or cover APR, multiple corners,
 analog behavior or physical power. Existing independent functional/reference tests remain

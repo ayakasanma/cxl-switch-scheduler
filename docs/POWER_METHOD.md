@@ -1,5 +1,11 @@
 # Experimental activity-annotated prelayout power pilot
 
+The original v1 method below preserves the accepted seed509 cold dataset contract. The fixed
+supplementary v2 cold-seed and N4 production-boundary modes are specified separately in
+[POWER_EXTENSION_TEST_PLAN](POWER_EXTENSION_TEST_PLAN.md); current execution/adoption is in
+[STATUS](STATUS.md). They reuse the same accepted netlists/SDCs and unchanged PT script.
+No arbitrary shortened production window, state preload or primary-dataset replacement is allowed.
+
 This is a new experimental method for the approved primary nine, initially RR N4. It does not
 change the accepted synthesis/STA profile or constitute measured power results. Expand to the
 remaining configurations only after independent review of the actual gate replay, SAIF, and

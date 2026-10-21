@@ -1,5 +1,20 @@
 # Environment audit — 2026-10-13
 
+Latest observed follow-up2026-10-21: the existing Windows/WSL toolchain is preserved, with a
+small user-local Icarus12.0 addition for actual four-state replay guards; see [WSL supplement](WSL_SETUP.md).
+Native Claude Code2.1.305/RTL Agent Team0.14.6 was verified. Native Opus5.5/medium exhausted weekly
+quota after a guarded partial attempt; owner-authorized Sol/high completed the test tooling.
+Actual FastX DC/PT/VCS/Formality W-2024.09 access and original SAED32 DB/model hashes are verified.
+The revised primary9 area/STA matrix meets setup/hold/electrical gates; qualified cold power9
+and [Formality14 source/parameter pairs](FORMAL_EQUIVALENCE_2026-10-21.md) are accepted.
+New supplementary power tests are running separately; [STATUS](STATUS.md) records their actual
+outcome. Later dated results supersede the initial audit and2026-10-20 closure state below.
+
+The Synopsys module prepends its own `timeout` before the OS binary. For project orchestration,
+use explicit `/usr/bin/timeout`; the vendor wrapper was observed leaving idle sleep watchdogs
+after completed cases. Only positively identified completed task-owned watchdogs were cleaned;
+no global shell/module setting, active EDA job or license helper was changed.
+
 Current FastX follow-up2026-10-20: owner-authorized, strictly pinned SSH access, module `Synopsys_x86-64/2024`, actual DC/PT W-2024.09 license use and existing SAED32 RVT library read/hash are VERIFIED. All nine scheduler DC/PT measurements completed under one frozen25ns profile:8/9 setup MET,9/9 hold MET; Main N16 has32 setup violations, worst−0.870709ns. Electrical closure remains OPEN in all nine; power is NOT_RUN. See [actual results](PPA_RESULTS_2026-10-20.md), [execution history](PPA_EXECUTION_2026-10-20.md) and [STATUS](STATUS.md). Initial pending-access/no-RTL statements below are historical. The sole repository and local/WSL setup are preserved; no proprietary asset was copied locally.
 
 ## Current follow-up

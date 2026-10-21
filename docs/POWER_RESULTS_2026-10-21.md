@@ -1,5 +1,8 @@
 # Activity-annotated pre-layout power —2026-10-21
 
+本頁保留原seed509九組dataset。後續[Formality等價驗證](FORMAL_EQUIVALENCE_2026-10-21.md)與補充測試
+進度見[STATUS](STATUS.md)；本頁下方「未執行」範圍描述原批次，不代表後續工作狀態。原數據未改寫。
+
 狀態：**九組 gate replay／PrimeTime 命令實際完成，採納為有條件的 cold-reset pre-layout 功耗估計。** 共900,000cycles逐cycle比對獨立模型。六組FCFS/RR的check_power仍有constant-context table-range警告，不能稱clean power signoff。Main三組default check_power成功；所有組都受短視窗、zero-delay和無實體設計限制。
 
 ## 方法與來源

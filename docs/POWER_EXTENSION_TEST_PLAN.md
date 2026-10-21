@@ -122,3 +122,12 @@ complete. The parent separately owns any equivalence verification; this extensio
 
 APR/extracted parasitics, SDF glitches/physical clock tree, multiple PVT corners, representative
 steady-state power, Algorithm-2 power and broader trained-state workloads remain deferred.
+
+## Actual execution outcome —2026-10-21
+
+All18 cold and3 real-boundary cases completed and passed independent raw/diagnostic/hash review.
+See [accepted supplementary results](POWER_SUPPLEMENT_2026-10-21.md) and
+[machine-readable evidence](ppa/power-supplement-20261021.json). Earlier NOT_RUN text above
+describes the tooling-freeze boundary. No fixture was substituted for the real10,099,500-cycle
+runs; no RTL/model/Spec/profile/PT script changed. Limits, repaired diagnostics and source
+versions are preserved in the result and development reports.
