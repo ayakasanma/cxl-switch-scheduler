@@ -32,6 +32,8 @@ backpressure changes producer-queue advancement. Intended generation and accepta
 separately. Do not call equal intended traces equal accepted traffic.
 
 Three synchronous reset edges occur outside measurement. No preload or training is performed.
+Reset deasserts at the measurement start and its one transition is included in SAIF; reset
+clock edges are excluded, not every reset-related transition.
 Exactly 100,000 measured edges span 2,500,000 ns with 25 ns cycles, from the first post-reset
 cycle, with no drain. Producer valid/full105 remain held until push; a full queue refuses a
 same-edge-pop replacement; empty queues never bypass. Model queue conservation, hold obligations,

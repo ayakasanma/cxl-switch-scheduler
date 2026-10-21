@@ -338,3 +338,24 @@ Sol/high完成獨立model pin-vector exporter、共用gate replay TB、isolated 
 原checker要求字串`check_power succeeded`，實際W2024.09輸出2out_of_range ramps/1load和0，故shell exit1且matrix停止。原attempt及rawreports完整保存，未抹除失敗。獨立diagnosis `power-rr-n4-pilot-diagnosis1` PTexit0證明兩ramp為共同hold未使用RRcontext `i_cand_ctx[0]`的constant0，兩pin實際toggle0/file；load0為`o_grant_ctx[0]`無loadpins，toggle0/file。disabletiming僅propagatedconstant，PTE-003保留；不是user exception或timingloop。本項保留作librarytable低端外插的限定，不能宣稱check_power乾淨PASS，也不改原netlist/constraints以消除warning。
 
 VCS6736個TFIPC warnings逐項核對：6735DFFX1_RVT省略QNoutput、1共同hold省略o_grant_held output；remote唯讀modelportquery實際確認D/CLK均input、Q/QN均output，沒有下載model。所有被警告instance的必要inputs完整，無其他warningcode／runtimeerror，未靜音。Parent `.setup-logs/power-20261021/audit_case.py`核對每個FFclock、所有warninginstances、coverage來源、powerWunits、sum rounding、immutablehashes，pilotaudit保存；raw SAIF留FastX。Pilot total2.600e-3W僅此coldreset/zero-delay/prelayout/workload的有條件估計，非production/physical/glitchsignoff或FAItrained結果。新checker依現場格式修正後須重跑小測試、凍結source；九組正式matrix目前尚未啟動。
+
+
+### 九組活動標註功耗實測完成與受限採納
+
+Power tooling提交`f1e58de`，checkpoint提交`c0658fbad1ade809821809306adb4b62e1bff235`；九組向量均從clean c0658fb產生，source/file hashes逐項封裝；同N intended trace相同，policy-dependent actual接受序列分開保留。僅使用既有primary-v2 source759f86b的mapped netlists/SDC，不重新compile，不改RTL/model/Spec/profile/DC/STA。Native power-analyzer先前quota失敗、owner授權Sol/high fallback與parent獨立執行／採納仍如上記錄，沒有fresh native power review verdict。
+
+FastX4-24 serialbatch UTC03:50:55–04:07:10（Taipei11:50:55–12:07:10），九組VCScompile/sim/PT/wrapper全部exit0，每組100000checkedcycles/2500000ns，共900000cycles。N4 aggregate接受/fire72698/72634，N8 75764/75637，N16 76131/75908，三政策各N總數相同但RR各source實際population不同，不把sameintendedtraffic當sameacceptance。截止未drain，outstanding總數64/127/223。Main全部allH、無W5M分類邊界；productionlong功能證據不等於此短活動窗已訓練。
+
+PT報告總功耗mW：N4 FCFS3.397/RR2.600/Main3.500；N8 6.728/5.175/6.924；N16 13.4/10.3/13.8。保留原報告精度，不能補造有效位數。N16 RR最初parent加總assert以固定0.1%判斷而失敗，實際PT總值只印0.0103W；修正獨立audit，使用每欄最後顯示位數的半個量化單位相加作精確rounding bound，保留delta/bound及原string，非放寬功能test。所有九組以最終audit重驗PASS。Internal包含clockpinpower，但沒有CTS／routing／SDFglitch；不可當實際chip／productionpower。
+
+553754/553754nets的toggle/static兩表皆activityfile-source，default/propagated/unannotatednets0；172007個FFclockpin逐一file-source0.0799996/ns、SAIF199999TC/TX0。70個未完全標註leaf精確對應literalconstantcellpins；獨立remote九case診斷exit0，逐pin確認impliedtoggle0與正確static0/1，clockfile-rate/.5已知。Implied是這些無net的constantpins，不與nettable的0implied混稱。三個resetedges在窗外，但start的resetdeassert轉換包含一次；文件已明列。
+
+FCFS/RR六case check_power result0，皆2ramp/1load；remote逐case connectivity/activity診斷證明18個issuepins皆zero-toggle/file、constant0，涉及unusedcandidatecontext與無loadgrantcontext。Main三case check_power result1。所有warnings保留、有條件外插估計，不宣稱cleanpowercheck或signoff。PTE-003所有actualdisabledarcs僅propagatedconstants，沒有user/loopbreaking例外。171145個TFIPC逐instance/實際mappedmodule port signature核對，全部是unusedoutputomissions，無requiredinputmissing；原library四種DFFports的remote唯讀query均成功，未下載model。
+
+九case各27ownreports＝243files，另finalhashcheck7files、diagnosis19files經allowlist取回。MainN8第一次在PT尚未結束時只取回14files，audit正確因missingptexit拒絕；此partial目錄保留，完整27files另取`power-fai-main-n8-final`，只有final採納。Parent warning-audit第一次只支援RRporttypes而拒絕FCFS comparator／第二DFFtype，改成按mappednetlist完整module介面與實際line查接線；沒有略過未知cell。第一次diagnostic audit對內層idx使用top相對名而查不到，改成唯一hierarchical suffix匹配並assert唯一；最終70constantcells/18rangepins全確認。另早期inline文件更新碰Windowscp1252讀取失敗，沒有覆寫文件；改用saved UTF8 Python完成。這些是保留的infra失敗，非隱藏RTL修正。
+
+Final remoteimmutablecheckexit0，九組acceptedmanifest/netlist/SDC/config與poweruploadedsource、DB/modelhash皆未改，stageexits全0。RawSAIF留FastX。獨立完整audit在`.setup-logs/power-20261021/*-independent-audit.json`，含rawreportsha、units、roundedcomponent核對、clock/pin/annotation／source hashes；最後dataset[power JSON](ppa/power-20261021.json)與[power report](POWER_RESULTS_2026-10-21.md)可供總報告引用。原area/STA與frozenprofile的歷史power.status不改，另建本dataset。
+
+採納**ACCEPTED_AS_QUALIFIED_COLD_RESET_PRELAYOUT_ESTIMATES**，不叫physical／multicorner／trainedFAI／Algorithm2power／commercialformal完成。Windows9/9 focusedchecks、WSL8PASS+1Tkinter skip互補；parent再跑Windows9/9、九組rawaudit與九組診斷／hash成功。Spec/RTL/model/原synthesisprofile不變，故未重跑既有longfunctionalregressions。下一milestone為從已驗收功能、九組area/STA、N4Alg2補充及受限power資料整理總報告；若需主張適應後FAI功耗，另做真實長活動窗及多seed，不能以本批代替。沒有新的owner架構決策。
+
+收尾UTC04:13:35最後readonly遠端命令exit0，九份原SAIFhash與採納audit逐一相同，所有immutableinput再次sha256check通過。互動SSHshell收到exit後顯示sharedconnectionclosed（launcher exit1，非EDA結果），確認taskmaster PID769仍在後，以同一pinnedkey/socket的`ssh -O exit`明確關閉，只處理本task連線。最後文件檢查覆蓋新report／JSON／method的本地links、完整九矩陣/來源/量測數字/rawhashes、Spec/RTL/profile無diff與Gitwhitespace；不以文件檢查代替新功能回歸。
