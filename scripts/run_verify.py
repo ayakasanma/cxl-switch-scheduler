@@ -129,7 +129,7 @@ _GENERATED = "Vtop*.h"
 # streaming-statistics helpers (sim/common/tests/test_fai_stream.py) = 39. Every milestone that runs
 # the full sim/common/tests collection (M3, M4, M5) pins this actual total.
 _REFC_EXPECT_TESTS = 241
-_TB_UTILS_EXPECT_TESTS = 39
+_TB_UTILS_EXPECT_TESTS = 45
 
 # ----- M2 ---------------------------------------------------------------------------------------
 # Fixture (sim-only, real cxl_desc_fifo x N + real cxl_out_hold): one configuration per N. CTX_W
@@ -635,12 +635,13 @@ def _switch_fai_cocotb(n_src: int, fai_w: int) -> dict:
     }
 
 
-def _switch_fai_stress_cocotb(n_src: int, fai_w: int) -> dict:
+def _switch_fai_stress_cocotb(n_src: int, fai_w: int, policy: int = 2) -> dict:
+    alg2 = policy == 3
     return {
-        "name": f"switch_top_fai_stress_w{fai_w}_n{n_src}",
+        "name": f"switch_top_fai{'_alg2' if alg2 else ''}_stress_w{fai_w}_n{n_src}",
         "top": "switch_top",
         "filelist": _SWITCH_FILELIST,
-        "params": {"N_SRC": n_src, "POLICY": 2, "FAI_W": fai_w},
+        "params": {"N_SRC": n_src, "POLICY": policy, "FAI_W": fai_w},
         "default_params": _SWITCH_DEFAULTS,
         "test_dir": "sim/switch_top_fai",
         "test_module": "test_switch_fai_stress",
@@ -648,8 +649,8 @@ def _switch_fai_stress_cocotb(n_src: int, fai_w: int) -> dict:
         "env": {"CXL_STRESS_CYCLES": _STRESS_CYCLES[fai_w]},
         "expect_tests": 1,
         "timeout_s": _STRESS_TIMEOUT_S,
-        "elab_checks": _switch_fai_elab_checks(),
-        "artifacts": [{"file": _STRESS_METRICS, "required": True}],
+        "elab_checks": _switch_fai_alg2_elab_checks() if alg2 else _switch_fai_elab_checks(),
+        "artifacts": [{"file": "fai_alg2_stress_metrics.json" if alg2 else _STRESS_METRICS, "required": True}],
     }
 
 
@@ -671,14 +672,15 @@ def _switch_fai_primary_cocotb(n_src: int) -> dict:
     }
 
 
-def _switch_fai_production_cocotb(n_src: int) -> dict:
+def _switch_fai_production_cocotb(n_src: int, policy: int = 2) -> dict:
+    alg2 = policy == 3
     return {
-        "name": f"switch_top_fai_production_n{n_src}",
+        "name": f"switch_top_fai{'_alg2' if alg2 else ''}_production_n{n_src}",
         "top": "switch_top",
         "filelist": _SWITCH_FILELIST,
         # FAI_W is NOT passed with -G: the RTL default (5,000,000) is the configuration under test;
         # the test proves it on the DUT (23-bit index/B/S widths and the closing positions).
-        "params": {"N_SRC": n_src, "POLICY": 2},
+        "params": {"N_SRC": n_src, "POLICY": policy},
         "default_params": {**_SWITCH_DEFAULTS, "FAI_W": _FAI_W_PRODUCTION},
         "test_dir": "sim/switch_top_fai",
         "test_module": "test_switch_fai_production",
@@ -686,8 +688,8 @@ def _switch_fai_production_cocotb(n_src: int) -> dict:
         "env": {"CXL_PRODUCTION_CYCLES": _PRODUCTION_CYCLES},
         "expect_tests": 1,
         "timeout_s": _PRODUCTION_TIMEOUT_S,
-        "elab_checks": _switch_fai_elab_checks(),
-        "artifacts": [{"file": _PRODUCTION_METRICS, "required": True}],
+        "elab_checks": _switch_fai_alg2_elab_checks() if alg2 else _switch_fai_elab_checks(),
+        "artifacts": [{"file": "fai_alg2_production_metrics.json" if alg2 else _PRODUCTION_METRICS, "required": True}],
     }
 
 
@@ -1215,6 +1217,39 @@ MILESTONES: Dict[str, dict] = {
             {"name": "tb_trace_utils", "target": "sim/common/tests", "min_tests": 1, "expect_tests": _TB_UTILS_EXPECT_TESTS},
         ],
         "cocotb": [_switch_fai_alg2_cocotb(4, w) for w in _FAI_W_STRESS] + [_switch_fai_alg2_smoke_cocotb(4)],
+    },
+    "M6-stress": {
+        "description": "SUPPLEMENTARY Algorithm-2 N4 long stress: W64/256 x seeds 509..513, "
+        "400,000/800,000 cycles, all 16 state/evidence transitions and shared checks per run",
+        "implemented": True,
+        "lint": [_switch_fai_alg2_lint(4, w) for w in _FAI_W_STRESS],
+        "cocotb": [_switch_fai_stress_cocotb(4, w, policy=3) for w in _FAI_W_STRESS],
+        "smoke_env": ["CXL_STRESS_CYCLES"],
+        "run_scope": {
+            "name": "alg2_stress_full_matrix", "n_src": [4], "fai_w": _FAI_W_STRESS,
+            "seeds": _STRESS_SEEDS, "metrics_file": "fai_alg2_stress_metrics.json",
+            "schema": "cxl-m6-fai-alg2-stress-v1", "cycles_by_w": _STRESS_CYCLES,
+            "require_all_transitions": True,
+            "states": ["STABLE_HIGH", "BUFFER_P_LOW", "STABLE_LOW", "BUFFER_P_HIGH"],
+            "expect_fields": {"policy": "FAI_ALG2", "policy_param": 3},
+        },
+    },
+    "M6-production": {
+        "description": "SUPPLEMENTARY Algorithm-2 N4 production: seed509, default W5,000,000 "
+        "(no -G), 20,000,000 real non-reset cycles / four windows, every-cycle checks, bounded memory",
+        "implemented": True,
+        "lint": [_switch_fai_alg2_lint(4)],
+        "elab_probe": [_switch_fai_alg2_probe(4)],
+        "cocotb": [_switch_fai_production_cocotb(4, policy=3)],
+        "smoke_env": ["CXL_PRODUCTION_CYCLES"],
+        "run_scope": {
+            "name": "alg2_production_full_matrix", "n_src": [4], "fai_w": [_FAI_W_PRODUCTION],
+            "seeds": [_PRODUCTION_SEED], "metrics_file": "fai_alg2_production_metrics.json",
+            "schema": "cxl-m6-fai-alg2-production-v1",
+            "cycles_by_w": {_FAI_W_PRODUCTION: _PRODUCTION_CYCLES},
+            "min_windows": _PRODUCTION_MIN_WINDOWS, "require_all_transitions": False,
+            "expect_fields": {"policy": "FAI_ALG2", "policy_param": 3, "production_evidence": True},
+        },
     },
     "M6-compare": {
         "description": "SUPPLEMENTARY Main vs Algorithm-2 behavior RECORDS: switch_top POLICY=2 and POLICY=3, "
@@ -2130,7 +2165,8 @@ class Run:
             problems.append(f"seed override {self.seeds_override}: not the declared seed set")
         if self.n_filter:
             problems.append(f"N filter {self.n_filter}: not the declared matrix")
-        all16 = sorted(f"{s}/{e}" for s in ("H", "B_H", "L", "B_L") for e in ("UP", "DOWN", "KEEP", "S0"))
+        all16 = sorted(f"{s}/{e}" for s in scope.get("states", ("H", "B_H", "L", "B_L"))
+                       for e in ("UP", "DOWN", "KEEP", "S0"))
         by_key: Dict[tuple, dict] = {}
         for s in self.steps:
             if s.get("kind") != "cocotb":
@@ -2141,6 +2177,9 @@ class Run:
                 problems.append(f"duplicate run {key}")
             by_key[key] = s
         runs = []
+        expected_keys = {(n, w, seed) for n in scope["n_src"] for w in scope["fai_w"] for seed in scope["seeds"]}
+        if not expected_keys or set(by_key) != expected_keys:
+            problems.append("executed run matrix differs from the declared nonempty matrix")
         for n_src in scope["n_src"]:
             for fai_w in scope["fai_w"]:
                 for seed in scope["seeds"]:
@@ -2170,6 +2209,7 @@ class Run:
                         "infra_smoke": (data.get("infra_smoke"), False),
                         "outstanding_after_drain": (data.get("outstanding_after_drain"), 0),
                     }
+                    checks.update({k: (data.get(k), v) for k, v in scope.get("expect_fields", {}).items()})
                     if "min_windows" in scope:
                         checks["windows_closed_measurement"] = (windows, cycles // fai_w)
                         if not isinstance(windows, int) or windows < scope["min_windows"]:

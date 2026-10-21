@@ -184,6 +184,7 @@ async def test_stress_random_regression(dut):
     seed = run_seed()
     t0 = time.time()
     tb = SwitchFaiTb(dut, "stress", unique_tags=True)
+    alg2 = tb.policy == 3
     assert tb.w in (64, 256), f"M5-stress runs the stress windows, built with FAI_W={tb.w}"
     trace = make_fai_stress_trace(seed, tb.n, cycles, tb.w)
     dut._log.info("stress: seed=%d N=%d FAI_W=%d cycles=%d trace sha256=%s generated=%d resets=%d%s", seed,
@@ -199,8 +200,8 @@ async def test_stress_random_regression(dut):
     fai = fai_summary(cov_m, tb.w)
     followups = full_followup_details(cov_m, metrics["coverage_total"], boundary, metrics["drain_only"])
     result = {
-        "schema": SCHEMA,
-        "policy": "FAI_MAIN",
+        "schema": "cxl-m6-fai-alg2-stress-v1" if alg2 else SCHEMA,
+        "policy": tb.interp.name,
         "policy_param": tb.policy,
         "fai_w": tb.w,
         "seed": seed,
@@ -227,7 +228,7 @@ async def test_stress_random_regression(dut):
         "wall_time_s": round(time.time() - t0, 3),
         **metrics,
     }
-    write_json(METRICS_FILE, result)
+    write_json("fai_alg2_stress_metrics.json" if alg2 else METRICS_FILE, result)
     cov = tb.cov
     dut._log.info("stress done: windows=%d transitions=%d/16 rate=%.4f fires=%d %.1f cycles/s rss=%s KiB %s",
                   cov_m["windows_closed"], len(cov_m["transitions_reached"]), metrics["accepted_transfer_rate"],
@@ -239,9 +240,10 @@ async def test_stress_random_regression(dut):
     if smoke:
         return  # infrastructure smoke: every per-cycle check ran; coverage bins are not required
     c = cov_m
-    missing = sorted(set(ALL16) - set(c["transitions_reached"]))
-    assert not missing, f"Main transitions not reached in this run: {missing}"
-    assert c["states_reached"] == ["B_H", "B_L", "H", "L"] and c["effective_changes"] > 0
+    all16 = {f"{s}/{e}" for s in tb.interp.states for e in ("UP", "DOWN", "KEEP", "S0")}
+    missing = sorted(all16 - set(c["transitions_reached"]))
+    assert not missing, f"{tb.interp.name} transitions not reached in this run: {missing}"
+    assert c["states_reached"] == sorted(tb.interp.states) and c["effective_changes"] > 0
     assert c["windows_closed"] >= (cycles // tb.w) * 8 // 10, f"only {c['windows_closed']} windows closed"
     assert all(c["evidence"][e] > 0 for e in ("UP", "DOWN", "KEEP", "S0")), f"evidence {c['evidence']}"
     assert c["closing_fire"] > 0 and c["held_across_closing"] > 0 and c["max_windows_in_hold"] >= 2

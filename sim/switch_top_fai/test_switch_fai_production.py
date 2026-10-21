@@ -52,7 +52,7 @@ from fai_stream import (
     production_kinds,
     production_shares,
 )
-from switch_fai_tb import EFFECTIVE, SwitchFaiTb, fai_summary, run_seed, write_json
+from switch_fai_tb import SwitchFaiTb, fai_summary, run_seed, write_json
 
 import cocotb
 
@@ -92,6 +92,8 @@ async def test_production_windows(dut):
     seed = run_seed()
     t0 = time.time()
     tb = SwitchFaiTb(dut, "production", unique_tags=False)  # tags unique by construction (bijection)
+    alg2 = tb.policy == 3
+    metrics_file = "fai_alg2_production_metrics.json" if alg2 else METRICS_FILE
     n, w = tb.n, tb.w
     assert w == W_PRODUCTION, f"M5-production runs the production window, built with FAI_W={w}"
     assert cycles > 0
@@ -100,13 +102,13 @@ async def test_production_windows(dut):
             f"production needs a whole number >= {MIN_WINDOWS} of windows, got {cycles} cycles"
         )
     windows = cycles // w
-    exp_cls = expected_classes(n, windows)
+    exp_cls = expected_classes(n, windows, interpretation="alg2" if alg2 else "main")
     traffic = ProductionTraffic(seed, n, cycles, w)
     prod = StreamProducers(n)
     dut._log.info("production: seed=%d N=%d FAI_W=%d cycles=%d windows=%d%s", seed, n, w, cycles, windows,
                   " [INFRA SMOKE - NOT production evidence]" if smoke else "")  # fmt: skip
     await tb.start()
-    fai = dut.gen_policy_fai_main.u_fai_sched
+    fai = getattr(dut, tb.interp.scope).u_fai_sched
     assert (len(fai.idx_q), len(fai.s_q), len(fai.b_q)) == (23, 23, 23 * n), "production widths (spec 8.5)"
 
     base = tb.cycle_no  # TB cycle of trace cycle 0
@@ -180,7 +182,7 @@ async def test_production_windows(dut):
                 "old_classes": list(o.old_cls),
                 "new_classes": list(o.new_cls),
                 "transitions": [f"{a}/{e}->{b}" for a, e, b in zip(o.old_cls, o.evidence, o.new_cls)],
-                "effective_changes": [h for h in range(n) if EFFECTIVE[o.old_cls[h]] != EFFECTIVE[o.new_cls[h]]],
+                "effective_changes": [h for h in range(n) if tb.interp.effective[o.old_cls[h]] != tb.interp.effective[o.new_cls[h]]],
                 "closing_fire": bool(o.fire),
                 "closing_fire_source": o.out_source if o.fire else None,
                 "closing_fire_ctx": list(o.charged) if o.fire else None,
@@ -248,8 +250,8 @@ async def test_production_windows(dut):
             completed.total += v * c
     wall = time.time() - t0
     result = {
-        "schema": SCHEMA,
-        "policy": "FAI_MAIN",
+        "schema": "cxl-m6-fai-alg2-production-v1" if alg2 else SCHEMA,
+        "policy": tb.interp.name,
         "policy_param": tb.policy,
         "fai_w": w,
         "fai_w_source": "RTL default (not passed with -G); 23-bit idx/B/S checked on the DUT",
@@ -312,7 +314,7 @@ async def test_production_windows(dut):
         "coverage_total": tb.cov.as_dict(),
         "wall_time_s": round(wall, 3),
     }
-    write_json(METRICS_FILE, result)
+    write_json(metrics_file, result)
     dut._log.info("production done: %d windows, %.0f cycles/s, peak RSS %s KiB, transitions %s", windows,
                   cycles / meas_wall, _status_kib("VmHWM"), cov_meas["transitions_reached"])  # fmt: skip
     assert result["outstanding_after_drain"] == 0

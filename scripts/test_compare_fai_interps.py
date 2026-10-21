@@ -58,9 +58,12 @@ def test_identical_records_have_no_difference(tmp_path):
 
 def test_runner_artifact_names_are_found(tmp_path):
     (tmp_path / "results").mkdir()
-    for name in ("cocotb_x_main_seed509__" + cmp.RECORD_NAME, "cocotb_x_alg2_seed509__" + cmp.RECORD_NAME, "other.json"):
-        (tmp_path / "results" / name).write_text("{}")
+    for policy in ("FAI_MAIN", "FAI_ALG2"):
+        (tmp_path / "results" / (f"cocotb_x_{policy}_seed509__" + cmp.RECORD_NAME)).write_text(
+            json.dumps(_rec(policy, [-1], [0], [0], [])))
+    (tmp_path / "results" / "other.json").write_text("{}")
     assert len(cmp.find_records([tmp_path])) == 2
+    assert cmp.main(["--out", str(tmp_path / "comparison.json"), str(tmp_path)]) == 0
 
 
 def test_differences_are_counted_exactly():
@@ -94,3 +97,33 @@ def test_unpaired_and_duplicate_records_are_rejected():
     b["record"]["rst"] = [1]
     with pytest.raises(SystemExit):
         cmp.compare([dict(a, _path="a"), dict(b, _path="b")])
+
+
+@pytest.mark.parametrize("field", ["push", "offer", "fire", "rst", "charged"])
+@pytest.mark.parametrize("damage", ["truncate", "digest"])
+def test_corrupt_record_arrays_are_rejected(field, damage):
+    a = _rec("FAI_MAIN", [0], [1], [1], [])
+    b = _rec("FAI_ALG2", [0], [1], [1], [])
+    if damage == "truncate":
+        b["record"][field].pop()
+        b["record_digests"][field] = cmp_digest(b["record"][field])
+    else:
+        b["record_digests"][field] = "0" * 64
+    with pytest.raises(SystemExit):
+        cmp.compare([a, b])
+
+
+def test_empty_and_partial_matrix():
+    with pytest.raises(SystemExit):
+        cmp.compare([])
+    a = _rec("FAI_MAIN", [-1], [0], [0], [])
+    b = _rec("FAI_ALG2", [-1], [0], [0], [])
+    assert cmp.compare([dict(a, _path="a"), dict(b, _path="b")])["full_matrix"] is False
+
+
+def test_required_full_matrix_pairs():
+    records = [dict(_rec(policy, [-1], [0], [0], [], seed=seed, w=w), _path=policy)
+               for policy in ("FAI_MAIN", "FAI_ALG2") for w in (64, 256) for seed in range(509, 514)]
+    assert cmp.compare(records)["full_matrix"] is True
+    with pytest.raises(SystemExit):
+        cmp.compare(records[:-1])

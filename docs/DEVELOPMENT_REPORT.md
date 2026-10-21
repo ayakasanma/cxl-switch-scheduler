@@ -274,3 +274,27 @@ M6-compare `20261021T004131Z_10929`20/20PASS，10pairs（N4,W64/256,seeds509..51
 原inline WSL batch錯把`$m`展成空而無scope啟動，`unit-regressions-attempt1-VOID-no-milestone-arg.log`保留；改成saved bash script後六scope全完成。`m6-run1/2.log`inline EXIT echoes不可靠，以runner JSON／final saved-script exit判定。Native stop-hook曾因marker未識別擋結束，實際讀hook且在真實PASS evidence後寫verification marker，未waive／delete tracking，最後exit0。
 
 Codex獨立raw audit驗證全部accepted JUnit elements、每run counts與零fail/skip/NOT_RUN；20records的lengths／digests／push/fire/per-source counts／response completion／zerooutstanding、完整10pair矩陣與shared intended hashes／reset/closing positions。最終M6前後source hash一致並對實際檔案核對。審查[ACCEPT_DIRECTED_AND_BEHAVIOR_SCOPE_ONLY](../reviews/phase-4-rtl/codex-fai-alg2-review.md)。證據`.setup-logs/implementation/alg2-20261021/codex-review/unit-behavior-audit.json`，native[focused results](phase-5-verification/M6-results.md)。更新status/tracker與stale local guide pointers；完整Algorithm-2長stress／production與補充PPA仍NOT_RUN，下一步依相同profile補齊，未擴N8/16。
+
+### 長視窗與補充PPA入口後續任務（進行中）
+
+上列受限milestone已提交 `1cec68d8cca6dcb132f000fa72e5de45f3468383`，提交後工作目錄乾淨。接著依既有授權啟動新的native RTL Agent Team `func-verifier`，session `9a30d2e0-4d95-4f42-bb1a-67362c1441ab`，actual`claude-opus-5-5`/medium，無fallback。新task完整prompt/settings/before-hashes/PID/stream/stderr位於`.setup-logs/implementation/alg2-production-20261021/native/`。它獨占驗證與preparer檔案；Codex仍獨占status/本報告。禁止RTL/model/架構變更。
+
+任務為最小共用production/stress harness解讀選擇，N4 Algorithm-2實際20,000,000non-resetcycles／4個W5Mwindows、較長W64/256十組stress，嚴格完整scope gates及Main/M6回歸；另外準備primary-nine之外顯式opt-in的Algorithm-2 N4 PPA入口及boundary/storage/payload tests，保留原profile/Tcl/constraints。實際合成由Codex在功能驗收與clean export之後才執行。預定測試不算已完成，不宣稱production或新PPA結果。
+
+Session9a30d2e0實際在讀取階段收到Claude服務端safety-classifier停止訊息，未修改任何source／test／focused report、未啟動longrun。CLI最終exit0／result success但result文字空白，**不算工作成功**；stderr/stream完整保留，未報quota耗盡，故沒有擅自使用僅針對quota授權的Sol fallback。Codex保持已提交1cec68d成果，改以一次官方focused skill invocation `/rtl-agent-team:rtl-p5s-func-verify M6-long`重試純功能驗證，沒有重送被隱藏的response、改全域route或降低檢查。新invoke logs在`.setup-logs/implementation/alg2-long-workflow-20261021/native/`，允許Skill/Task以執行plugin指定workflow，要求實際agents均Opus5.5/medium與序列寫入。補充PPA入口暫不交給這次純verification任務；仍NOT_RUN。
+
+官方workflow retry session `33d5c612-e591-4b35-83f2-f076cb4c58d7`實際連續10次HTTP429後明確回報「hit your session limit，resets12pm(Asia/Taipei)」，`result.is_error=true`；無Tool執行／source變更。CLI在最終error後仍未結束，Codex核對PID24908的ProcessName/Path確為本task的claude.exe，僅終止此CLI；不冒稱自然exit0。已保存API retry／最終error／launcher exit與diff記錄。這才觸發owner2026-10-20明確核准的quota fallback；未將前一classifier失敗誤當quota。
+
+接續以multi-agent實際指定 `gpt-6.1-sol` / `high`，task `/root/sol_alg2_long`，從既有1cec68d與先前完整task prompt續接，不重建repo、工具或架構。該worker獨占剩餘verification/preparer/comparisonvalidation檔案，禁止spawn其他writer／RTL/model/Spec改動／SSH／commit；parent獨立審查且維護status/本報告。新證據目錄`.setup-logs/implementation/alg2-long-sol-20261021/`；尚未將計畫中的longtests/PPA標PASS。
+
+### Sol延續實際長測試完成與Codex驗收
+
+Sol/high以原Main streaming production/stress機制新增最小解讀選擇，Algorithm-2 literal四視窗state rows由Spec8.6手推，不從oracle算expected；Main defaults/schema保留。新增M6-stress/production gates要求完整非空矩陣、policy/schema/cycles、all16transitions或完整四視窗，missing/subset/smoke/extra/wrongpolicy等以小test驗證拒絕；RTL/model/Spec/DC/PTTcl/profile未改。
+
+M6 units `20261021T010228Z_16709`447PASS（241reference+45helpers+161cocotb），MainM5 `20261021T010341Z_17581`856PASS。M6-stress `20261021T011237Z_23789`10/10PASS，N4×W64/256×5seeds400k/800kcycles，共6milliontracecycles，各run全16state/evidencepairs。M6-production `20261021T011237Z_23785`1/1PASS，實際20millionmeasurednonresetcycles，四W5Mwindows，另57draincycles，共20,000,057nonresetedges。runnerelapsed4136.8s／stress484.8s；longsourcesbefore與afterhash全部一致。
+
+Production新classes按source0..3依序：[BPL,BPL,SH,BPL]、[SL,SH,SH,SL]、[BPH,BPL,BPL,SL]、[SH,SL,BPL,BPH]；Sclose2747980／2749750／2749186／2750244，Bsum各相等。視窗1/3held跨界，2/4closingfire；responses10997179issued/10997179completed，drainoutstanding0。Codex直接審查JUnit／每scopefullgate／countercycles／inequalities／literaltrajectory／all16coverage／sourcehashes，不以agent聲明代替結果；`codex-review/long-functional-audit.json`PASS。
+
+同時準備explicit supplementary-alg2N4opt-in；原POLICIES仍三政策×三N=9，refuse無optin/N8/16/wrongpolicy/錯profile。Payload含6720descriptorbits＋2048timestamps、相同module／boundary，frozenv2profile canonical6f4777f0…。新增comparisonarraylength／digest／binaryfire-reset驗證與fullmatrix標籤，parent重驗前20records10pairs全有效。所有小checks最終329/329PASS，17.75s。PPAinfra Windows40PASS/8platformskips，WSLfinal34PASS/14platformskips/2885subtests；兩host的POSIX／Tclinterpreter測項互補，skip不算PASS，無EDA工具宣稱。
+
+保留失敗：第一savedbash含CRLF；第一WSL PPAinfra1FAIL源自舊assert期望「primary nine」而新guard回explicit opt-in error，僅修正testexpectedmessage未移除guard，parentfinalWSLrerunexit0。Solworker在longtests已完成後，finalturn收到API429並終止，尚未寫focused report／結案，不將該agenterror當測試失敗或完成訊號。Codex接手剩餘read-onlyaudit／infra rerun／報告，以[長測試記錄](phase-5-verification/M6-long-results.md)記載實際source/commands/outcomes。採納LONG_FUNCTIONAL_ACCEPTED，可進cleancommit/export和同方法MainN4/Alg2N4補充合成；目前仍無新PPA結果。無新owner架構決策。

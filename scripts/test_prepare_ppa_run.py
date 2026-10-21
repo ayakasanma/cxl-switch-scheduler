@@ -188,6 +188,67 @@ class NineConfigurationTests(unittest.TestCase):
                 self.assertEqual(manifest["power"], "NOT_RUN")
 
 
+class SupplementaryAlgorithm2Tests(unittest.TestCase):
+    def test_explicit_opt_in_and_n4_boundary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for policy, n, opt_in in [("fai-alg2", 4, False), ("fai-alg2", 8, True),
+                                       ("fai-alg2", 16, True), ("fai-main", 4, True), ("rr", 4, True), ("fcfs", 4, True)]:
+                with self.subTest(policy=policy, n=n, opt_in=opt_in), self.assertRaises(ValueError):
+                    prep.prepare("probe", policy, n, LIBRARY, None, Path(tmp) / "rejected",
+                                 supplementary_alg2=opt_in)
+            self.assertFalse((Path(tmp) / "rejected").exists())
+        self.assertEqual(len(prep.POLICIES) * len(prep.N_VALUES), 9)
+        self.assertEqual(set(prep.POLICIES), {"fcfs", "rr", "fai-main"})
+
+    def test_supplementary_payload_storage_module_and_manifest(self):
+        profile_path = prep.ROOT / "syn/profiles/saed32-rvt-tt-25ns-forqa-cap075-v2.json"
+        profile = json.loads(profile_path.read_text())
+        library = "/remote/example/" + profile["library"]["db_basename"]
+        with tempfile.TemporaryDirectory() as tmp:
+            for mode in ("probe", "syn"):
+                with self.subTest(mode=mode):
+                    output = Path(tmp) / mode
+                    summary = prep.prepare(mode, "fai-alg2", 4, library,
+                                           profile_path if mode == "syn" else None, output,
+                                           supplementary_alg2=True)
+                    payload = output / "payload" / summary["run_name"]
+                    manifest = json.loads((payload / "manifest.json").read_text())
+                    params = json.loads((payload / "parameters.json").read_text())
+                    self.assertTrue(params["supplementary"])
+                    self.assertEqual(manifest["parameters"], params)
+                    self.assertEqual(params["POLICY"], 3)
+                    self.assertEqual(params["elab_parameters"], "N_SRC=4,POLICY=3,RR_QUANTUM=10,FAI_W=5000000")
+                    self.assertTrue(params["arrival_metadata"])
+                    self.assertEqual(params["expected"], prep.parameters("fai-main", 4)["expected"])
+                    self.assertEqual(params["expected"]["descriptor_storage_bits"], 4 * 16 * 105)
+                    self.assertEqual(params["expected"]["timestamp_storage_bits"], 4 * 16 * 32)
+                    self.assertEqual(params["expected"]["policy_module"], "cxl_fai_main_sched")
+                    config = (payload / "run_config.tcl").read_text()
+                    self.assertIn("set EXPECT_POLICY_MODULE {cxl_fai_main_sched}", config)
+                    top = (payload / prep.TOP_SOURCE).read_text()
+                    self.assertIn("gen_policy_fai_alg2", top)
+                    self.assertIn("arrival_cnt_q", top)
+                    self.assertIn("FAI_CTX_W", top)
+                    self.assertEqual(summary["profile_canonical_sha256"], prep.ALG2_PROFILE_SHA256 if mode == "syn" else None)
+                    for rel, digest in manifest["file_sha256"].items():
+                        self.assertEqual(hashlib.sha256((payload / rel).read_bytes()).hexdigest(), digest)
+                    with tarfile.open(output / "payload.tar") as archive:
+                        self.assertFalse(any(set(Path(m.name).suffixes) & prep.FORBIDDEN_SUFFIXES for m in archive.getmembers()))
+                    self.assertFalse(manifest["target_library"]["content_bundled"])
+
+    def test_supplementary_rejects_other_synthesis_profile(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = Path(tmp) / "profile.json"
+            profile.write_text(json.dumps(valid_profile()))
+            with self.assertRaisesRegex(ValueError, "frozen"):
+                prep.prepare("syn", "fai-alg2", 4, LIBRARY, profile, Path(tmp) / "out", supplementary_alg2=True)
+
+    def test_cli_opt_in_cannot_apply_to_template(self):
+        with self.assertRaises(SystemExit) as error:
+            prep.main(["--print-profile-template", "--supplementary-alg2"])
+        self.assertEqual(error.exception.code, 2)
+
+
 class ProfileValidationTests(unittest.TestCase):
     def assert_rejected(self, profile, pattern=None, library=LIBRARY):
         with self.assertRaisesRegex(ValueError, pattern or "."):
@@ -322,7 +383,7 @@ class ProfileValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "requires --profile"):
                 prep.prepare("syn", "fcfs", 4, LIBRARY, None, Path(tmp) / "b")
             for policy, n in (("fai-alg2", 4), ("fcfs", 2), ("rr", 32)):
-                with self.assertRaisesRegex(ValueError, "primary nine"):
+                with self.assertRaisesRegex(ValueError, "supplementary-alg2 opt-in" if policy == "fai-alg2" else "primary nine"):
                     prep.prepare("probe", policy, n, LIBRARY, None, Path(tmp) / "c")
             self.assertEqual(sorted(os.listdir(tmp)), ["p.json"])
 

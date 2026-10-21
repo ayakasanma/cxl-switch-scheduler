@@ -36,19 +36,21 @@ PT_SCRIPT = "sta/ppa_pt.tcl"
 NETLIST = "output/switch_top.syn.v"
 SDC = "output/switch_top.syn.sdc"
 
-# Primary nine only (Spec v1.0 section 11): no Algorithm-2, RR quantum1 or stress windows.
+# Primary nine (Spec v1.0 section 11); Algorithm-2 N4 requires an explicit separate opt-in.
 POLICIES = {"fcfs": 0, "rr": 1, "fai-main": 2}
+ALG2_PROFILE_SHA256 = "6f4777f001fba4e80c28ebda22bd071bc316d6ff3b2b267ff688145d8aa9774d"
 N_VALUES = (4, 8, 16)
 RR_QUANTUM = 10
 FAI_W = 5_000_000
 FIFO_DEPTH = 16
 DESC_W = 105
 TS_W = 32
-POLICY_MODULE = {"fcfs": "cxl_fcfs_sel", "rr": "cxl_rr_sched", "fai-main": "cxl_fai_main_sched"}
+POLICY_MODULE = {"fcfs": "cxl_fcfs_sel", "rr": "cxl_rr_sched", "fai-main": "cxl_fai_main_sched", "fai-alg2": "cxl_fai_main_sched"}
 FORBIDDEN_MODULES = {
     "fcfs": ["cxl_rr_sched", "cxl_fai_main_sched"],
     "rr": ["cxl_fcfs_sel", "cxl_fai_main_sched"],
     "fai-main": ["cxl_rr_sched"],
+    "fai-alg2": ["cxl_rr_sched"],
 }
 
 DC_REQUIRED_PROBE = [
@@ -405,13 +407,14 @@ def tcl_number(value: float | int) -> str:
 
 
 def parameters(policy: str, n_src: int) -> dict:
-    ts_enabled = policy in {"fcfs", "fai-main"}
+    ts_enabled = policy in {"fcfs", "fai-main", "fai-alg2"}
+    code = 3 if policy == "fai-alg2" else POLICIES[policy]
     desc_bits = n_src * FIFO_DEPTH * DESC_W
     ts_bits = n_src * FIFO_DEPTH * TS_W
     return {
-        "top_module": TOP_MODULE, "policy_name": policy, "N_SRC": n_src, "POLICY": POLICIES[policy],
+        "top_module": TOP_MODULE, "policy_name": policy, "N_SRC": n_src, "POLICY": code,
         "RR_QUANTUM": RR_QUANTUM, "FAI_W": FAI_W, "D": FIFO_DEPTH, "M": 1, "DESC_W": DESC_W,
-        "elab_parameters": f"N_SRC={n_src},POLICY={POLICIES[policy]},RR_QUANTUM={RR_QUANTUM},FAI_W={FAI_W}",
+        "elab_parameters": f"N_SRC={n_src},POLICY={code},RR_QUANTUM={RR_QUANTUM},FAI_W={FAI_W}",
         "arrival_metadata": ts_enabled,
         "expected": {
             "fifo_instances": n_src, "out_hold_instances": 1,
@@ -765,8 +768,13 @@ def write_tar(path: Path, top: str, files: dict[str, bytes], mtime: int) -> None
 
 
 def prepare(mode: str, policy: str, n_src: int, library: str, profile_path: Path | None,
-            output: Path, root: Path = ROOT) -> dict:
-    if policy not in POLICIES or n_src not in N_VALUES or mode not in {"probe", "syn"}:
+            output: Path, root: Path = ROOT, *, supplementary_alg2: bool = False) -> dict:
+    if supplementary_alg2:
+        if policy != "fai-alg2" or n_src != 4:
+            fail("--supplementary-alg2 applies only to fai-alg2 N4")
+    elif policy == "fai-alg2":
+        fail("fai-alg2 N4 requires explicit --supplementary-alg2 opt-in")
+    if policy not in (*POLICIES, "fai-alg2") or n_src not in N_VALUES or mode not in {"probe", "syn"}:
         fail("Only the primary nine configurations (fcfs|rr|fai-main x N4/8/16) in probe|syn mode are supported")
     library = validate_library(library)
     profile = profile_raw = None
@@ -776,6 +784,9 @@ def prepare(mode: str, policy: str, n_src: int, library: str, profile_path: Path
         profile, profile_raw = load_profile(profile_path, library)
     elif profile_path is not None:
         fail("probe mode applies no profile; omit --profile")
+    profile_sha = hashlib.sha256(canonical_json(profile)).hexdigest() if profile else None
+    if supplementary_alg2 and mode == "syn" and profile_sha != ALG2_PROFILE_SHA256:
+        fail("supplementary Algorithm-2 requires the frozen saed32-rvt-tt-25ns-forqa-cap075-v2 profile")
 
     state = source_state(root)
     head = state["head"]
@@ -791,8 +802,10 @@ def prepare(mode: str, policy: str, n_src: int, library: str, profile_path: Path
     generator = safe_repo_file(root, "scripts/prepare_ppa_run.py").read_bytes()
 
     params = parameters(policy, n_src)
+    if supplementary_alg2:
+        params["supplementary"] = True
+        params["interpretation"] = "Algorithm-2 target-priority Buffer (Spec 8.6)"
     run_name = f"cxl-ppa-{mode}-{policy}-n{n_src}"
-    profile_sha = hashlib.sha256(canonical_json(profile)).hexdigest() if profile else None
     dc_outputs = list(DC_REQUIRED_SYN if mode == "syn" else DC_REQUIRED_PROBE)
     if profile and profile.get("optimization", {}).get("max_capacitance_scale", 1) < 1:
         dc_outputs.append("reports/dc_cap_optimization.rpt")
@@ -865,7 +878,8 @@ def prepare(mode: str, policy: str, n_src: int, library: str, profile_path: Path
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--mode", choices=("probe", "syn"))
-    parser.add_argument("--policy", choices=tuple(POLICIES))
+    parser.add_argument("--policy", choices=(*POLICIES, "fai-alg2"))
+    parser.add_argument("--supplementary-alg2", action="store_true", help="explicit opt-in for supplementary fai-alg2 N4 only")
     parser.add_argument("--n-src", type=int, choices=N_VALUES)
     parser.add_argument("--library", help="absolute .db path on the EDA host (never read locally)")
     parser.add_argument("--profile", type=Path, help="reviewed local profile JSON (syn only)")
@@ -874,12 +888,15 @@ def main(argv: list[str] | None = None) -> int:
                         help="print a placeholder profile that is rejected until reviewed values are filled")
     args = parser.parse_args(argv)
     if args.print_profile_template:
+        if args.supplementary_alg2:
+            parser.error("--supplementary-alg2 requires a fai-alg2 N4 run")
         print(json.dumps(profile_template(), indent=2))
         return 0
     if None in (args.mode, args.policy, args.n_src, args.library, args.output):
         parser.error("--mode, --policy, --n-src, --library and --output are required")
     try:
-        summary = prepare(args.mode, args.policy, args.n_src, args.library, args.profile, args.output)
+        summary = prepare(args.mode, args.policy, args.n_src, args.library, args.profile, args.output,
+                          supplementary_alg2=args.supplementary_alg2)
     except (ValueError, OSError, UnicodeDecodeError) as error:
         print(f"prepare_ppa_run: {error}", file=sys.stderr)
         return 2

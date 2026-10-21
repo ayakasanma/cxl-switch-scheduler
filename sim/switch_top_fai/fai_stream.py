@@ -173,8 +173,21 @@ def production_shares(n_src: int, window_no: int) -> List[float]:
     return [table[k] for k in kinds]
 
 
-def expected_classes(n_src: int, windows: int) -> List[List[str]]:
+def expected_classes(n_src: int, windows: int, *, interpretation: str = "main") -> List[List[str]]:
     """Class map after each of ``windows`` closings from the all-H reset state (spec 8.2 table)."""
+    if interpretation == "alg2":
+        if n_src != 4 or not 0 <= windows <= 4:
+            raise ValueError("Algorithm-2 production expectations cover N4 and the first four windows")
+        # Spec 8.6 applied by hand to PRODUCTION_KINDS; independent of the oracle/harness tables.
+        rows = (
+            ("BUFFER_P_LOW", "BUFFER_P_LOW", "STABLE_HIGH", "BUFFER_P_LOW"),
+            ("STABLE_LOW", "STABLE_HIGH", "STABLE_HIGH", "STABLE_LOW"),
+            ("BUFFER_P_HIGH", "BUFFER_P_LOW", "BUFFER_P_LOW", "STABLE_LOW"),
+            ("STABLE_HIGH", "STABLE_LOW", "BUFFER_P_LOW", "BUFFER_P_HIGH"),
+        )
+        return [list(row) for row in rows[:windows]]
+    if interpretation != "main":
+        raise ValueError(f"unknown FAI interpretation: {interpretation}")
     cls = ["H"] * n_src
     out = []
     for w in range(windows):

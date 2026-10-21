@@ -44,6 +44,28 @@ def spec_evidence(n, b, s):
     return "KEEP"
 
 
+def test_alg2_production_literal_trajectories():
+    rows = expected_classes(4, 4, interpretation="alg2")
+    assert list(map(list, zip(*rows))) == [
+        ["BUFFER_P_LOW", "STABLE_LOW", "BUFFER_P_HIGH", "STABLE_HIGH"],
+        ["BUFFER_P_LOW", "STABLE_HIGH", "BUFFER_P_LOW", "STABLE_LOW"],
+        ["STABLE_HIGH", "STABLE_HIGH", "BUFFER_P_LOW", "BUFFER_P_LOW"],
+        ["BUFFER_P_LOW", "STABLE_LOW", "STABLE_LOW", "BUFFER_P_HIGH"],
+    ]
+    assert expected_classes(4, 0, interpretation="alg2") == []
+    assert expected_classes(4, 3, interpretation="alg2") == rows[:3]
+
+
+@pytest.mark.parametrize("n,windows,interp", [(8, 4, "alg2"), (4, 5, "alg2"), (4, -1, "alg2"), (4, 4, "unknown")])
+def test_production_interpretation_bounds(n, windows, interp):
+    with pytest.raises(ValueError):
+        expected_classes(n, windows, interpretation=interp)
+
+
+def test_main_production_default_unchanged():
+    assert expected_classes(4, 4) == expected_classes(4, 4, interpretation="main")
+
+
 @pytest.mark.parametrize("size", [0, 1, 2, 99, 100, 101, 1000, 4321])
 def test_stream_stats_equal_reference_estimators(size):
     rng = random.Random(size)

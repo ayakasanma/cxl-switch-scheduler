@@ -24,6 +24,7 @@ Usage: python scripts/compare_fai_interps.py --out <file.json> <evidence dir or 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -168,8 +169,27 @@ def aggregate(pairs: List[dict]) -> Dict[str, dict]:
 
 
 def compare(records: List[dict]) -> dict:
+    if not records:
+        raise SystemExit("compare_fai_interps: no records")
     by_key: Dict[Tuple[int, int, int], Dict[str, dict]] = {}
     for r in records:
+        rec = r.get("record", {})
+        digests = r.get("record_digests", {})
+        fields = {"push", "offer", "fire", "charged", "rst"}
+        if (type(r.get("cycles")) is not int or r["cycles"] <= 0
+                or set(rec) != fields or set(digests) != fields
+                or any(not isinstance(rec[k], list) for k in fields)):
+            raise SystemExit("compare_fai_interps: malformed cycle record")
+        if (any(type(v) is not int or v not in (0, 1) for k in ("fire", "rst") for v in rec[k])
+                or any(v not in ("H", "L") for v in rec["charged"])):
+            raise SystemExit("compare_fai_interps: malformed fire/reset/charged stream")
+        for k in fields:
+            expected = sum(rec["fire"]) if k == "charged" else r["cycles"]
+            digest = hashlib.sha256(",".join(str(v) for v in rec[k]).encode()).hexdigest()
+            if len(rec[k]) != expected or digests[k] != digest:
+                raise SystemExit(f"compare_fai_interps: {r.get('_path', '<record>')}: invalid {k} length or digest")
+        if any(len(r[k]) != r["n_src"] for k in ("per_source_pushes", "per_source_service_measurement", "effective_low_cycles_per_source")):
+            raise SystemExit("compare_fai_interps: invalid per-source array length")
         slot = by_key.setdefault((r["n_src"], r["fai_w"], r["seed"]), {})
         if r["policy"] in slot:
             raise SystemExit(f"compare_fai_interps: duplicate {r['policy']} record for {(r['n_src'], r['fai_w'], r['seed'])}")
@@ -185,6 +205,7 @@ def compare(records: List[dict]) -> dict:
         "label": "observed behavior differences under identical intended stimulus; NOT a fairness "
         "or performance claim, stress windows only, N4 supplementary scope",
         "pairs": pairs,
+        "full_matrix": set(by_key) == {(4, w, seed) for w in (64, 256) for seed in range(509, 514)},
         "aggregate": aggregate(pairs),
     }
 
