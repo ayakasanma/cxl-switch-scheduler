@@ -1,5 +1,14 @@
 # CXL Project progress tracker
 
+## Application-performance plan —2026-10-22
+
+[Plan v0.1](APPLICATION_EVALUATION_PLAN.md) prepared for three-policy throughput/latency/fairness
+controls and a separate CPU/memory closed-loop IPC/slowdown/speedup comparison. Implementation
+and all new runs remain NOT_RUN. Proposed progression: metric contracts → descriptor controls →
+N4 closed-loop pilot →36paired shared runs plus alone references →conditional N8/16 expansion.
+Application traces, execution scope and byte/link interpretation remain owner choices; frozen
+Spec/RTL/PPA and existing uncommitted manuscript revisions are unchanged by this planning work.
+
 ## Academic final report prepared —2026-10-21
 
 Report preparation is complete for owner review: [editable LaTeX](final-report/main.tex),

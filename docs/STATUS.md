@@ -1,5 +1,15 @@
 # CXL Scheduler status
 
+## Application-performance experiment planning —2026-10-22
+
+[Evaluation plan v0.1](APPLICATION_EVALUATION_PLAN.md) defines paired FCFS/RR/Main descriptor
+and closed-loop application studies: IPC, weighted/harmonic speedup, max/mean slowdown,
+latency cohorts, fairness, memory goodput and separately qualified slot/link utilization.
+**PLAN_ONLY / NOT_RUN.** N4 application pilot precedes a proposed36-run shared matrix plus
+matched alone baselines; workload/trace sources and byte/link scope still need owner selection.
+No new RTL, simulator installation, SSH, delegation, application result or PPA claim. Existing
+uncommitted final-report/literature changes are preserved and not adopted as new evidence here.
+
 ## Academic final report prepared —2026-10-21
 
 Evidence-backed English LaTeX report prepared in [final-report/main.tex](final-report/main.tex),

@@ -486,3 +486,43 @@ RTLcoverage. Explicit limits:140constant-disabled timing checks, FCFS/RR table-r
 coldtransientX,50xboundary-eventdensity, noFmax/fullCXL/generalizedfairness/physicalsignoff,
 Algorithm2power/trainedN8/16/naturallyweightedlongaveragepower deferred. Owner wording and any
 course-specific submission/page-limit check remain; no submission or grade acceptance claimed.
+
+
+## 2026-10-22 Application-performance evaluation plan (not executed)
+
+Owner requested planning three-policy same-application IPC/throughput/speedup,
+application slowdown, latency/fairness and memory-bandwidth/link-utilization comparisons.
+Codex used ARS experiment-agent plan guidance inline, with current project context rather
+than reopening approved architecture. Added docs/APPLICATION_EVALUATION_PLAN.md v0.1;
+status PLAN_ONLY/UNVERIFIED, all implementation/runs NOT_RUN. No Claude/model delegation,
+SSH, simulator installation, trace download, RTL/model/Spec/profile/result modification.
+
+The checkout already contains uncommitted final-report/literature/section changes at entry;
+those were read for context and left untouched. New plan is a separate document linked by
+additive STATUS/PROGRESS_TRACKER entries. It is not a claim of revised PDF compilation or
+adoption of pending manuscript content as verified application evidence.
+
+Plan distinguishes open-loop descriptor traces (identical intended timestamps/ready hashes,
+different acceptance allowed) from closed-loop CPU/memory comparisons (same application and
+initial model, policy-dependent request/ready timing caused by completion feedback). Defines
+matched pooled-path alone baseline, normalized IPC, weighted/harmonic speedup, maximum/mean
+slowdown, Jain on normalized progress with zero-progress handling, generation/acceptance
+latency cohorts and drain/censoring, useful-byte backend goodput versus M1 slot utilization.
+105-bit descriptor/32-bit payload/Length do not establish transferred cacheline bytes. Proposed
+64B/request external mapping gives an analytical2.56GB/s dispatch ceiling at25ns, not a CXL
+line-rate or measured bandwidth claim. Real wire utilization needs an explicit link model.
+
+N4-first proposed4mixes*3sourceplacements*3policies=36shared runs plus keyed isolation runs;
+not36independent samples, not an automatic full sweep. Production W5M retained, warmup and
+measurement windows explicit; CPU and switch cycle domains separate. Frozen timestamp lifetime,
+32-bit address mapping, memory-controller policy and feedback/return-path assumptions retained
+as adapter validation items. No guarantee FAI will improve aggregate throughput or fairness.
+
+Official ChampSim and CMU-SAFARI/ramulator2 READMEs searched/opened2026-10-22 to establish
+candidate instruction/IPC frontend and DRAM timing-backend roles. Candidate versions and actual
+coupling remain unverified, no existing project adapter claimed. Existing BLISS supplied PDF
+Sec6.3 was consulted for metrics context, but no new external performance numbers were reused.
+Plan formulas, pairing/cohorts, local links and matrix arithmetic checked independently; these
+are document checks, not simulation or application validation. Owner choices remaining: A-only
+versus Bclosed-loop scope, actuallegalapplicationtrace/inputset, fixed64Bgoodput/slotutilization
+versus addedCXLwiremodel. No fixed hardware architecture decision was reopened.
