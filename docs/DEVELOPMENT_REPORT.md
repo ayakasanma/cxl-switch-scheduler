@@ -359,3 +359,35 @@ Final remoteimmutablecheckexit0，九組acceptedmanifest/netlist/SDC/config與po
 採納**ACCEPTED_AS_QUALIFIED_COLD_RESET_PRELAYOUT_ESTIMATES**，不叫physical／multicorner／trainedFAI／Algorithm2power／commercialformal完成。Windows9/9 focusedchecks、WSL8PASS+1Tkinter skip互補；parent再跑Windows9/9、九組rawaudit與九組診斷／hash成功。Spec/RTL/model/原synthesisprofile不變，故未重跑既有longfunctionalregressions。下一milestone為從已驗收功能、九組area/STA、N4Alg2補充及受限power資料整理總報告；若需主張適應後FAI功耗，另做真實長活動窗及多seed，不能以本批代替。沒有新的owner架構決策。
 
 收尾UTC04:13:35最後readonly遠端命令exit0，九份原SAIFhash與採納audit逐一相同，所有immutableinput再次sha256check通過。互動SSHshell收到exit後顯示sharedconnectionclosed（launcher exit1，非EDA結果），確認taskmaster PID769仍在後，以同一pinnedkey/socket的`ssh -O exit`明確關閉，只處理本task連線。最後文件檢查覆蓋新report／JSON／method的本地links、完整九矩陣/來源/量測數字/rawhashes、Spec/RTL/profile無diff與Gitwhitespace；不以文件檢查代替新功能回歸。
+
+## 2026-10-21 補齊必要測試：多seed與真實分類後活動
+
+Owner要求「繼續補齊需要的測試」，由clean4007f99續接。既有Main N4/8/16 production60millioncycles／Algorithm-2N4 production20millioncycles已驗收，不無故重跑。實際缺口為新powerflow只有cold100k/seed509；規劃新增seed510/511的同矩陣coldgate replay，及N4Main真實9,999,500cycle預熱+100000cycle活動窗（跨第二個W5Mclosing、接續分類後狀態），同N4 FCFS/RR用相同intendedproductiontrace對照。不得縮W／預載／跳時間；舊九組dataset不覆寫。預定工作不是PASS。
+
+NativeClaude Code2.1.305／RTLAgentTeam0.14.6已實際查驗，啟動func-verifier session40d98956-6075-445a-974d-f310ee13d3b7，invocation-local Opus5.5/medium，stream真實modelclaude-opus-5-5已確認。Prompt／settings／beforehashes／PID／stream／stderr保存`.setup-logs/implementation/power-extension-20261021/native/`。唯一nativewriter擁有powerexport/check/TB/runner/tests與focusedplan；parent獨占report/status／SSH／獨立審查。先做boundedinfra／v1相容性／guard／phase-accounting測試並凍結，再由parent批准實際完整export／remoteexecution，不能把小Wfixture當production。
+
+新SSH第一次因tmpknownhosts不在而strict拒絕，沒有關閉檢查；從先前已核准pinned檔重驗SHA256:5zgpZlHRW+DUNWDgSo8Qq8KhrCbOgNOXP+m5/sHY2L0並還原，再登入成功。ActualbackendFastX4-30，UTC04:20:20preflightexit0，VCS/PT路徑存在、原DB844d4474…與cellmodeld4bf5a3e…hash不變，home25GiB尚餘約23.5GiB、三N4acceptednetlists存在。沒有新EDA結果或library下載；credential不存檔。後續依真實test／longrun結果更新。
+
+### Native補測中斷與授權fallback
+
+第一native session40d98956實際只寫partial `scripts/check_power_replay.py`／`scripts/export_power_vectors.py`，尚未完成TB／runner／測試，對話壓縮後API safeguards以reasoning_extraction中斷，exit1。保留diff／所有stream，沒有將partial當可用或改用Codex寫RTL。以新的精簡focusedtask重試，logs`.setup-logs/implementation/power-extension-resume-20261021/native/`，actualclaude-opus-5-5/medium；此session後來明確HTTP429weeklylimit（Oct22 15:00Taipei reset），resultis_errortrue／CLIexit1，沒有完成新測試。
+
+這次明確quota訊息才觸發owner已核准fallback，接續既有`/root/sol_power_flow`，保留其明確gpt-6.1-sol/high設定，由同一熟悉原powerflow的worker完成partial及小測試；兩nativewriter均已退出，無同檔並寫。新evidence `.setup-logs/implementation/power-extension-sol-20261021/`，parent仍獨占報告與remoteEDA。只規劃bounded驗證＋freeze，full10Mexport／commercial補測尚未啟動。
+
+### 獨立 RTL/netlist Formality 檢查接續
+
+既有review指出commercial equivalence未做，故parent獨立補正確性驗證。FastX4-30實際fm_shell W2024.09啟動exit0，工具help取自現場，不靠猜測license或API。原acceptedcase保留default.svf，可直接以各case自帶RTL／manifest／相同params及原DB比較已採納netlist，不重新合成。這是Codex獨立review活動，非替代Claude/Sol設計RTL；orchestration scripts/logs在ignored`.setup-logs/power-20261021/formality-*`，驗證結果須後續rawaudit後採納。
+
+最初RRN4pilot1因先載入implementationDB再切reference而FM-236/無reference停止；不是RTL不等價，exit1與報告保留。修正readreference+set_top先行，pilot2實際6893comparepoints等價；但auto_setup啟用的undriven策略需核對，故pilot3使用synopsys_auto_setup=false、verification_verify_directly_undriven_output=true，保留defaultbinary:X，仍6893PASS、0failing/aborted/unmatched、1constantreg未比較。Dont_verify/userconstants皆None。scope限定的blackbox報告與setupstatistics確認實際switch無blackbox；整庫未使用的power-cellmodel warnings另留，不將全library blackbox表誤認activehierarchy。中間WindowsCRLFsavedbash在set-pipefail前拒絕，無任何EDA啟動，改LF後才執行。
+
+接著啟動同嚴格設定primary9 serialbatch，UTC04:29:33開始，timeout15min/case、failure即停，仍RUNNING。負向控制另複製RRN4mappednetlist僅反轉topo_out_valid，沒有修改production來源；實際verifyFAILED，唯一failure精確o_out_valid，6892其餘PASS、0aborted/unverified，外層EXPECTED_MISMATCH_DETECTED／exit0；此證明checker可抓錯，不冒稱該故意突變case等價。各case含sourcebefore/afterhashes、原RTLmanifest／SVF／DB，reportsetup／guidance／constants／dontverify／status，獨立postmatchdiagnostics用來列undriven網路。原power與area/STA資料不覆寫。
+
+### Formality十四案例完成、獨立採納
+
+primary9全部完成UTC04:50:57；supplement Main/Alg2N4 pair完成04:40:31；currentMain C8 RTL對原759mappednetlist bridges N4/8/16最後04:54:17完成。14/14 fm_shell exit0、verify_return1，0failing/aborted/unverified/unmatched/activeblackbox/userconstants/dontverify。FCFS/RR primary六case各1constantreg未比較，其他0；passingDFF+constantreg與registertotal逐項一致。primary9 postmatch diagnostics皆0undrivennets；setup前implementation可有未連接leftovers，原undriven.rpt在match前不可用，兩階段不混稱。原嚴格auto_setup=false/binary:X/直接undrivenoutputverify不變。參考七RTL檔逐一對Git blob SHA，mapped/config/manifest/DB/SVF等before/afterhash及14次finalremotehashcheck全部通過（UTC04:59:54）。全部rawreporthash／warnings／SVFguidance保留[JSON](ppa/formality-20261021.json)，詳見[equivalence報告](FORMAL_EQUIVALENCE_2026-10-21.md)。這是specifiedsource/param RTL-netlistequivalence，不是英文Spec formalcorrectness。N4 lexicalnetlist比較失敗由直接semanticbridge解決，沒有謊稱textequal。獨立postmatchaudit初用錯誤零網路字串而拒絕，讀raw後改成實際0 Undriven nets:，再全14重新audit成功。
+
+### Power補測工具凍結與parent複驗
+
+Sol/high完成六個assignedfiles後freeze，沒有RTL/model/Spec/profile/sta變更，沒有SSH或commercialtest。parent檢閱export/check/runner/commonTB/test及命令結果，獨立Windows23tests=18PASS5明列simulatorskips，WSL23=22PASS1TkinterTclskip（Windows補足）均exit0；bash-n通過。三policy實際RTL strictVerilatorbuild零warning、各768cyclephasefixture，共2304cycle；actuallegacyRR100k；14格式／pinmutation拒絕；Icarus真正四態Xready/valid/source/full105/clock五拒絕及knowncontrol／fixtureproductionguard通過。沒有-Wno-fatal或縮productionW來報結果。原v1defaultgzip/plaintextbitwisehash相同；18coldcase與三productionboundary此刻尚未跑。證據.setup-logs/implementation/power-extension-sol-20261021/READY.md、parent-windows-tests.txt、parent-wsl-tests.txt與parent-simulator-runs/。
+
+原nativepartial經owner明確授權GPT6.1Sol/high接續，非freshnativePASS。保留timescale/Icarus/sscanf/fixtureassumption失敗修復、worker-final.diff及source-hashes-final.json；parent僅改plan中「explicitly requested」為cold-only/singleseed缺口說明及clocknotation，沒有code功能修正。凍結後預計cleancommit再full10Mexport與commercialruns；只有實跑完成及rawaudit後更新結果。Boundary活動窗為刻意跨classification的100k sample，classification頻率1/100k不是natural1/5M，不能當productionaveragepower。

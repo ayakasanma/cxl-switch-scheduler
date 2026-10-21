@@ -1,5 +1,24 @@
 # CXL Scheduler status
 
+## Additional verification —2026-10-21
+
+**FORMALITY_EQUIVALENCE_ACCEPTED:**14/14 actual source/parameter pairs pass: primary9,
+supplementary Main/Algorithm-2 N4 pair and current Main RTL versus original primary mapped
+netlists N4/8/16. Strict undriven-output handling;0 failures/aborts/unverified/unmatched/active
+black boxes/user exclusions. Six primary FCFS/RR cases retain one constant register not compared
+each. Primary post-match diagnostics0undriven nets; intentional output inversion correctly fails.
+Final remote14/14 immutable-input recheck exit0. See [equivalence report](FORMAL_EQUIVALENCE_2026-10-21.md)
+and [audit](ppa/formality-20261021.json). This is RTL/netlist equivalence, not proof against Spec.
+
+Power extension tooling independently accepted locally: Windows18PASS+5simulator skips,
+WSL22PASS+1Tcl skip (complementary platforms), actual three-policy strict Verilator fixtures,
+100k legacy replay,14 expected malformed/mutated rejections and genuine four-state X controls.
+Native Opus5.5/medium was blocked then explicitly exhausted weekly quota; authorized Sol/high
+completed the frozen tooling. No RTL/model/Spec/profile change. [Supplementary plan](POWER_EXTENSION_TEST_PLAN.md):
+18 additional cold-seed cases and three true10,099,500-cycle N4 boundary replays remain
+**NOT_RUN** at this checkpoint. Old seed509 power dataset remains accepted with its limits.
+No new architecture decision is required. Earlier dated entries below are historical.
+
 ## Activity-annotated power continuation —2026-10-21
 
 **NINE_CASE_ACTIVITY_POWER_ACCEPTED_WITH_LIMITATIONS.** Actual FastX4-24 VCS/PT W-2024.09/PrimePower, nine compile/sim/PT/wrapper exit0, 900000 checked cycles; clean power export c0658fb, unchanged accepted mapped source759f86b/profile6f4777f0. All553754nets activity-file annotated, all172007FFclockpins reviewed;70literal-constant leaf gaps individually verified. FCFS/RR retain2ramp+1load table-range warnings percase on unusedconstantcontext, Main3/3check_power succeeds; no clean-signoff claim. All171145TFIPC warnings are audited unusedoutput omissions. Final remoteimmutablehashcheck and allnine independent rawaudits/diagnoses PASS. [Power report](POWER_RESULTS_2026-10-21.md),[JSON](ppa/power-20261021.json),[method](POWER_METHOD.md),[development record](DEVELOPMENT_REPORT.md). Main all-H, single seed/coldreset100kcycles; no trained-state/physical/glitch/multicorner/formal/Algorithm2power claim. Native power-analyzer quota failure and owner-authorized Sol/high tooling provenance preserved. No RTL/model/Spec/profile change, no new architecture decision. Next: consolidate final project report using accepted functional, area/STA, Algorithm-2N4 and qualified power evidence; additional long/train-state power only if that claim is needed.

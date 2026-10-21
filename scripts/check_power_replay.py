@@ -1,6 +1,7 @@
 """Fail closed on replay totals, SAIF duration/scope and an incomplete PT pilot.
 
 Checks raw evidence only; a successful command audit is not power-method acceptance.
+v1 metadata is the accepted cold primary seed-509 contract; v2 adds fixed supplementary modes.
 """
 import argparse
 import hashlib
@@ -8,9 +9,135 @@ import json
 from pathlib import Path
 import re
 
+# Fixed supplementary replay modes (v2 header 43585032). Neither replaces the accepted cold
+# primary seed-509 v1 dataset. The exporter imports this table; the uploaded checker owns it.
+SUPPLEMENTARY_MODES = {
+    "cold-seed": dict(mode_id=1, seeds=(510, 511), n_src=(4, 8, 16), warmup=0, measured=100_000),
+    "boundary-n4": dict(mode_id=2, seeds=(509,), n_src=(4,), warmup=9_999_500, measured=100_000),
+}
+FIXTURE_MODE_ID = 9  # local small-window fixtures only; never production evidence
+POLICY_IDS = {"fcfs": 0, "rr": 1, "fai-main": 2}
+PERIOD_PS, RESET_EDGES = 25_000, 3
 
-def check_replay(metadata, result, saif):
+
+def check_mode(metadata, allow_fixture=False):
+    """Reject anything but the fixed supplementary modes (fixtures only when explicitly allowed)."""
+    m = metadata
+    for key in ("policy_id", "period_ps", "reset_edges_outside_window", "depth", "descriptor_bits",
+                "rr_quantum", "total_cycles", "warmup_cycles", "measured_cycles", "duration_ns",
+                "mode_id", "seed", "n_src", "fai_window"):
+        if type(m.get(key)) is not int:
+            raise ValueError(f"{key} must be an integer")
+    if m.get("policy") not in POLICY_IDS or m.get("policy_id") != POLICY_IDS[m.get("policy")]:
+        raise ValueError("unsupported policy/policy_id")
+    if (m.get("period_ps"), m.get("reset_edges_outside_window")) != (PERIOD_PS, RESET_EDGES):
+        raise ValueError("unsupported clock period or reset edges")
+    if (m.get("depth"), m.get("descriptor_bits"), m.get("rr_quantum")) != (16, 105, 10):
+        raise ValueError("unsupported FIFO/descriptor/quantum configuration")
+    if m.get("total_cycles") != m.get("warmup_cycles", -1) + m.get("measured_cycles", -1):
+        raise ValueError("total cycles must equal warmup plus measured cycles")
+    if m.get("duration_ns") != m["measured_cycles"] * PERIOD_PS // 1000:
+        raise ValueError("activity duration must cover the measured cycles only")
+    if m.get("schema") == "cxl-power-replay-v2-fixture":
+        if not allow_fixture:
+            raise ValueError("fixture vectors are local test fixtures, not power evidence")
+        if (m.get("mode"), m.get("mode_id"), m.get("production_evidence")) != ("fixture", FIXTURE_MODE_ID, False) \
+                or m.get("fai_window") != 256 or not 0 < m["measured_cycles"] <= 100_000 \
+                or not 0 <= m["warmup_cycles"] <= 100_000 or m.get("n_src") not in (4, 8, 16):
+            raise ValueError("invalid fixture configuration")
+        return
+    spec = SUPPLEMENTARY_MODES.get(m.get("mode"))
+    if m.get("schema") != "cxl-power-replay-v2" or spec is None or m.get("mode_id") != spec["mode_id"]:
+        raise ValueError("unsupported supplementary power mode")
+    if (m.get("seed") not in spec["seeds"] or m.get("n_src") not in spec["n_src"] or
+            (m["warmup_cycles"], m["measured_cycles"]) != (spec["warmup"], spec["measured"])):
+        raise ValueError(f"{m['mode']} mode allows only its fixed seeds/N/warmup/measured cycles")
+    if m.get("fai_window") != 5_000_000 or m.get("replaces_primary_dataset") is not False:
+        raise ValueError("supplementary mode must keep W=5000000 and the primary dataset")
+
+
+def check_payload_mode(metadata, n, policy):
+    """Production runner guard; fixture allowance deliberately unavailable here."""
+    m = metadata
+    if m.get("schema") == "cxl-power-replay-v1":
+        if (m.get("seed"), m.get("measured_cycles"), m.get("period_ps"), m.get("duration_ns"),
+                m.get("reset_edges_outside_window"), m.get("depth"), m.get("descriptor_bits"),
+                m.get("rr_quantum"), m.get("fai_window")) != (509, 100_000, 25_000, 2_500_000, 3, 16, 105, 10, 5_000_000):
+            raise ValueError("unsupported legacy primary payload")
+    else:
+        check_mode(m)
+    if (n not in (4, 8, 16) or policy not in POLICY_IDS or
+            (m.get("n_src"), m.get("policy"), m.get("policy_id")) != (n, policy, POLICY_IDS[policy])):
+        raise ValueError("payload policy/N does not match requested mapped case")
+
+
+def expected_result_v2(metadata):
+    """Exact gate-replay result lines owed for a v2 run (warmup and measured kept separate)."""
+    m, n = metadata, metadata["n_src"]
+    w, s = m["warmup"], m["measured"]
+    lines = [f"GATE_REPLAY_V2_COMPLETE mode={m['mode_id']} n={n} policy={m['policy_id']} seed={m['seed']} "
+             f"total_cycles={m['total_cycles']} warmup_cycles={m['warmup_cycles']} "
+             f"measured_cycles={m['measured_cycles']} duration_ns={m['duration_ns']}"]
+    for name, phase in (("warmup", w), ("measured", s)):
+        lines.append(f"phase={name} accepted={sum(phase['accepted_per_source'])} "
+                     f"fires={sum(phase['fires_per_source'])}")
+    lines.append(f"phase=all accepted={m['all']['accepted']} fires={m['all']['fires']}")
+    for h in range(n):
+        lines.append(f"source={h} warmup_accepted={w['accepted_per_source'][h]} "
+                     f"warmup_fires={w['fires_per_source'][h]} measured_accepted={s['accepted_per_source'][h]} "
+                     f"measured_fires={s['fires_per_source'][h]} outstanding_at_cut={m['outstanding_at_cut'][h]} "
+                     f"outstanding_at_end={m['outstanding_at_end'][h]}")
+    return lines
+
+
+def check_replay_result(metadata, result, allow_fixture=False):
+    """Gate-replay totals only (also used by local Verilator replays that collect no SAIF)."""
+    if metadata.get("schema", "cxl-power-replay-v1") == "cxl-power-replay-v1":
+        _check_result_v1(metadata, result)
+        return
+    check_mode(metadata, allow_fixture)
+    lines, expected = Path(result).read_text().splitlines(), expected_result_v2(metadata)
+    if len(lines) != len(expected):
+        raise ValueError("gate replay result has missing/extra lines")
+    for actual, owed in zip(lines, expected):
+        if actual != owed:
+            raise ValueError(f"gate replay result differs from model: {actual!r} != {owed!r}")
+
+
+def check_replay(metadata, result, saif, allow_fixture=False):
+    check_replay_result(metadata, result, allow_fixture)
+    if metadata.get("schema", "cxl-power-replay-v1") == "cxl-power-replay-v1":
+        return _check_saif_v1(metadata, saif)
+    activity = Path(saif).read_text()
+    timescale = re.search(r"\(TIMESCALE\s+([\d.eE+-]+)\s+(ps|ns|us|ms|s)\s*\)", activity)
+    duration = re.search(r"\(DURATION\s+([\d.eE+-]+)\s*\)", activity)
+    if not timescale or not duration:
+        raise ValueError("SAIF time units or duration missing")
+    ns = float(timescale[1]) * float(duration[1]) * {"ps": .001, "ns": 1, "us": 1000,
+                                                              "ms": 1e6, "s": 1e9}[timescale[2]]
+    if ns != metadata["duration_ns"]:
+        raise ValueError("SAIF activity duration differs from the measured window")
+    if not re.search(r"\(INSTANCE\s+tb\s+\(INSTANCE\s+dut\b", activity):
+        raise ValueError("SAIF does not contain expected tb/dut scope")
+    block = re.search(r"\(clk\s+((?:\(\w+\s+\d+\)\s*)+)\)", activity)
+    if not block:
+        raise ValueError("SAIF dut clock record missing")
+    fields = {key: int(value) for key, value in re.findall(r"\((\w+)\s+(\d+)\)", block[1])}
+    edges = 2 * metadata["measured_cycles"]
+    # Observed VCS endpoints drop one boundary transition (TC 2M-1); the ideal is 2M.
+    if (fields.get("TX") != 0 or fields.get("TZ", 0) != 0 or fields.get("T0", -1) + fields.get("T1", -1) != float(duration[1])
+            or fields.get("TC") not in (edges - 1, edges)):
+        raise ValueError(f"SAIF dut clock record is unknown/incomplete: {fields}")
+    return {"status": "REPLAY_TOTALS_AND_SAIF_WINDOW_CHECKED", "schema": metadata["schema"],
+            "mode": metadata["mode"], "duration_ns": ns, "clock_fields": fields,
+            "saif_sha256": hashlib.sha256(Path(saif).read_bytes()).hexdigest(),
+            "annotation_and_clock_pin_semantic_review": "REQUIRED_IN_PT_REPORTS"}
+
+
+def _check_result_v1(metadata, result):
     text = Path(result).read_text()
+    if not text.splitlines():
+        raise ValueError("empty gate replay result")
     header = re.fullmatch(r"GATE_REPLAY_COMPLETE cycles=(\d+) n=(\d+) policy=(\d+) seed=(\d+) "
                           r"duration_ns=(\d+) accepted=(\d+) fires=(\d+)", text.splitlines()[0])
     expected = [metadata[k] for k in ("measured_cycles", "n_src", "policy_id", "seed",
@@ -26,6 +153,9 @@ def check_replay(metadata, result, saif):
                          f"outstanding={metadata['outstanding_at_cut'][h]}")
         if line != expected_line:
             raise ValueError(f"gate source {h} results differ from model")
+
+
+def _check_saif_v1(metadata, saif):
     activity = Path(saif).read_text()
     timescale = re.search(r"\(TIMESCALE\s+([\d.eE+-]+)\s+(ps|ns|us|ms|s)\s*\)", activity)
     duration = re.search(r"\(DURATION\s+([\d.eE+-]+)\s*\)", activity)

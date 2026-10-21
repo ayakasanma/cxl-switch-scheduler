@@ -19,7 +19,8 @@ mkdir reports
 audit_sources() {
   sha256sum "$cell_model" "$db" "$case_root/run_config.tcl" "$case_root/output/switch_top.syn.v" \
     "$case_root/output/switch_top.syn.sdc" "$payload/metadata.json" "$payload/vectors.txt.gz" \
-    "$payload/sim/power/tb_power.sv" "$payload/sta/power_pt.tcl"
+    "$payload/sim/power/tb_power.sv" "$payload/sta/power_pt.tcl" \
+    "$payload/scripts/check_power_replay.py" "$payload/scripts/run_power_pilot.sh"
 }
 trap 'code=$?; audit_sources > reports/source-after.sha256; printf "shell_exit=%s\n" "$code" >> reports/exits.txt' EXIT
 run_stage() {
@@ -38,18 +39,28 @@ export POWER_N="$n" POWER_POLICY="$policy" POWER_DB="$db"
 python3 - "$payload" "$n" "$policy" "$case_root" <<'PY'
 import gzip, hashlib, json, pathlib, sys
 root = pathlib.Path(sys.argv[1])
+sys.path.insert(0, str(root / 'scripts'))
+from check_power_replay import check_payload_mode
 m = json.loads((root / 'metadata.json').read_text())
-assert (m['n_src'], m['policy'], m['seed'], m['measured_cycles'], m['period_ps']) == (int(sys.argv[2]), sys.argv[3], 509, 100000, 25000)
+check_payload_mode(m, int(sys.argv[2]), sys.argv[3])
 assert m['profile_canonical_sha256'] == '6f4777f001fba4e80c28ebda22bd071bc316d6ff3b2b267ff688145d8aa9774d'
 for rel in ('sim/power/tb_power.sv', 'sta/power_pt.tcl', 'scripts/check_power_replay.py', 'scripts/run_power_pilot.sh'):
     assert hashlib.sha256((root / rel).read_bytes()).hexdigest() == m['source_sha256'][rel], rel
 for rel, expected in m['accepted_case_sha256'].items():
     assert hashlib.sha256((pathlib.Path(sys.argv[4]) / rel).read_bytes()).hexdigest() == expected, rel
-compressed = (root / 'vectors.txt.gz').read_bytes()
-assert hashlib.sha256(compressed).hexdigest() == m['vectors_gzip_sha256']
-data = gzip.decompress(compressed)
-assert hashlib.sha256(data).hexdigest() == m['vectors_text_sha256']
-pathlib.Path('vectors.txt').write_bytes(data)
+def digest_file(path):
+    digest = hashlib.sha256()
+    with path.open('rb') as handle:
+        for data in iter(lambda: handle.read(65536), b''):
+            digest.update(data)
+    return digest.hexdigest()
+assert digest_file(root / 'vectors.txt.gz') == m['vectors_gzip_sha256']
+digest = hashlib.sha256()
+with gzip.open(root / 'vectors.txt.gz', 'rb') as source, pathlib.Path('vectors.txt').open('xb') as destination:
+    for data in iter(lambda: source.read(65536), b''):
+        digest.update(data)
+        destination.write(data)
+assert digest.hexdigest() == m['vectors_text_sha256']
 PY
 printf '%s  %s\n' d4bf5a3e6279b7ef9814a5ddf68028bcb0f7cf61233f03c8dab8c8cd5381b286 "$cell_model" | sha256sum -c -
 printf '%s  %s\n' 844d4474c02f771189fef1f57130f1fa9115760b1bb5cd235feedce86f434094 "$db" | sha256sum -c -
