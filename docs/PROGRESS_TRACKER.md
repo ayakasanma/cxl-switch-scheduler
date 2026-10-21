@@ -1,5 +1,20 @@
 # CXL Project progress tracker
 
+## Academic final report prepared —2026-10-21
+
+Report preparation is complete for owner review: [editable LaTeX](final-report/main.tex),
+[rebuild/source guide](final-report/README.md), [QA](final-report/QA.md), and
+[local rendered PDF](../output/pdf/cxl-scheduler-final-report.pdf). Eight pages, English
+two-column academic layout following the supplied progress report, numbered figures/tables,
+paper references, limitations and reproduction appendix. All final pages visually inspected;
+native LaTeX compiler and standalone PDFLaTeX succeed. Data generator checks the frozen accepted
+datasets and rejects modified evidence before writing; no scheduler/remote experiment rerun.
+
+The paper's Algorithm2 page5 is now actually available/inspected for report preparation. Main
+and the project-defined one-output reconstruction remain unchanged. All measured/unmeasured
+boundaries and the actual qualified-power warnings remain explicit. Author/course submission
+review is pending; no submission acceptance, additional PPA or new architecture decision claimed.
+
 ## Latest accepted test supplement —2026-10-21
 
 **TEST_GAPS_CLOSED_WITH_DOCUMENTED_LIMITATIONS.** Actual14/14 RTL/netlist Formality pairs pass

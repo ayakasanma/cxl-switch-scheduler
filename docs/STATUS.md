@@ -1,5 +1,20 @@
 # CXL Scheduler status
 
+## Academic final report prepared —2026-10-21
+
+Evidence-backed English LaTeX report prepared in [final-report/main.tex](final-report/main.tex),
+matching the supplied first progress report's two-column academic format. Native editor and
+standalone PDFLaTeX compilation succeed; the 8-page PDF has been rendered and reviewed page by
+page. [Editing/rebuild guide](final-report/README.md), [delivery QA](final-report/QA.md),
+[local PDF](../output/pdf/cxl-scheduler-final-report.pdf). Numerical tables and vector-plot
+coordinates are generated from pinned accepted JSON/profile inputs, with changed-input rejection.
+
+The report consolidates completed functional, primary v2 area/STA, Algorithm-2N4, Formality and
+qualified power results. Newly available progress/FAI/BLISS PDFs were inspected for formatting
+and source discussion; historical frozen-Spec provenance is preserved. No RTL/model/Spec/profile
+or accepted result changes, SSH/EDA rerun or new implementation claim. Owner wording/course
+submission review remains; this is a reviewable report, not claimed submission/grade acceptance.
+
 ## Latest accepted test supplement —2026-10-21
 
 **TEST_GAPS_CLOSED_WITH_DOCUMENTED_LIMITATIONS.** Actual14/14 RTL/netlist Formality pairs pass

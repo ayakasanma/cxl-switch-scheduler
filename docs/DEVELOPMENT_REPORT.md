@@ -427,3 +427,62 @@ SAIFknownness21份完成：cold有限transientTX、最長單record82737ns（3.30
 完整新[補充結果](POWER_SUPPLEMENT_2026-10-21.md)、[機讀資料](ppa/power-supplement-20261021.json)、[Formality](FORMAL_EQUIVALENCE_2026-10-21.md)已備總報告使用。採納QUALIFIED_SUPPLEMENTARY_PRELAYOUT，非physicalsignoff／英文Specformalcorrectness；APR、SDFglitch/CTS/multicorner、Alg2power、trainedN8/16及更廣workload仍deferred，沒有新owner架構決策。下一milestone整理總報告，並保留以上限制。
 
 最終N16六case修復query UTC06:03:23啟動、06:07前後完成exit0；實際PTsummary只印「4 warnings,119 informationals」而省略zero-error欄位，所有case pins/saif與主log逐檔沒有Error/Fatal，非硬要求工具一定列出字串0errors。原6emptyqueryerrors仍保留superseded目錄與provisional文件。補充finalaudit、rawhash、doclinks/count/sourcecheck均通過，UTC06:08:11最後FastXreadonlyquery確認activeownedpowerbatches為空。之後明確ssh -O exit只關本taskmaster，control命令exit0／Exit request sent；原互動shell隨之sharedconnectionclosed/launcherexit1，這是關線不是EDA失敗。沒有activewriter或remotejob，credentials未存檔，所有需補測項目已完成而限制仍明列。
+
+
+## 2026-10-21 Academic final report / LaTeX delivery
+
+Owner requested an academic total report matching the first progress report, then explicitly
+selected LaTeX editing/rendering. Work continues in the sole existing repository from clean
+9141dfe3303d60b2f00747811eee80cb16db7269. No Claude/Opus, SSH, synthesis or scheduler simulation
+was launched for report preparation. Codex authored the manuscript and independently checked
+accepted evidence; no RTL/model/Spec/profile/result-dataset change.
+
+The actual parent-folder ECE509.pdf is a five-page English two-column progress report with the
+title Hardware Implementation and PPA Evaluation of CXL Switch Schedulers and author line Jay
+Chiang / Daniel Chou. All five pages were extracted/rendered/inspected. The supplied eight-page
+FAI-CXL PDF was also available now: metadata and Algorithm2 page5 were read, with the complete
+page visually inspected; BLISS metadata/abstract supplied contextual related work. The PDF
+hashes and precise inspection scope are in docs/final-report/README.md. Historical Spec approval
+statements about then-unavailable PDFs were preserved, not retroactively rewritten. Algorithm2
+stored-target state operations agree with the approved supplementary interpretation; the paper
+does not uniquely fix our one-output10/10 schedule. No new architecture decision follows.
+
+Created a dedicated docs/final-report LaTeX project using the desktop project tool, kept its
+main.tex open in the native editor and actually compiled it successfully. Source follows the
+progress report's Letter/Times/two-column/numbered academic layout; includes abstract, related
+work, common framework, policy semantics, functional/equivalence evidence, frozen methodology,
+primary area/STA, qualified power and derived whole-switch energy, Algorithm2 supplement,
+threats to validity, conclusion, factual AI-use acknowledgment, references and reproduction
+appendix. Author names follow the supplied title page; no human contribution allocation invented.
+
+Numerical table rows and PGFPlots vector coordinates are generated from five accepted result
+JSONs plus the frozen profile by standard-library-only generate_results.py. Canonical input
+hashes are pinned; complete matrices, margins, equivalence outcomes, shared traffic hashes,
+power ordering and fire counts checked. Repeat generation is deterministic. An in-memory
+one-unit primary-area mutation is rejected before writing, with original JSON/output unchanged.
+Do not count these reporting checks as new RTL coverage. Energy uses reported total watts times
+measured seconds divided by measured fires; leakage included, printed N16 precision respected.
+
+Native editor compile success and standalone MiKTeX25.12 PDFLaTeX final two-pass exit0 were
+actually observed. First local export used the wrong relative generator path and stopped on
+missing fancyhdr with installer disabled; corrected the path and replaced that dependency with
+standard page styles. No package/system install. Bitmap default monospace was replaced with
+embedded Type1 Courier. Draft float/justification/orphan issues were fixed and all final eight
+pages rendered at125dpi and inspected. Final log has0overfull/0underfull-vbox/0undefined refs or
+citations/0missing glyph/0LaTeX errors;15underfull-hbox notices remain, paragraphs visually
+reviewed with no clipping/overlap. MiKTeX update reminder retained, no update performed.
+
+Local delivery output/pdf/cxl-scheduler-final-report.pdf:8pages,177632bytes,SHA256
+89e16f6debdb60704bcfb4140032df7c913d03ac9785fbd14cb575b5bc6e50ed. All9fontsubsets embeddedType1,
+noType3. Exact inputs and final checks in generated/evidence_manifest.json and QA.md. PDF/build
+products are ignored; editable source/generated table inputs and QA are tracked and reproducible.
+Source main.tex is multifile, include generated/results.tex when moving it. Raw commercial
+artifacts remain ignored/local and require deliberate archival for transfer; no proprietary
+libraries, models, licenses or credentials added.
+
+Report consolidates actual accepted primaryv2, supplementaryN4,14Formality pairs,27cold and
+3true-boundary power cases without mixing old pilots or treating repeated exports/tests as new
+RTLcoverage. Explicit limits:140constant-disabled timing checks, FCFS/RR table-range warnings,
+coldtransientX,50xboundary-eventdensity, noFmax/fullCXL/generalizedfairness/physicalsignoff,
+Algorithm2power/trainedN8/16/naturallyweightedlongaveragepower deferred. Owner wording and any
+course-specific submission/page-limit check remain; no submission or grade acceptance claimed.

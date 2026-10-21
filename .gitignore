@@ -90,6 +90,12 @@ simv*
 work/
 temp/
 tmp/
+/output/
+/docs/final-report/*.aux
+/docs/final-report/*.out
+/docs/final-report/*.toc
+/docs/final-report/*.pdf
+/docs/final-report/*.synctex.gz
 lint/cdc/reports/
 syn/db/
 syn/vnet/
