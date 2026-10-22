@@ -1,6 +1,15 @@
 # CXL Project progress tracker
 
-## Heavy-host/sparse-host comparison —2026-10-22 (PLANNED, NOT_RUN)
+## Heavy-host/sparse-host comparison —2026-10-22 (formal15 RUNNING)
+
+Code frozen; actual three-policy W256 pilot20261022T034155Z_369/exit0 PASS, independent audit
+and13 corruption rejections PASS. Full W5M15run20261022T034507Z_311 launched UTC03:45:02,
+six jobs/buildjobs2; still RUNNING, not an accepted result. Shell-exit capture repair and
+earlier attempt retained. No Final/RTL/model/Spec/PPA changes. Initial checkpoint follows:
+
+Execution authorized; actual native weekly429/exit1 triggers owner-approved Sol/high fallback.
+Single new verification-tool writer, Codex independent review; pilot and15 formal runs NOT_RUN.
+[Actual execution record](performance/HOG_SPARSE_RESULTS_2026-10-22.md). Original design checkpoint:
 
 [Experiment design](performance/HOG_SPARSE_PLAN_2026-10-22.md) saved for owner-requested use
 case: one continuously offered heavy source, three sparse sources, FCFS/RR10/Main, production

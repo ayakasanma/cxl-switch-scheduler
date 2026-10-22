@@ -1,6 +1,19 @@
 # CXL Scheduler status
 
-## Heavy-host/sparse-host experiment —2026-10-22 (designed, NOT_RUN)
+## Heavy-host/sparse-host experiment —2026-10-22 (formal15 RUNNING)
+
+Pilot20261022T034155Z_369/outerexit0 ACCEPTED: lint3/units26/RTL3, independent raw audit and
+13 corruption rejections PASS; code frozen. HS-main20261022T034507Z_311 started UTC03:45:02,
+15 production runs pending, six jobs/buildjobs2. No aggregate acceptance or production benefit
+claim until full raw audit. Prior shell-exit capture failure retained; successful repeat uses
+Python subprocess numeric exit. Final/old348protectedfiles unchanged.
+
+Owner authorized execution of the saved plan. Native Opus5.5/medium focused workflow actually
+returned weekly429/exit1 after248.676s before code writes; approved Sol/high fallback implements
+new isolated verification tooling, Codex independently reviews. Initial checkpoint below is historical.
+[Execution record](performance/HOG_SPARSE_RESULTS_2026-10-22.md); Final/RTL/model/Spec/PPA protected.
+
+The following paragraph records the initial design checkpoint; its NOT_RUN wording is historical:
 
 Owner asks to test Main's intended sparse-request protection under one persistent heavy host.
 [Saved experiment design](performance/HOG_SPARSE_PLAN_2026-10-22.md): N4, FCFS/RR10/Main,
