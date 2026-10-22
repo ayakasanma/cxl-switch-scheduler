@@ -1,5 +1,13 @@
 # CXL Project progress tracker
 
+## Heavy-host/sparse-host comparison —2026-10-22 (PLANNED, NOT_RUN)
+
+[Experiment design](performance/HOG_SPARSE_PLAN_2026-10-22.md) saved for owner-requested use
+case: one continuously offered heavy source, three sparse sources, FCFS/RR10/Main, production
+W5M natural training, five paired seeds/two profiles. W256 execution pilot precedes15 formal
+runs. No new test implementation/run or benefit claim; Final unchanged. Previous264 raw
+metrics and31 tracked performance files hash-verified/preserved with a separate manifest.
+
 ## Source-placement/cardinality sensitivity —2026-10-22 (accepted)
 
 Owner's tests1/2 **COMPLETE:42/42 actual RTL simulations PASS**, all14 proper Low subsets

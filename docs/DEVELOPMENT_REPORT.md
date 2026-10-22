@@ -727,3 +727,40 @@ replaycomparesimulationdependencies, excludingdocs/auditscriptsthemselves; retai
 andpostprocessinghashesseparately. No executable simulation change/no unnecessary rerun.
 Final42rawauditPASSagain. No activeagentwriter/simulation/SSH remains. Application/gem5,
 N8/16placementmatrix,production-windowallplacementadaptation,power/APR remainoutside taskscope.
+
+## 2026-10-22 — Heavy-host/sparse-host experiment designed; previous evidence preserved
+
+Owner clarified the intended latency-protection use case and requested an experiment design,
+with prior tests retained. Codex inspected frozen Spec class/hold/quota rules and current
+traffic/metrics implementation; used ARS experiment-agent plan workflow inline, no worker
+or Claude invocation for this documentation-only task. No new RTL/model/test code or run.
+[Plan](performance/HOG_SPARSE_PLAN_2026-10-22.md) is explicitly UNVERIFIED/NOT_RUN.
+
+Design separates sparse latency from total throughput: one heavy host generates1/cycle,
+three sparse hosts each1/128 Bernoulli; second equal-mean-load profile eight-request bursts
+per1024-cycle block. Background stays active until measured sparse cohorts complete in
+separate1024-cycle guards; only then full heavy-backlog drain. Primary endpoint direct
+generation-to-fire sparseP99 vsFCFS; independent RR10 comparison; allseed/source outcomes,
+means/tails, acceptance, heavy service/backlog and total outputslots retained. No expectation
+of automatic RR10 advantage; both use ten-fire visits. EmptyHigh quota is relinquished so
+heavy service is not permanently capped50%. No uniform-share fairness objective under
+asymmetric demand, application IPC/slowdown or physical bandwidth claim.
+
+Planned scope: W256 three-policy seed509 infrastructure/sensitivity pilot, then N4/D16/M1/
+full105 productionW5M, seeds509–513×3policies=15 actualruns, two measured profiles/run.
+Two real5Mwindows before trained measurement, no deposit/skip/frozenclasses. Cold control
+near end of training checks effective-allHigh Main=FCFS; actualclosingfire/B/S/state evidence
+required. Before finaldrain active length10,204,448 per formalrun;15run total153,066,720
+active cycles planned, not executed. Productionmeasurement100k+102400 perrun, guards separate.
+This may require hours based on earlier41minute three-policy10M runs; pilot costs/memory must
+be recorded, not extrapolated as certainty. Five-seed summaries descriptive, no power/95%
+population claim; no selective extra seeds, changing quotas or discarding losing profiles.
+
+Preservation operation read31 tracked performance documents/data and all264 indexed raw
+metrics (phaseprimary180+controlled42+placement42); everySHA256 matched current durable
+audit. [Preservation manifest](performance/EVIDENCE_PRESERVATION_2026-10-22.json) adds file
+hashes/sourcecommit a74d29c and previous suite checkpoints. Hash checks add0RTLcycles;
+raw files/logs/failures remain in place, no overwrite/delete. Existing188 dirtyFinal/lit
+files hashed for final continuity check; no Final edit/build/render. Plan and preservation
+record only, implementation CLI remains explicitly NOT_IMPLEMENTED. Native Opus5.5/medium
+and approved quota-triggered Sol/high fallback remain the future controlled workflow.

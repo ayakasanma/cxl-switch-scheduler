@@ -1,5 +1,15 @@
 # CXL Scheduler status
 
+## Heavy-host/sparse-host experiment —2026-10-22 (designed, NOT_RUN)
+
+Owner asks to test Main's intended sparse-request protection under one persistent heavy host.
+[Saved experiment design](performance/HOG_SPARSE_PLAN_2026-10-22.md): N4, FCFS/RR10/Main,
+native W5M/two real training windows;15 planned policy/seed runs, isolated and burst sparse
+profiles with background-on completion guards. Primary sparse directG2F P99 vs FCFS; RR10
+separate comparison. Allows no-benefit/regression outcomes; no new result claimed.
+No new code delegation/simulation/SSH/PPA or Final edits. Previous31 tracked performance
+files and264 raw metrics hash-verified; [preservation index](performance/EVIDENCE_PRESERVATION_2026-10-22.json).
+
 ## Source-placement/cardinality sensitivity —2026-10-22 (accepted)
 
 Owner-authorized tests1/2: **42/42 real RTL runs PASS**,14 Low-source placements×three policies,
