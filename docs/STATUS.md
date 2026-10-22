@@ -1,5 +1,16 @@
 # CXL Scheduler status
 
+## Controlled performance follow-up —2026-10-22 (in progress)
+
+Owner authorized the review's four complementary tests. [Follow-up plan](performance/FOLLOWUP_PLAN_2026-10-22.md):
+N4 true-W5M trained competition, fixed-load controls, finite complete batch, per-source latency
+and ready-opportunity service gaps. **FORMAL EXECUTION IN PROGRESS**: controls36/36 and finite3/3
+runner PASS/exit0; trained three real10M-warmup runs active, aggregate independent acceptance pending.
+Final frozen pilot21 RTL cases/43 unit tests INFRA_SMOKE_PASS; parent73 tests/16 subtests PASS.
+Native Opus5.5/medium was actually invoked;195s/exit1 weekly429 before code changes. Owner-authorized
+GPT6.1Sol/high fallback implements isolated verification tooling; Codex independently reviews.
+No RTL/model/Spec/PPA or Final-report changes, no SSH, gem5 or Algorithm-2 expansion.
+
 ## Descriptor performance instrumentation —2026-10-22 (latest owner scope)
 
 Owner confirmed descriptor-only/project-owned workloads; gem5 deferred and Algorithm-2 excluded

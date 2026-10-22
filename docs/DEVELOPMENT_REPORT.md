@@ -583,3 +583,46 @@ files hash-identical; protected RTL/refc/specs/syn/sta/docs/ppa diff empty. No F
 render, SSH, workload download or new PPA result. No active test batch/writer remains for this task.
 FastX wording remains only:「目前帳號可見環境未確認 SPEC 安裝或使用授權。」No new license audit.
 IPC/application slowdown, byte bandwidth/full CXL utilization and gem5 integration remain deferred.
+
+## 2026-10-22 — Controlled descriptor follow-up implemented; real long runs active
+
+Owner accepted the independent review's four tests; scope recorded in
+[follow-up plan](performance/FOLLOWUP_PLAN_2026-10-22.md),
+[execution/result record](performance/FOLLOWUP_RESULTS_2026-10-22.md). Final report remains on
+hold, including its identified policy-subtree transcription error; no edits/build/render.
+No architecture/RTL/refc/Spec/PPA, SSH, external workload, Algorithm-2 matrix or gem5 work.
+
+Native CLI2.1.306/plugin0.14.6 verified; focused workflow actually requested Opus5.5/medium.
+Sessionb257b3e2-ae45-498c-a0db-d6edee42dba3 returned weekly429 after195.141s,exit1, no implementation.
+Owner-authorized GPT6.1Sol/high fallback /root/sol_perf_followup wrote/froze five isolated files,
+reused strict run_verify build/execution and existing per-policy cycle-exact oracles/pin rules.
+Parent independent audit code imports no new instrument/model to recompute histogram statistics.
+Before full scopes parent73 tests/16 subtests pass, including43 new unit/rejection tests.
+Final frozen pilot DF-pilot/20261022T012452Z_282 INFRA_SMOKE_PASS, captured processexit0,
+21 actual cocotb cases/nine strict lint sets. W64/256 pilots are not W5M production evidence.
+
+Retain all four pilot attempts: first summary's overbroad acceptance flag corrected, original
+record not overwritten; attempts1/2 have empty outer-exit files, numeric exit NOT_RECORDED.
+Attempts3/4 actual process0 recorded. Raw simulations passed; no failed simulation relabelled.
+Code, source manifest, patch, prompts/settings/streams/exits/pilot evidence/failure-rejection checks
+retained under .setup-logs/implementation/descriptor-followup-20261022. Single writer frozen.
+
+Formal scopes launched concurrently, each -j3/--make-jobs2:
+DF-controls/20261022T012724Z_281:36/36actual cases runnerPASS/exit0, elapsed397.469s;
+DF-finite/20261022T012724Z_283:3/3actual cases runnerPASS/exit0, elapsed20.110s;
+DF-trained/20261022T012724Z_287:three10Mreal-warmup+100k cases RUNNING, no aggregateacceptance yet.
+Parent independent partialaudit all39 completed metrics PASS;9 intentional actual-evidence mutations
+correctly rejected. Longsource hashes97files stable;188 dirtyFinal/lit and52 protectedfiles unchanged.
+
+Fixedload controls separate generation0.3/0.9/1.2 underready1, plus0.6 with periodicready0.75;
+seeds509..511,10kwarmup+100kmeasurement,complete all producer/FIFO/response work after generation
+stops. Finite batch4096 completes fullcommonpopulation, direct g2fP99, explicit measurement/drain.
+New per-source latency/cohort/censor snapshots, FIFO/backlog, initial/interservice clock/readygap
+and bubble/slot metrics; continuouslyFIFOeligible work distinct from producerbacklog/sinkstall.
+No stageP99summing, no pendinggap reported as complete, no WCET/starvation theorem claim.
+
+Trained case uses realW5M and exact counts designed source0DOWN twice, othersKEEP. No preload/
+time skip. After10M warmup expectedLow/H/H/H then persistent equal offered demand for100k.
+This is a deliberate finite classification-state transient, not a full-window response to changed
+load or evidence of general fairness. Expensive seed509 mechanism study only; controls3seeds,
+no primary20-seed t19 interval reused. Fullresult acceptance and finalreport adoption stillpending.

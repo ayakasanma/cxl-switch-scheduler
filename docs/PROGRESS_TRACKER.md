@@ -1,5 +1,15 @@
 # CXL Project progress tracker
 
+## Controlled performance follow-up —2026-10-22 (in progress)
+
+[Owner-approved follow-up](performance/FOLLOWUP_PLAN_2026-10-22.md) supplements the accepted
+primary180 with trained N4 contention,36 fixed controls,3 finite batches and per-source/gap
+instrumentation. Frozen pilot21 RTL/43 unit cases PASS; parent73 tests/16 subtests PASS.
+Full controls36/36 and finite3/3 runner PASS/exit0; three trained10M-warmup runs RUNNING,
+aggregate independent raw evidence acceptance pending. Actual native Opus5.5/medium
+weekly429/exit1 triggers authorized Sol/high fallback; one source writer, Codex independent review.
+Final remains unedited/unbuilt; no RTL/model/Spec/PPA modification or external workload scope change.
+
 ## Descriptor performance instrumentation —2026-10-22 (latest owner scope)
 
 Owner-approved descriptor-only/project-owned primary180 matrix replaces the v0.1 closed-loop
