@@ -1,6 +1,13 @@
 # CXL Project progress tracker
 
-## Heavy-host/sparse-host comparison —2026-10-22 (formal15 RUNNING)
+## Heavy-host/sparse-host comparison —2026-10-22 (ACCEPTED15/15)
+
+Full N4 productionW5M15 matrix completed/outerexit0; raw strict JUnit/exits/cohort/trace/source
+auditPASS,5pairedtracegroups. Actual156,657,531nonresetcycles,150Mrealtraining, no statepreload.
+Sparse P99 means Main10vsFCFS18.2/RR11 (single);20.8vsFCFS33.8/RR17.2 (burst). Main protects
+sparse latency vsFCFS; bursttailworse thanRRin4/5seeds,1tie. Allmeasuredthroughput1/cycle,
+heavy~97.7%; noapplication/universal claim. [Results](performance/HOG_SPARSE_RESULTS_2026-10-22.md).
+348protected/188Finalfiles and264previousrawmetrics preserved; noactivejob. Startup history:
 
 Code frozen; actual three-policy W256 pilot20261022T034155Z_369/exit0 PASS, independent audit
 and13 corruption rejections PASS. Full W5M15run20261022T034507Z_311 launched UTC03:45:02,

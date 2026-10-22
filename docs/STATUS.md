@@ -1,6 +1,18 @@
 # CXL Scheduler status
 
-## Heavy-host/sparse-host experiment —2026-10-22 (formal15 RUNNING)
+## Heavy-host/sparse-host experiment —2026-10-22 (ACCEPTED15/15)
+
+**15/15 production RTL simulations PASS**, all actual outer/build/sim exits0, raw JUnit and
+independent exact matrix/cohort/histogram/source audit PASS;5 matched external trace groups.
+Run20261022T034507Z_311 finished UTC05:45:13, elapsed7210.594s. Actual156,657,531 nonreset
+cycles including150M real training; no preload/skip. All sparse cohorts complete before heavy-off.
+Single-arrival sparse runP99 means FCFS18.2/RR11/Main10cycles; burst33.8/17.2/20.8.
+Main vsFCFS pairedP99 reduction45.03%/38.64%; vsRR9.09% better isolated,20.78% worse burst.
+All30 measured intervals output1transfer/cycle; heavy host retains~97.7%, no permanent50%cap.
+Five seeds/N4 finite trained-state evidence; no universal/application claims. [Accepted results](performance/HOG_SPARSE_RESULTS_2026-10-22.md).
+Previous264rawmetrics/348protectedfiles/188Finalfiles unchanged. No active scope/writer.
+
+The following RUNNING wording preserves the startup checkpoint:
 
 Pilot20261022T034155Z_369/outerexit0 ACCEPTED: lint3/units26/RTL3, independent raw audit and
 13 corruption rejections PASS; code frozen. HS-main20261022T034507Z_311 started UTC03:45:02,

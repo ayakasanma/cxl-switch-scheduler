@@ -800,3 +800,53 @@ manifest; nooldresultsoverwrite. Ignored .setup-logs/implementation/hog-sparse-2
 prompt/settings/stream/stderr/exit,workerpatch/hashes/commands/pilots/exits,parentaudits/negative
 controls/sourcefreeze/protection/fullprocess/progress. NoSSH/PPA/gem5/Algorithm2orFinalbuild.
 Live/acceptedoutcome trackedseparately in performance/HOG_SPARSE_RESULTS_2026-10-22.md.
+
+## 2026-10-22 — Heavy/sparse production15 accepted; intended latency protection observed
+
+**ACCEPTED15/15actualRTL PASS**, HS-main20261022T034507Z_311, fullouterexit0. StartedUTC03:45:02,
+ended05:45:13,elapsed7210.594seconds (~2h00m11s). Allstrictlint3/units26/compile/make/simulation
+andrawJUnitPASS,zerofailure/error/skip. Fivepairedexternaltracegroups,15runexactmatrix,
+30measuredprofileobservations,fullscopegateandindependentCodexauditPASS. Nofailedproduction
+simulation/seedexclusion/timeout; originalpilotcapturedefectandcorrectedrepeatsremainarchived.
+
+Actual156,657,531nonresetRTLcycles:150,000,000training+3,036,000measurement+30,720heavy-on
+guards+3,590,811drain/response.45initialresetedgesexcluded. Nooracleexport/audit/hashregeneration
+countedasRTL. EveryMainnaturallyclosesB_H/H/H/HthenL/H/H/HattwoW5Mboundaries,actualB/S/fire
+thresholdchecks; measuredandguardclassesfixedthroughbeforethirdwindow. Full10McoldpinFCFS/
+Mainhashesmatchfor5seeds,exactcoldperseedhistogramsmatch. Sparsecohortsgeneratedequalscompleted
+whileheavygenerationcontinuesguards;finaldraincompleteallheavyproducer/FIFO/responses.
+
+MainintendedusecaseissupportedvsFCFSwithqualifiedRRcomparison. Five-runmeanofrunP99cycles:
+isolatedAFCFS18.2(range18–19),RR11(all11),Main10(all10);burstBFCFS33.8(31–36),RR17.2(17–18),
+Main20.8(17–24). MeanpairedpercentP99reductionMainvsFCFS45.0292%A/38.6401%B; vsRR9.0909%A,
+negative20.7843%B (Mainworse4seeds,1tie;nostrongeruniversalclaim). DirectmeanlatencyA16.3921/
+5.5979/5.5296 andB23.2989/9.1693/9.3243 forFCFS/RR/Main. Sparseper-sourceP99all15source-seed
+pairsimprovevsFCFSinbothprofiles; AvsRR14improve/1tie, BvsRR1improve/4tie/10worse. Sources
+withinarunarecorrelated,noseparateindependentreplications. ObservedmaxlatenotWCET.
+
+ColdMain=FCFSmean16.3842/P9918;Mainprotectionwaitsfor2Whysteresis. Differentcold/trainedtime
+cohortsnotidenticalrequests; matchedcrosspolicytracesareprimarycomparisons. Ageneration->accept
+mean0, Bmean3.5allpolicies from8descsourceinjection; measuredirectG2FP99,notsumstageP99.
+All30measuredintervalsthroughput1.0/zeroavoidablebubbles. Heavyhostretains~97.67%ofcapacity,
+notpermanent50%:emptyHighvisitsrelinquishquota. Aheavyfiremeans.976728/.976726/.976724 for
+FCFS/RR/Main; B.97657617/.97656445/.97656445. Smallcutboundarydifferences, noloadlossclaim.
+Heavybacklog~236932atAend/~239332atBendexpectedfiniteoverload;completefinaldrain,notstationary
+heavywait. This explainslatencybenefitwithouttotalcapacitygain andpreservesprior equal-demand
+classcardinalityresultsratherthanrejectingthem. MainburstHighclasssharedquota vsRRpersource
+isaplausiblemechanisticexplanation,notaseparatecausalablationorpermissiontochangearchitecture.
+
+[Results](performance/HOG_SPARSE_RESULTS_2026-10-22.md) withhog-sparse-audit/runs/profiles/
+sources/paired/summary/source-executionCSV/JSON retaincounts/cohorts/exactrawdigests/seedSD/
+minmaxandprovenance. Rawhistograms/contextatarrival/visits/gaps/occupancy/backlog/snapshots/window
+recordsremaininartifactpaths. Fivefixedseeds,descriptiveeffectsizes,no95%populationCI/p-value,
+noapplicationIPC/slowdown/CXLbytebandwidth/PPAupdate. Mainfiniteposttrainingmeasurementbefore
+thirdW,no long-termadaptationclaim. ARS11/11fallacycategoriesreviewedwithstratification,
+completegeneratedcohorts,pairedseeds,allnegativefindingsandclaimscopeexplicit.
+
+Parentindependent3statunitsPASS/13actualevidencemutationsrejectedforpilotandformal. All106
+as-runsourcehashesbefore/afteridentical;fivenewworkerfilesmatchcommit70bc600. Subsequent
+doccheckpoint5e1d9e7changesnocoexecutedfiles. PerjobpeakRSS75.19–76.18MiB. Completeformal
+sourcesarefrozenandprovenancedas906ac86plusnewfilebytehashesreconciledto70bc600,notmislabelled
+clean906ac86. Prior264rawmetricsand348protectedfiles(including188dirtyFinal)rehashedunchanged.
+NoFinaledit/build/render,SSH/newdependency/RTL/refc/Spec/PPA/gem5/Algorithm2changes. Allfullrun
+processesandimplementationwriterhavefinished;onlydocumentationandfinalGitcheckpointremain.
