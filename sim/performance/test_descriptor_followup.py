@@ -31,13 +31,19 @@ async def descriptor_followup(dut):
     case = os.environ["CXL_FOLLOWUP_CASE"]
     warmup, measured = (int(os.environ[k]) for k in ("CXL_FOLLOWUP_WARMUP", "CXL_FOLLOWUP_MEASURE"))
     infra = os.environ["CXL_FOLLOWUP_INFRA"] == "1"
+    low = tuple(map(int, os.environ.get("CXL_FOLLOWUP_LOW_SOURCES", "0").split(",")))
+    high = tuple(h for h in range(4) if h not in low)
+    trained = case in ("trained", "placement")
     window, policy, seed = param_from_env("FAI_W"), param_from_env("POLICY"), run_seed()
     assert param_from_env("N_SRC") == 4 and policy in (0, 1, 2)
-    if not infra:
+    if case == "placement":
+        assert not infra and (seed, window, warmup, measured) == (509,256,512,240)
+        assert warmup+measured < 3*window
+    elif not infra:
         assert window == 5_000_000
         assert (warmup, measured) == ((10_000_000, 100_000) if case == "trained" else
                                       (0, 1024) if case == "finite" else (10_000, 100_000))
-    traffic = Traffic(case, seed, warmup, measured, window)
+    traffic = Traffic(case, seed, warmup, measured, window, low)
     producers, metrics = StreamProducers(4), Metrics(warmup, measured)
     tb = (SwitchFcfsTb, SwitchRrTb, SwitchFaiTb)[policy](dut, "descriptor-followup", unique_tags=False)
     await tb.start()
@@ -65,15 +71,18 @@ async def descriptor_followup(dut):
         if expected_next_classes is not None and policy == 2:
             assert o.i_cls == expected_next_classes
             expected_next_classes = None
-        if k < warmup and case == "trained":
+        if k < warmup and trained:
             if o.fire:
                 window_counts[o.out_source] += 1
             if (k+1) % window == 0:
                 total = sum(window_counts)
                 evidence = ["UP" if 40*b < 3*total else "DOWN" if 4*b > total else "KEEP"
                             for b in window_counts]
-                assert evidence == ["DOWN", "KEEP", "KEEP", "KEEP"]
-                classes = ["B_H" if len(training_windows) == 0 else "L", "H", "H", "H"]
+                assert evidence == ["DOWN" if h in low else "KEEP" for h in range(4)]
+                if case == "placement":
+                    assert window_counts == traffic.training_counts(window)
+                    assert sum(before) == o.fire and not o.push and not producers.backlog()
+                classes = [("B_H" if len(training_windows) == 0 else "L") if h in low else "H" for h in range(4)]
                 if policy == 2:
                     assert o.closing and o.b_close == window_counts and o.s_close == total
                     assert o.new_cls == classes
@@ -82,16 +91,20 @@ async def descriptor_followup(dut):
                                              total=total, evidence=evidence,
                                              classes=classes if policy == 2 else None))
                 window_counts = [0]*4
-        if case == "trained" and policy == 2 and warmup <= k < warmup+measured:
+        if trained and policy == 2 and warmup <= k < warmup+measured:
             rel = k-warmup
+            if case == "placement":
+                assert not o.closing and o.i_cls == ["L" if h in low else "H" for h in range(4)]
             if rel == 0:
                 contention["left_boundary_visit"] = dict(cls="Low" if o.i_turn else "High", used=o.i_used)
+            if case == "placement" and rel == contention["fill_cycles"]:
+                contention["post_fill_left_boundary_visit"] = dict(cls="Low" if o.i_turn else "High", used=o.i_used)
             if rel >= contention["fill_cycles"]:
                 contention["post_fill_cycles"] += 1
-                both = before[0] > 0 and any(before[h] for h in (1,2,3))
+                both = any(before[h] for h in low) and any(before[h] for h in high)
                 # Reduced-W pilots may reclassify during measurement; production may not.
                 if not infra:
-                    assert o.i_cls == ["L", "H", "H", "H"] and both
+                    assert o.i_cls == ["L" if h in low else "H" for h in range(4)] and both
                 contention["both_classes_eligible_cycles"] += int(both)
                 if o.fire:
                     contention["per_source_fires_after_fill"][o.out_source] += 1
@@ -103,12 +116,16 @@ async def descriptor_followup(dut):
                     visit_class, visit_fires = cls, 0
                 visit_fires += 1
                 if o.visit_event == "expired":
+                    if case == "placement" and rel >= contention["fill_cycles"]:
+                        assert visit_fires == 10, "incomplete continuously backlogged class visit"
                     if visit_fires == 10:
                         contention["complete_visits"][cls] += 1
                     else:
                         contention["partial_visits"][cls].append(visit_fires)
                     visit_class, visit_fires = None, 0
                 elif o.visit_event == "emptied":
+                    if case == "placement":
+                        assert rel < contention["fill_cycles"]
                     contention["partial_visits"][cls].append(visit_fires)
                     visit_class, visit_fires = None, 0
             if rel == measured-1:
@@ -164,5 +181,14 @@ async def descriptor_followup(dut):
                   latency_convention="exact per-request stage and direct histograms by generation and acceptance cohorts; never sum P99s",
                   backlog_sampling="pre-edge after current-cycle generation; occupancy before current-edge push/pop",
                   gap_convention="inclusive first eligible slot; inter-service slots exclude preceding fire; phase boundary censors both sides")
+    if case == "placement":
+        result.update(low_sources=list(low), sensitivity_evidence=True)
+        if policy == 2:
+            measured_counts = result["metrics"]["phases"]["measurement"]["fired"]
+            for label, counts in (("measurement", measured_counts), ("after_fill", contention["per_source_fires_after_fill"])):
+                contention["class_fires_"+label] = {name:sum(counts[h] for h in group)
+                                                   for name,group in (("Low",low),("High",high))}
+                contention["class_share_"+label] = {name:n/sum(counts)
+                                                   for name,n in contention["class_fires_"+label].items()}
     check_result(result, {}, traffic.sha256)
     write_json("descriptor_followup_metrics.json", result)

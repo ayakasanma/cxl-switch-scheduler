@@ -12,12 +12,37 @@ Spec, PPA flow, primary evidence, literature source or final report.
 | `DF-controls` | four cases × seeds509..511 × FCFS/RR10/Main =36 | 10,000 /100,000 |
 | `DF-finite` | seed509 × three policies =3 | 4096 requests generated over1024 cycles, then complete all work |
 | `DF-trained` | seed509 × three policies =3 | real10,000,000 /100,000; RTL-default W5,000,000 |
+| `DF-placement-pilot` | Low subsets `(2,)`, `(0,3)`, `(0,1,2)` × three policies =9 | real512 /240; W256 sensitivity |
+| `DF-placement` | all14 nonempty proper Low subsets × three policies =42 | real512 /240; W256 sensitivity |
 
 `DF-pilot` is always infrastructure-only: top-level status `INFRA_SMOKE_PASS`
 requires all ordinary strict checks and the declared pilot matrix gate, while
 `milestone_acceptance_scope=false` and `production_evidence=false`. Its full-size
 finite runs repeat the same4096 work, not independent samples. Full scopes remain
 NOT_RUN until explicitly executed. No shortened window is production evidence.
+
+Placement uses `case=placement`, `low_sources`, `sensitivity_evidence=true`,
+`production_evidence=false`, `infrastructure_only=false`. The nine-case pilot is
+not full-matrix acceptance. Its trace configuration records the subset, version,
+window, training counts, quiet slots, fill length and measured demand. Legacy case
+configuration, random seeding and trace hashes remain unchanged.
+
+For Low cardinality k, every training window generates `102//k` descriptors per
+Low source and12 per High source, spread over252 cycles followed by four quiet
+cycles. Closing successful-fire counts must equal generation counts in both
+windows; Main must progress to B_H then L on exactly the target sources. The240
+measured cycles end strictly before the next classification. All measured Main
+class pins stay fixed, and both classes must be eligible throughout the112
+cycles following the128-cycle fill. Drain remains separately measured and may
+include later classifications; all generated descriptors/responses must complete.
+
+After fill, complete class visits require10 fires. Two boundary cuts contribute
+at most10 fires each, bounding the Low/High count difference by20; equal-demand
+FCFS within a class differs by at most one source completion at each cut, giving
+a per-class source-count spread bound of2. These are finite count gates, not
+fitted percentage tolerances. Class shares approach1/2; individual Low/High shares
+approach `1/(2k)` / `1/(2(4-k))`. Expected equal-demand Jain is about0.75 for k1/3
+and1 for k2. Source permutations can retain small boundary/tie offsets.
 
 ## Traffic and boundaries
 
@@ -95,6 +120,9 @@ PYTHONDONTWRITEBYTECODE=1 python scripts/run_descriptor_followup.py DF-pilot -j 
 PYTHONDONTWRITEBYTECODE=1 python scripts/run_descriptor_followup.py DF-controls -j 3 --make-jobs 2
 PYTHONDONTWRITEBYTECODE=1 python scripts/run_descriptor_followup.py DF-finite -j 3 --make-jobs 2
 PYTHONDONTWRITEBYTECODE=1 python scripts/run_descriptor_followup.py DF-trained -j 3 --make-jobs 2
+PYTHONDONTWRITEBYTECODE=1 python scripts/run_descriptor_followup.py DF-placement-pilot -j 3 --make-jobs 2
+# Only after the independent pilot review:
+PYTHONDONTWRITEBYTECODE=1 python scripts/run_descriptor_followup.py DF-placement -j 3 --make-jobs 2
 ```
 
 Do not use seed/filter/length overrides as declared-scope evidence. Each scope runs strict

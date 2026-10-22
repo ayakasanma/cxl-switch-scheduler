@@ -10,7 +10,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/"common"))
 sys.path.insert(0,str(ROOT/"performance"))
-from followup import Gaps, Metrics, SCHEMA, StreamProducers, StreamStats, Traffic, check_result, check_drain_budget, stats
+sys.path.insert(0,str(ROOT.parent/"scripts"))
+from followup import Gaps, LOW_SUBSETS, Metrics, SCHEMA, StreamProducers, StreamStats, Traffic, check_result, check_drain_budget, stats
 
 
 def drive(m,p,k,events=(),push=(),fire=None,ready=1):
@@ -220,7 +221,7 @@ def test_exact_job_matrix_rejection(bad):
         check_job_matrix(configs,steps)
 
 
-@pytest.mark.parametrize("milestone",["DF-pilot","DF-trained"])
+@pytest.mark.parametrize("milestone",["DF-pilot","DF-trained","DF-placement","DF-placement-pilot"])
 @pytest.mark.parametrize("gate",[False,True])
 @pytest.mark.parametrize("failed",[False,True])
 def test_summary_never_adopts_pilot_as_production(tmp_path,milestone,gate,failed):
@@ -239,5 +240,124 @@ def test_summary_never_adopts_pilot_as_production(tmp_path,milestone,gate,failed
     import json
     summary = json.loads((tmp_path/"summary.json").read_text())
     assert summary["production_evidence"] == (gate and milestone == "DF-trained" and not failed)
-    assert summary["milestone_acceptance_scope"] == (gate and milestone != "DF-pilot" and not failed)
+    assert summary["milestone_acceptance_scope"] == (gate and milestone not in ("DF-pilot","DF-placement-pilot") and not failed)
+    if milestone.startswith("DF-placement"):
+        assert summary["sensitivity_evidence"] == (gate and not failed)
+        assert summary["infrastructure_only"] is False
     assert result == ("INFRA_SMOKE_" if milestone == "DF-pilot" else "") + ("FAIL" if failed else "PASS")
+
+
+# Captured from the accepted pre-placement generator before changing any source.
+@pytest.mark.parametrize("args,steps,digest", [(['load030', 509, 128, 1024, 5000000], 1152, '93faf1aa2ee44f4aacbcabfd6174eb4c8fa5a4f67edb68c5faae0de3bd4f1584'), (['load090', 509, 128, 1024, 5000000], 1152, '3bdebd62f74486939ec98c2281fb153fe7e4c16c39b025321f2ccecf5ed4df5e'), (['load120', 509, 128, 1024, 5000000], 1152, '3a15f73b8f115f145c12f09d058eddfbec8f29f882b93b570e021bb1ab8309cb'), (['ready075', 509, 128, 1024, 5000000], 1152, 'bfffd828429659245193c8da25dec2ff6114d0539cd2fa5ff152596102b8128b'), (['finite', 509, 0, 1024, 5000000], 1024, '6e5e4ba8b445efef90f9eed455383c9671cd7088a1bf5546449b6f1ec51604ba'), (['trained', 509, 128, 512, 64], 640, '39cc084fb98df06e7b0feb913e9a60edd06be503d7aac237dd3eb11e4caeb200'), (['trained', 509, 512, 512, 256], 1024, 'b2a0cfce16af34d0f6ff795100193aec0ee13e66676a05728640a0c8f6e3d3f5'), (['trained', 509, 10000000, 100000, 5000000], 2048, '8f04fbbc2e7099464f17d4a144a2de0fc60b65c9d959583e8cb7310a26590dda')])
+def test_legacy_generator_byte_identity(args,steps,digest):
+    t = Traffic(*args)
+    assert t.config == dict(generator="descriptor-followup-traffic-v1",case=args[0],seed=args[1],
+                            warmup=args[2],measurement=args[3],window=args[4],n_src=4)
+    for k in range(steps): t.step(k)
+    assert t.sha256 == digest
+
+
+@pytest.mark.parametrize("low", LOW_SUBSETS)
+def test_placement_trace_counts_thresholds_and_policy_identity(low):
+    from run_descriptor_followup import config
+    traces = []
+    for policy in range(3):
+        cfg = config("placement",policy,low_sources=low)
+        assert cfg["env"]["CXL_FOLLOWUP_INFRA"] == 0
+        t = Traffic("placement",509,512,240,256,low)
+        counts = [[0]*4 for _ in range(2)]
+        for k in range(t.end):
+            events,ready = t.step(k)
+            assert ready == 1
+            if k < 512:
+                for h,_ in events: counts[k//256][h] += 1
+                if k%256 >= 252: assert not events
+            else:
+                assert [h for h,_ in events] == list(range(4))
+        expected = [102//len(low) if h in low else 12 for h in range(4)]
+        assert counts == [expected]*2
+        assert ["UP" if 40*b < 3*sum(expected) else "DOWN" if 4*b > sum(expected) else "KEEP"
+                for b in expected] == ["DOWN" if h in low else "KEEP" for h in range(4)]
+        assert t.config["low_sources"] == list(low) and t.config["training_counts"] == expected
+        assert t.generated == [2*b+240 for b in expected]
+        traces.append(t.sha256)
+    assert len(set(traces)) == 1
+
+
+@pytest.mark.parametrize("low", [(),(0,1,2,3),(0,0),(4,),(-1,),(1,0),(True,)])
+def test_invalid_placement_subset(low):
+    with pytest.raises(AssertionError): Traffic("placement",509,512,240,256,low)
+
+
+@pytest.mark.parametrize("args", [(509,512,256,256),(509,511,240,256),
+                                  (509,512,240,5000000),(510,512,240,256)])
+def test_placement_timing_parameters_rejected(args):
+    with pytest.raises(AssertionError): Traffic("placement",*args)
+
+
+def test_placement_subset_hash_and_legacy_config_isolation():
+    hashes = []
+    for low in LOW_SUBSETS:
+        t = Traffic("placement",509,512,240,256,low)
+        hashes.append(t.sha256)
+    assert len(set(hashes)) == 14
+    with pytest.raises(AssertionError): Traffic("trained",509,128,32,64,(1,))
+
+
+def placement_result_fixture():
+    d = result_fixture()
+    counts = [102,12,12,12]
+    traffic = Traffic("placement",509,512,240,256)
+    d.update(case="placement",policy="FAI_MAIN",policy_param=2,low_sources=[0],window=256,
+             warmup_cycles=512,measurement_cycles=240,infrastructure_only=False,
+             production_evidence=False,sensitivity_evidence=True,trace_config=traffic.config,
+             trace_generated_per_source=[2*b+240 for b in counts],trace_ready_cycles=752,
+             training_windows=[dict(closing_trace_cycle=(i+1)*256-1,counts=counts,total=sum(counts),
+                                    evidence=["DOWN","KEEP","KEEP","KEEP"],
+                                    classes=["B_H" if i == 0 else "L","H","H","H"]) for i in range(2)],
+             contention=dict(fill_cycles=128,post_fill_cycles=112,both_classes_eligible_cycles=112,
+                             per_source_fires_after_fill=[60,18,17,17],complete_visits=dict(High=100,Low=100)))
+    rows = d["metrics"]["phases"]
+    warm,measured,drain = (rows[p] for p in ("warmup","measurement","drain"))
+    warm.update(cycles=512,generated=[2*b for b in counts],accepted=[2*b for b in counts],fired=[2*b for b in counts])
+    measured.update(cycles=240,ready=240,generated=[240]*4,accepted=[60]*4,fired=[119,40,40,40],
+                    fifo_nonempty_ready=[127]*4)
+    drain.update(cycles=721,generated=[0]*4,accepted=[180]*4,fired=[121,200,200,200])
+    for r in rows.values():
+        r.update(fires=sum(r["fired"]),idle_ready=r["cycles"]-sum(r["fired"]),output_stall_cycles=0,idle_not_ready=0)
+    d["responses"] = dict(issued=sum(d["trace_generated_per_source"]),completed=sum(d["trace_generated_per_source"]))
+    return d
+
+
+@pytest.mark.parametrize("bad", [None,"production","sensitivity","infra","subset","training","closing",
+                                 "classes","next_window","eligibility","class_skew","source_skew"])
+def test_placement_evidence_rejections(bad):
+    d = placement_result_fixture()
+    if bad == "production": d["production_evidence"] = True
+    if bad == "sensitivity": d["sensitivity_evidence"] = False
+    if bad == "infra": d["infrastructure_only"] = True
+    if bad == "subset": d["low_sources"] = [1]
+    if bad == "training": d["training_windows"][0]["counts"] = [1637,12,12,12]
+    if bad == "closing": d["training_windows"][0]["closing_trace_cycle"] -= 1
+    if bad == "classes": d["training_windows"][1]["classes"] = ["H"]*4
+    if bad == "next_window": d["measurement_cycles"] = 256
+    if bad == "eligibility": d["contention"]["both_classes_eligible_cycles"] -= 1
+    if bad == "class_skew": d["contention"]["per_source_fires_after_fill"] = [67,15,15,15]
+    if bad == "source_skew": d["contention"]["per_source_fires_after_fill"] = [60,20,16,16]
+    if bad:
+        with pytest.raises(AssertionError): check_result(d,{},"a"*64)
+    else:
+        check_result(d,{},"a"*64)
+
+
+def test_placement_exact_matrix_and_incomplete_rejection():
+    from run_descriptor_followup import register, rv, check_job_matrix
+    register()
+    cfgs = rv.MILESTONES["DF-placement"]["cocotb"]
+    assert len(cfgs) == 42
+    observed = {(tuple(map(int,c["env"]["CXL_FOLLOWUP_LOW_SOURCES"].split(","))),c["params"]["POLICY"]) for c in cfgs}
+    assert observed == {(low,p) for low in LOW_SUBSETS for p in range(3)}
+    assert len(rv.MILESTONES["DF-placement-pilot"]["cocotb"]) == 9
+    steps = [dict(kind="cocotb",name="cocotb:"+c["name"]+"_seed509",seed=509,status="PASS",exit_codes=dict(sim=0)) for c in cfgs]
+    check_job_matrix(cfgs,steps)
+    with pytest.raises(AssertionError): check_job_matrix(cfgs,steps[:-1])

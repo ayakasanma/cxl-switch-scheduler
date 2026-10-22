@@ -1,5 +1,17 @@
 # CXL Scheduler status
 
+## Source-placement/cardinality sensitivity —2026-10-22 (accepted)
+
+Owner-authorized tests1/2: **42/42 real RTL runs PASS**,14 Low-source placements×three policies,
+N4/W256/512 training+240 measurement. Raw JUnit/exits/trace/cohort audit PASS;63,498 nonreset
+cycles. Source permutations and1L/3H,2L/2H,3L/1H confirm Main half-output class allocation;
+per-source equality depends on class size. Same measured throughput239/240 for all policies.
+First unsupported W4096 lint failure preserved; corrected without RTL change. Pilot9PASS,
+98 units, three strict lint sets; independent six tests/11 subtests and ten evidence mutations.
+Native weekly429/exit1 triggers approved Sol/high fallback; Codex independently accepts.
+[Actual results](performance/PLACEMENT_RESULTS_2026-10-22.md). Final188 files, RTL/model/Spec/PPA
+unchanged; no SSH or active test writer. Short-window finite sensitivity, not production/adaptation proof.
+
 ## Controlled performance follow-up —2026-10-22 (accepted)
 
 Owner authorized the review's four complementary tests. [Follow-up plan](performance/FOLLOWUP_PLAN_2026-10-22.md):

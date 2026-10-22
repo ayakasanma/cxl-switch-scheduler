@@ -676,3 +676,54 @@ reclassification/recovery,source-placementinvariance,applicationIPC/slowdown/DRA
 CXLutilization orWCET/starvationproof. FurtherN8/16/trainedpower/gem5/Algorithm-2matrixdeferred.
 Finalchecks188dirtyFinal/litfiles,52protectedfiles,97frozenruntimefilesallunchanged. NoFinal
 edit/build/render,SSH,Spec/RTL/model/PPAchange. Alltaskscopes/writersfinished; no activejobremains.
+
+## 2026-10-22 — Source placement and class cardinality accepted
+
+Owner authorized only the two recommended additions: move trained Low among source IDs and
+vary class sizes1L/3H,2L/2H,3L/1H. [Plan](performance/PLACEMENT_PLAN_2026-10-22.md),
+[actual results](performance/PLACEMENT_RESULTS_2026-10-22.md), placement-*.CSV/JSON preserve
+the complete matrix and provenance. All14 nonempty proper Low subsets×FCFS/RR10/Main=42.
+No RTL/refc/Spec/PPA changes; Final188 pre-existing dirty files remain byte-identical/unbuilt.
+
+Actual Claude2.1.306/plugin0.14.6 focused workflow requested Opus5.5/medium,
+session2ba93411-d537-4805-aca1-1290f21f43c2, weekly429/childexit1 after205.071s before writes.
+Wrapper saved childexit1 then consoleprint UnicodeEncodeError; both retained. Approved fallback
+GPT6.1Sol/high /root/sol_placement_sensitivity wrote/froze five isolated test files; Codex
+reviewed independently. No concurrent writer; worker completed before full-scope execution.
+Ignored evidence .setup-logs/implementation/descriptor-placement-20261022 preserves exact prompt,
+settings,stream,stderr,exit,diff,legacy golden trace hashes,source/protection snapshots,pilots,
+full command/exits,audits and rejection controls. No credentials/proprietary assets added.
+
+First pilot20261022T024254Z_281/exit1 failed strict lint on unsupported W4096; simulations
+NOT_RUN. Corrected to existing supported stress W256,512 natural training+240 measuredcycles,
+128fill/112postfill, entirely before thirdclassification. No parameter guard suppression or
+RTL extension. Passed pilot20261022T024506Z_270/exit0:lint3,units98,realRTL9;13,605nonresetcycles
+separate from formal matrix, not independent extra placements. Naturaltraining eachwindow:
+102//k perLow and12perHigh,252 active+4quiet slots, actualB/S exact and two DOWN/KEEPwindows
+produce B_H thenL only on targetsubset. Main measurementclasses checkedfixed; no preload/skip.
+
+Formal DF-placement20261022T024651Z_297/outerexit0,147.356seconds: **42/42actualRTL PASS**,
+98units/3strictlint and actualcompile/make/sim/JUnit clean. Rawindependentaudit42/14matched
+externaltracegroupsPASS. Actual63,498nonresetcycles:21,504training+10,080measurement+31,914drain;
+126resetedgesexcluded. Completeall generatedproducer/FIFO/responsework; classifyduringdrain
+withoutpoolingdrainclassservice withfixedmeasurement. Exactstage/directlatencycohorts/P99,
+censoring,gaps/backlog/occupancy and acceptancecountsremaininspectable. This is short-window
+mechanistic sensitivity, not productionW5M or random/statistical replication/long-termfairness.
+
+Everyrun239fires/240measurementcycles,0avoidablebubbles,everysourcegenerated240/nonemptyready239.
+FCFS/RR eachsource59or60fires/Jain0.999947. MainallplacementsLow120/High119; postfillLow53/High59,
+classsourcecountspread<=1,12fullLow/11fullHighvisitsplus9Highrightpartialfires. Mainshares:
+1L50.2092%,3H16.3180–16.7364%/Jain0.746836;
+2L25.1046%,2H24.6862–25.1046%/Jain0.999947;
+3L16.7364%,1H49.7908%/Jain0.753138. Similarhalfoutputfollowstheclass, notpermanentsource0.
+Finiteboundaryoffsetsexplicit, no cycleidenticalpermutationclaim. ReinforcespreviousW5M result:
+classquota can redistributewaiting/service without increasingtotalcapacity and can reduce
+per-sourceequality underunequalclasssizes. Higherprioritylabelaloneisnot aper-hostshareguarantee.
+
+Parent6histogram/quota tests+11subtestsPASS,10actualevidencemutationscorrectlyrejected; old42rawaudit
+PASSagain(0RTLcycles). All99executionmanifestfilesstablethroughfullrun/adoption,52protectedfiles
+and188Finalfilesunchanged. AfteradoptionrepairREADMEtextencodingonly andmake readonlyaudit
+replaycomparesimulationdependencies, excludingdocs/auditscriptsthemselves; retainoriginalasrun
+andpostprocessinghashesseparately. No executable simulation change/no unnecessary rerun.
+Final42rawauditPASSagain. No activeagentwriter/simulation/SSH remains. Application/gem5,
+N8/16placementmatrix,production-windowallplacementadaptation,power/APR remainoutside taskscope.

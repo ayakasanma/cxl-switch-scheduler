@@ -59,13 +59,19 @@ def all_histograms(value):
             all_histograms(child)
 
 
-def validate(d, infrastructure=False):
+def validate(d, infrastructure=False, sensitivity=False):
     require(d['schema'] == 'cxl-descriptor-followup-v1', 'schema')
     policy = d['policy_param']
     require(policy in range(3) and d['policy'] == POLICIES[policy] and d['n_src'] == 4, 'policy/N')
     require(d['infrastructure_only'] is infrastructure, 'wrong infrastructure scope')
-    require(d['case'] in (*LOADS, 'finite', 'trained'), 'case')
-    if not infrastructure:
+    require(not (infrastructure and sensitivity), 'conflicting evidence scopes')
+    require(d['case'] in (('placement',) if sensitivity else (*LOADS, 'finite', 'trained')), 'case')
+    if sensitivity:
+        require(d.get('sensitivity_evidence') is True and d['production_evidence'] is False,
+                'sensitivity evidence labels')
+        require((d['window'], d['warmup_cycles'], d['measurement_cycles']) == (256, 512, 240),
+                'short-window sensitivity lengths')
+    elif not infrastructure:
         require(d['window'] == 5000000, 'production window changed')
         expected = (10000000, 100000) if d['case'] == 'trained' else (0, 1024) if d['case'] == 'finite' else (10000, 100000)
         require((d['warmup_cycles'], d['measurement_cycles']) == expected, 'wrong full length')

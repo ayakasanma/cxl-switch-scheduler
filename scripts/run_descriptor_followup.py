@@ -3,6 +3,7 @@
 
 Run in WSL after sourcing scripts/wsl_env.sh. Scopes: DF-pilot (21 jobs),
 DF-controls (36), DF-finite (3), DF-trained (3 real W5M/10M-warmup jobs).
+DF-placement (42 short-window sensitivity jobs), DF-placement-pilot (9).
 """
 from pathlib import Path
 import hashlib
@@ -15,11 +16,15 @@ import run_verify as rv
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "sim" / "common"))
 sys.path.insert(0, str(ROOT / "sim" / "performance"))
-from followup import LOADS, POLICIES, SCHEMA, Traffic, check_result
+from followup import LOADS, LOW_SUBSETS, POLICIES, SCHEMA, Traffic, check_result
 
 
-def config(case, policy, pilot=False, window=5_000_000):
-    warmup, measured = ((2*window, 512 if pilot else 100_000) if case == "trained" else
+def config(case, policy, pilot=False, window=5_000_000, low_sources=(0,)):
+    placement = case == "placement"
+    if placement:
+        window = 256
+        assert tuple(low_sources) in LOW_SUBSETS
+    warmup, measured = ((512,240) if placement else (2*window, 512 if pilot else 100_000) if case == "trained" else
                         (0,1024) if case == "finite" else (128,1024) if pilot else (10_000,100_000))
     params = dict(N_SRC=4, POLICY=policy)
     defaults = dict(rv._SWITCH_DEFAULTS, RR_QUANTUM=10)
@@ -27,11 +32,15 @@ def config(case, policy, pilot=False, window=5_000_000):
         params["FAI_W"] = window
     else:
         defaults["FAI_W"] = window
-    return dict(name=f"df_{case}_p{policy}_w{window}", top="switch_top", filelist=rv._SWITCH_FILELIST,
+    name = f"df_{case}_p{policy}_w{window}" + ("_low"+"".join(map(str,low_sources)) if placement else "")
+    env = dict(CXL_FOLLOWUP_CASE=case, CXL_FOLLOWUP_WARMUP=warmup,
+               CXL_FOLLOWUP_MEASURE=measured, CXL_FOLLOWUP_INFRA=int(pilot and not placement))
+    if placement:
+        env["CXL_FOLLOWUP_LOW_SOURCES"] = ",".join(map(str,low_sources))
+    return dict(name=name, top="switch_top", filelist=rv._SWITCH_FILELIST,
                 params=params, default_params=defaults, test_dir="sim/performance",
                 test_module="test_descriptor_followup", seeds=[509] if pilot or case not in LOADS else [509,510,511],
-                env=dict(CXL_FOLLOWUP_CASE=case, CXL_FOLLOWUP_WARMUP=warmup,
-                         CXL_FOLLOWUP_MEASURE=measured, CXL_FOLLOWUP_INFRA=int(pilot)),
+                env=env,
                 expect_tests=1, timeout_s=86_400 if case == "trained" and not pilot else 7200,
                 artifacts=[dict(file="descriptor_followup_metrics.json", required=True)])
 
@@ -43,7 +52,10 @@ def register():
     scopes = {"DF-pilot":pilot,
               "DF-controls":[config(c,p) for c in LOADS for p in range(3)],
               "DF-finite":[config("finite",p) for p in range(3)],
-              "DF-trained":[config("trained",p) for p in range(3)]}
+              "DF-trained":[config("trained",p) for p in range(3)],
+              "DF-placement":[config("placement",p,low_sources=low) for low in LOW_SUBSETS for p in range(3)],
+              "DF-placement-pilot":[config("placement",p,low_sources=low)
+                                    for low in ((2,), (0,3), (0,1,2)) for p in range(3)]}
     for name, cfgs in scopes.items():
         lint = {tuple(c["params"].items()):dict(name=c["name"], top=c["top"],
                                                filelist=c["filelist"], params=c["params"]) for c in cfgs}
@@ -77,11 +89,14 @@ class FollowupRun(rv.Run):
         path = self.out/"summary.json"
         summary = json.loads(path.read_text())
         infra = self.milestone == "DF-pilot"
+        sensitivity = self.milestone in ("DF-placement", "DF-placement-pilot")
         gate_pass = any(s["kind"] == "scope" and s["status"] == "PASS" for s in self.steps)
         summary.update(infrastructure_only=infra,
                        production_evidence=self.milestone == "DF-trained" and gate_pass and overall == "PASS",
-                       milestone_acceptance_scope=self.acceptance_scope() and gate_pass and not infra and overall == "PASS",
+                       milestone_acceptance_scope=self.acceptance_scope() and gate_pass and not infra and self.milestone != "DF-placement-pilot" and overall == "PASS",
                        declared_scope=dict(name=self.milestone, jobs=sum(len(c["seeds"]) for c in self.entry["cocotb"])))
+        if sensitivity:
+            summary.update(sensitivity_evidence=gate_pass and overall == "PASS", scope="short-window-sensitivity")
         if infra:
             summary["scope"] = "infrastructure-pilot"
             if overall in ("PASS", "FAIL"):
@@ -113,8 +128,9 @@ class FollowupRun(rv.Run):
                     p = {**cfg["default_params"], **cfg["params"]}
                     e = cfg["env"]
                     traffic = Traffic(e["CXL_FOLLOWUP_CASE"],seed,e["CXL_FOLLOWUP_WARMUP"],
-                                      e["CXL_FOLLOWUP_MEASURE"],p["FAI_W"])
-                    key = (traffic.case,seed,traffic.warmup,traffic.end,p["FAI_W"])
+                                      e["CXL_FOLLOWUP_MEASURE"],p["FAI_W"],
+                                      tuple(map(int,e.get("CXL_FOLLOWUP_LOW_SOURCES","0").split(","))))
+                    key = (traffic.case,seed,traffic.warmup,traffic.end,p["FAI_W"],traffic.low_sources)
                     if key not in hashes:
                         for k in range(traffic.end):
                             traffic.step(k)
@@ -125,6 +141,8 @@ class FollowupRun(rv.Run):
                                     measurement_cycles=traffic.end-traffic.warmup,
                                     infrastructure_only=bool(e["CXL_FOLLOWUP_INFRA"]),
                                     production_evidence=traffic.case == "trained" and not e["CXL_FOLLOWUP_INFRA"])
+                    if traffic.case == "placement":
+                        expected.update(low_sources=list(traffic.low_sources), sensitivity_evidence=True)
                     check_result(data,expected,hashes[key])
                     accepted.append(dict(name=name,trace_sha256=data["trace_sha256"]))
                 except (AssertionError,OSError,ValueError,KeyError,StopIteration) as exc:
@@ -132,10 +150,12 @@ class FollowupRun(rv.Run):
         if before != source_hashes():
             problems.append("source changed during run")
         gate = dict(declared_matrix_complete=not problems,
-                    full_scope=not problems and self.milestone != "DF-pilot",
+                    full_scope=not problems and self.milestone not in ("DF-pilot", "DF-placement-pilot"),
                     production_evidence=self.milestone == "DF-trained" and not problems,
                     infrastructure_only=self.milestone == "DF-pilot", problems=problems,
                     valid_runs=len(accepted), expected_runs=len(expected_jobs), runs=accepted)
+        if self.milestone in ("DF-placement", "DF-placement-pilot"):
+            gate["sensitivity_evidence"] = not problems
         (self.out/"followup_scope.json").write_text(json.dumps(gate,indent=2)+"\n")
         self.add_step(dict(order=len(self.steps)+1,kind="scope",name="scope:descriptor_followup",
                            status="FAIL" if problems else "PASS", reason="; ".join(problems),

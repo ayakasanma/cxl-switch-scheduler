@@ -7,6 +7,7 @@ this deliberately differs from the old primary boundary-only drain. No model tim
 from __future__ import annotations
 
 from collections import deque
+from itertools import combinations
 import hashlib
 import json
 from pathlib import Path
@@ -19,6 +20,7 @@ from fai_stream import StreamStats, StreamProducers
 SCHEMA = "cxl-descriptor-followup-v1"
 POLICIES = ("FCFS", "RR", "FAI_MAIN")
 LOADS = {"load030": .30, "load090": .90, "load120": 1.20, "ready075": .60}
+LOW_SUBSETS = tuple(s for k in (1, 2, 3) for s in combinations(range(4), k))
 PHASES = ("warmup", "measurement", "drain")
 STAGES = ("generation_to_acceptance", "acceptance_to_fire", "generation_to_fire")
 
@@ -34,18 +36,28 @@ def check_drain_budget(elapsed, bound):
 class Traffic:
     """One streaming trace; descriptor tags are serials (no reuse, no completed-tag set).
 
-    Training spreads exact floor(.40W)/floor(.05W) counts over W-4 cycles,
-    leaving four quiet closing cycles. W64/256 are infrastructure-only variants.
+    Training spreads exact floor(.40W)/k per Low and floor(.05W) per High
+    over W-4 cycles, leaving four quiet closing cycles. Legacy k=1 is unchanged.
     """
-    def __init__(self, case, seed, warmup, measurement, window=5_000_000):
-        assert case in (*LOADS, "trained", "finite")
+    def __init__(self, case, seed, warmup, measurement, window=5_000_000, low_sources=(0,)):
+        assert case in (*LOADS, "trained", "finite", "placement")
         assert warmup >= 0 and measurement > 0 and window >= 64
+        self.low_sources = tuple(low_sources)
+        assert all(type(h) is int for h in self.low_sources) and self.low_sources in LOW_SUBSETS, "invalid Low subset"
+        assert case == "placement" or self.low_sources == (0,), "legacy Low subset changed"
+        if case == "placement":
+            assert (seed, window, warmup, measurement) == (509, 256, 512, 240)
+            assert warmup + measurement < 3 * window, "measurement reaches next classification"
         if case == "trained":
             assert warmup == 2 * window
         if case == "finite":
             assert warmup == 0 and measurement == 1024
         self.config = dict(generator="descriptor-followup-traffic-v1", case=case, seed=seed,
                            warmup=warmup, measurement=measurement, window=window, n_src=4)
+        if case == "placement":
+            self.config.update(generator="descriptor-placement-traffic-v1", low_sources=list(self.low_sources),
+                               training_counts=self.training_counts(window), quiet_closing_cycles=4,
+                               fill_cycles=128, measured_generation_per_source_per_cycle=1, ready=1)
         self.case, self.warmup, self.end, self.window = case, warmup, warmup + measurement, window
         self.rng = random.Random(json.dumps(self.config, sort_keys=True))
         self.serial = 0
@@ -53,6 +65,10 @@ class Traffic:
         self.sha = hashlib.sha256((json.dumps(self.config, sort_keys=True) + "\n").encode())
         self.generated = [0] * 4
         self.ready_count = 0
+
+    def training_counts(self, window):
+        return [2 * window // 5 // len(self.low_sources) if h in self.low_sources else window // 20
+                for h in range(4)]
 
     def ready(self, k):
         return int(k % 4 != 3) if self.case in ("ready075", "finite") else 1
@@ -64,12 +80,12 @@ class Traffic:
             # 32 bursts, 32 descriptors/source per burst; last release at cycle 1023.
             sources = range(4) if k % 32 == 31 else ()
             sources = [h for h in sources for _ in range(32)]
-        elif self.case == "trained":
+        elif self.case in ("trained", "placement"):
             if k >= self.warmup:
                 sources = range(4)  # persistent demand; finite overload transient
             else:
                 pos, span = k % self.window, self.window - 4
-                counts = (2 * self.window // 5,) + (self.window // 20,) * 3
+                counts = self.training_counts(self.window)
                 sources = [h for h, count in enumerate(counts) if pos < span and
                            ((pos + 1) * count // span > pos * count // span)]
         else:
@@ -291,6 +307,40 @@ def check_result(data, expected, trace_hash):
                for p in m["phases"].values())
     if data["case"] == "finite":
         assert totals[0] == 4096
+    if data["case"] == "placement":
+        low = tuple(data["low_sources"])
+        assert low in LOW_SUBSETS, "invalid Low subset"
+        assert data["sensitivity_evidence"] is True and data["production_evidence"] is False
+        assert data["infrastructure_only"] is False
+        assert (data["seed"], data["window"], data["warmup_cycles"], data["measurement_cycles"]) == (509,256,512,240)
+        assert data["warmup_cycles"] + data["measurement_cycles"] < 3 * data["window"]
+        traffic = Traffic("placement", 509, 512, 240, 256, low)
+        assert data["trace_config"] == traffic.config, "wrong subset/config"
+        counts = traffic.training_counts(256)
+        assert data["trace_generated_per_source"] == [2*b+240 for b in counts]
+        assert data["trace_ready_cycles"] == 752
+        windows = data["training_windows"]
+        assert len(windows) == 2
+        for i, w in enumerate(windows):
+            assert w["closing_trace_cycle"] == (i+1)*256-1
+            assert w["counts"] == counts and w["total"] == sum(counts)
+            assert w["evidence"] == ["DOWN" if h in low else "KEEP" for h in range(4)]
+            if data["policy_param"] == 2:
+                assert w["classes"] == [("B_H" if i == 0 else "L") if h in low else "H" for h in range(4)]
+        row = m["phases"]["measurement"]
+        assert row["generated"] == [240]*4 and row["fires"] == 239 and row["ready"] == 240
+        assert all(n >= 112 for n in row["fifo_nonempty_ready"])
+        if data["policy_param"] == 2:
+            c = data["contention"]
+            assert c["fill_cycles"] == 128
+            assert c["post_fill_cycles"] == c["both_classes_eligible_cycles"] == 112
+            fired = c["per_source_fires_after_fill"]
+            assert sum(fired) == 112
+            groups = (low, tuple(h for h in range(4) if h not in low))
+            # Two cut visits contribute at most ten fires each; FCFS ties differ by at most one at each cut.
+            assert abs(sum(fired[h] for h in groups[0])-sum(fired[h] for h in groups[1])) <= 20
+            assert all(max(fired[h] for h in g)-min(fired[h] for h in g) <= 2 for g in groups)
+            assert all(c["complete_visits"][cls] > 0 for cls in ("High", "Low"))
     if data["case"] == "trained" and data["policy_param"] == 2:
         assert [r["evidence"] for r in data["training_windows"]] == [["DOWN","KEEP","KEEP","KEEP"]]*2
         assert [r["classes"] for r in data["training_windows"]] == [["B_H","H","H","H"],["L","H","H","H"]]

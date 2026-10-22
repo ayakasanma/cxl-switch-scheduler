@@ -1,5 +1,16 @@
 # CXL Project progress tracker
 
+## Source-placement/cardinality sensitivity —2026-10-22 (accepted)
+
+Owner's tests1/2 **COMPLETE:42/42 actual RTL simulations PASS**, all14 proper Low subsets
+under FCFS/RR10/Main; N4, supported W256, natural two-window training512+240 measured cycles.
+Run20261022T024651Z_297/exit0; independent raw audit63,498 nonreset cycles/14 matched traces.
+Main service follows classes, not source0:1L/3H about50%/16.7%,2/2 about25%,3/1 reversed.
+Finite boundary offsets retained; all policies239fires/240cycles, zero avoidable bubbles.
+Pilot9/units98/strictlint3 PASS; unsupportedW4096 first failure retained. Native quota429
+and authorized Sol/high fallback recorded. [Results](performance/PLACEMENT_RESULTS_2026-10-22.md).
+No Final/RTL/refc/Spec/PPA change or active job; no long-term/application generalization.
+
 ## Controlled performance follow-up —2026-10-22 (accepted)
 
 [Owner-approved follow-up](performance/FOLLOWUP_PLAN_2026-10-22.md) supplements the accepted
