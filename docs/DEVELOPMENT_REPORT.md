@@ -764,3 +764,39 @@ raw files/logs/failures remain in place, no overwrite/delete. Existing188 dirtyF
 files hashed for final continuity check; no Final edit/build/render. Plan and preservation
 record only, implementation CLI remains explicitly NOT_IMPLEMENTED. Native Opus5.5/medium
 and approved quota-triggered Sol/high fallback remain the future controlled workflow.
+
+## 2026-10-22 — Heavy/sparse execution: pilot accepted, formal15 running
+
+Owner explicitly authorized executing the saved plan. Native Claude2.1.306/plugin0.14.6
+focused /rtl-agent-team:rtl-p5s-func-verify hog-sparse-latency-experiment requested Opus5.5/
+medium; sessionba43dac0-d728-4c88-9e91-25be271a795b weekly429/exit1 after248.676s beforewrites.
+Global routing/auth untouched. Approvedfallback GPT6.1Sol/high /root/sol_hog_sparse implemented
+fiveNEWverification files, noexistingRTL/model/test/Spec/PPA edits. Codex independently reviewed
+and owns two new read-only audit/test scripts and records. Workerfrozen/completed beforefullrun.
+Tooling+pilot checkpoint70bc6006eaecaaa93b5c9a56939a9a3e2bcf633b; runtime started from906ac86
+withthese isolatednewfiles dirty, exactfrozenbytehashes retained. Sourcefiles notchangedduringrun.
+
+Actual strictpilotHS-pilot20261022T034155Z_369/outerexit0:3lint/26units/3RTL/completegatePASS,
+actual629,217nonresetcycles (1536training+607200measurement+6144guards+14337drain),9resetexcluded.
+Parentrawaudit3/3/1matchedtrace PASS and13actualevidencemutationsrejected; parent3pooledtail
+unitchecksPASS. Firstpilot20261022T033946Z_567 realRTL/unitsPASS butouterexitcaptureblank due
+crossshell expansion; numericexit NOT_RECORDED. CorrectedPython subprocessunits02/pilot02
+numericexit0captured, bothattemptsretained. Repeats notindependentperformance samples.
+
+Pilot A/B direct sparseP99FCFS18/34,RR11/18,Main10/23cycles:preliminaryW256sensitivityonly,
+notproductionbenefit. Negative Main/RRburstcomparison retained. PilotpeakRSS~50MiB/job; prior
+10Mtriplet~41min andcurrentpilotcostsupportseveralhoursbudget, notguaranteedETA. Heavybacklog
+boundedonlybyfinitegeneration, noheavywarmuplatencyhist/ever-growingcompleted-tagset retained.
+
+FullHS-main20261022T034507Z_311 launchedUTC03:45:02 with-j6/--make-jobs2 (resource-only
+adjustment fromplaninitial3jobs;WSL16logicalCPU/~14GiBavailable). Exact15jobs,N4/D16/M1/full105,
+FCFS/RR10/Main×seeds509–513,W5M,real10Mtraining+two sparseprofiles/guards+completeallworkdrain.
+Initiallint3/units26PASS; sixsimulationsrunning. Formalaggregate NOT_ACCEPTED untilalljobs,
+strictactualexits/rawJUnit/source/trace/cohort/guards/coldpins/independenttailauditfinish.
+
+Entrybaseline348protectedfiles,including188existingdirtyFinal/litfiles,byte-identical afterpilot
+andstartup. Original264rawmetricsand31trackedperformancerecordsremainpreserved viaearlier
+manifest; nooldresultsoverwrite. Ignored .setup-logs/implementation/hog-sparse-20261022 hasnative
+prompt/settings/stream/stderr/exit,workerpatch/hashes/commands/pilots/exits,parentaudits/negative
+controls/sourcefreeze/protection/fullprocess/progress. NoSSH/PPA/gem5/Algorithm2orFinalbuild.
+Live/acceptedoutcome trackedseparately in performance/HOG_SPARSE_RESULTS_2026-10-22.md.
