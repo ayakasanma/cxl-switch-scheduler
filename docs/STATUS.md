@@ -1,5 +1,23 @@
 # CXL Scheduler status
 
+## Descriptor performance instrumentation —2026-10-22 (latest owner scope)
+
+Owner confirmed descriptor-only/project-owned workloads; gem5 deferred and Algorithm-2 excluded
+from the main matrix. **Do not edit/rebuild the Final report.** This supersedes the v0.1 owner
+choices/closed-loop execution plan below. [Plan v0.2](APPLICATION_EVALUATION_PLAN.md),
+[evidence inventory](performance/EVIDENCE_INVENTORY_2026-10-22.md),
+[new test record](performance/TEST_RECORD_2026-10-22.md).
+
+Archive audit accepts180 primary and44 long/stress jobs, adding0 RTL cycles. Three N4/seed509
+infrastructure pilots pass100k measured cycles each;27 recorder/audit tests plus10 subtests pass.
+New180-run primary replay for missing phase/backlog/occupancy observation is **ACCEPTED:180/180 PASS**
+after raw JUnit/metrics/legacy-equality audit. Total18.3M new measured RTL cycles including pilots;
+1,080 phase-kind rows and10,080 per-source rows,20-run descriptive uncertainty/paired differences.
+All old metric fields except host wall time identical;188 existing manuscript/literature and58
+frozen functional files verified unchanged. No active batch/writer remains for this task.
+No Spec/RTL/model/PPA changes, SSH or new application-performance claim. Existing manuscript
+and literature modifications are preserved independently.
+
 ## Application-performance experiment planning —2026-10-22
 
 [Evaluation plan v0.1](APPLICATION_EVALUATION_PLAN.md) defines paired FCFS/RR/Main descriptor

@@ -526,3 +526,60 @@ Plan formulas, pairing/cohorts, local links and matrix arithmetic checked indepe
 are document checks, not simulation or application validation. Owner choices remaining: A-only
 versus Bclosed-loop scope, actuallegalapplicationtrace/inputset, fixed64Bgoodput/slotutilization
 versus addedCXLwiremodel. No fixed hardware architecture decision was reopened.
+
+## 2026-10-22 — Owner-scoped descriptor performance gaps closed; Final untouched
+
+Owner confirmed descriptor-level RTL/project-owned workloads only; gem5 deferred, Algorithm-2
+supplementary and outside the primary matrix. Latest steering explicitly holds Final edits/builds.
+The old v0.1 application plan is superseded by v0.2; no application/byte/link decision is needed
+for this stage. No new RTL/architecture, reference model, Spec, synthesis profile or PPA change.
+
+[Evidence inventory](performance/EVIDENCE_INVENTORY_2026-10-22.md) records reusable/incomparable
+and missing evidence, failures/incomplete siblings, exact accepted run/source hashes. Actual audit
+verified180 archived primary and44 long/stress raw JUnit jobs; regenerated60 primary trace groups
+match complete summaries/hash. This is0 new RTL cycles. Original Main production3x20M and
+stress30cases are reused, with production9/16 bins versus stress16/16 explicitly separated.
+
+Actual Claude Code2.1.306/plugin0.14.6 invocation of focused
+`/rtl-agent-team:rtl-p5s-func-verify descriptor-performance-phase-gaps`, requested Opus5.5/medium,
+session6f0f88a0-fc44-44b5-b154-cf1ceab97f0a failed exit1 weekly429 before implementation.
+Owner-authorized GPT6.1Sol/high fallback wrote passive recorder/common-TB observer/hand tests;
+Codex reviewed independently. Fallback frozen before full replay; no concurrent source writes.
+Native prompt/settings/stream/stderr/exit, fallback diff/hashes/pilots and parent commands/JUnit
+are preserved in ignored .setup-logs/implementation/descriptor-perf-20261022. No native PASS claim.
+
+Three actual N4seed509 infrastructure pilots100k each pass (M3:20261022T002800Z_277;
+M4:20261022T002816Z_442; M5:20261022T002816Z_445); no milestone-scope inflation. Initial ignored
+launcher path/import failure before simulation retained, repaired before pilots. Parent's first
+pytest launch used nonexistent Ubuntu-24.04, retried installed Ubuntu successfully:27 tests plus
+10 subtests PASS/no skips. Hand fixtures and rejection controls cover cohort/histogram/FIFO-depth,
+partition, legacy mutation, raw-JUnit failure, nonzero exits and incomplete/relaxed acceptance.
+
+Actual full180 replay, primary100k, FCFS/RR10/Main, N4/8/16,seeds509..528:
+M3-primary/20261022T003252Z_406; M4-primary/20261022T003252Z_407;
+M5-primary/20261022T003252Z_404. All180 cocotb cases/fullscope gates PASS, zero failures/errors/skips;
+nine lint configurations and metadata controls pass. Three scopes ran concurrently with -j3,
+--make-jobs2; elapsed FCFS866.94s/RR854.48s/Main1127.81s (not independent serial costs).
+New measured RTL cycles18M+0.3Mpilot=18.3M; reset/drain/model/file audits not added to that count.
+
+Parent replay audit compares every original nested metric except host wall time, validates180
+JUnit/exits, matrix, original trace hashes, phase cycle/ready partitions, histograms/cohorts,
+depth bounds and pooled histograms: PASS. No silent metric drift. New records:1,080 pooled-kind
+rows,10,080 source rows, run-level20-seed mean/sampleSD/t19 95% intervals and paired deltas.
+[Detailed outcome/reproduction](performance/TEST_RECORD_2026-10-22.md),
+[phase audit](performance/phase-audit.json),[source/execution manifest](performance/replay-source-execution.json).
+
+Warmup0/initial3reset excluded; no measurement reset. Same offered/ready traces; actual acceptance
+can differ. Accepted-phase waits include measured accepts fired in C1 ready1 drain; generation-phase
+waits are measurement-accepted subset with censored count/age snapshots. Boundary-held drain-only
+accepts stay excluded, other producer backlog does not drain. Occupancy is pre-edge pin-history
+state, backlog sampled pre-push/post-edge; no full time series/internal hardware probe claimed.
+Idle phases can dispatch carried-over work. Main100k closes no W5M windows, allHigh/FCFS mirror;
+primary is not adaptive fairness evidence. Source shares require offered-demand context.
+Unmeasured continuously-backlogged service gap is a remaining gap, not a starvation bound.
+
+Final acceptance checks:188 pre-existing manuscript/literature files and58 frozen functional
+files hash-identical; protected RTL/refc/specs/syn/sta/docs/ppa diff empty. No Final edit/compile/
+render, SSH, workload download or new PPA result. No active test batch/writer remains for this task.
+FastX wording remains only:「目前帳號可見環境未確認 SPEC 安裝或使用授權。」No new license audit.
+IPC/application slowdown, byte bandwidth/full CXL utilization and gem5 integration remain deferred.

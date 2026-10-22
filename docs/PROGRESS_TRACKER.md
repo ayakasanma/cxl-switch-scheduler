@@ -1,5 +1,21 @@
 # CXL Project progress tracker
 
+## Descriptor performance instrumentation —2026-10-22 (latest owner scope)
+
+Owner-approved descriptor-only/project-owned primary180 matrix replaces the v0.1 closed-loop
+proposal below; gem5 deferred, Algorithm-2 supplementary. Final report is on hold, not edited
+or rebuilt. [Scope v0.2](APPLICATION_EVALUATION_PLAN.md),
+[inventory](performance/EVIDENCE_INVENTORY_2026-10-22.md),
+[test record](performance/TEST_RECORD_2026-10-22.md).
+
+Archive audit180 primary/44 long jobs PASS (0 new RTL cycles); three N4 infrastructure pilots
+PASS (300k measured cycles);27 independent recorder/audit tests and10 subtests PASS.
+Phase-instrumented primary180 replay **ACCEPTED:180/180 PASS**, raw JUnit/exits/fullscope verified.
+18.3M new measured RTL cycles including pilots; all legacy fields except host wall time unchanged.
+Durable CSV:1,080 phase-kind rows/10,080 per-source rows,20-seed run statistics/paired differences.
+Frozen58 functional-source and188 pre-existing manuscript/literature file hashes verified unchanged
+at final acceptance. No active batch, long production/stress/PPA rerun or new architecture decision.
+
 ## Application-performance plan —2026-10-22
 
 [Plan v0.1](APPLICATION_EVALUATION_PLAN.md) prepared for three-policy throughput/latency/fairness

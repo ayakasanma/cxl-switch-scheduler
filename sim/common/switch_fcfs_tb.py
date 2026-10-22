@@ -60,6 +60,7 @@ from cxl_model import FcfsSwitchModel  # noqa: E402
 from input_hold import InputHoldChecker  # noqa: E402
 from tag_response import TagResponder  # noqa: E402
 from traffic_trace import Producers, Trace, make_trace, mean, nearest_rank_p99, tag_of  # noqa: E402
+from primary_phase_metrics import PrimaryPhaseMetrics  # noqa: E402
 
 CLK_PERIOD_NS = 10
 DRIVE_DELAY_NS = 1
@@ -638,6 +639,10 @@ async def run_trace(dut, tb: SwitchFcfsTb, trace: Trace, log_every: int = 0) -> 
     prod = Producers(n)
     base = tb.cycle_no  # TB cycle of trace cycle 0
     meas_end = base + trace.cycles  # first drain cycle
+    phase_metrics = None
+    if trace.profile == "primary":
+        assert not any(trace.reset), "primary phase metrics require the reset-free primary profile"
+        phase_metrics = PrimaryPhaseMetrics(trace.phases, n, trace.cycles, tb.depth)
     waits_meas: List[int] = []  # accepted in measurement, fired in measurement
     waits_drain: List[int] = []  # accepted in measurement, fired in drain (drain-completed)
     waits_drain_only: List[int] = []  # accepted in drain (boundary hold), fired in drain
@@ -652,6 +657,8 @@ async def run_trace(dut, tb: SwitchFcfsTb, trace: Trace, log_every: int = 0) -> 
 
     def on_fire(src: int, e: SbEntry, cycle: int) -> None:
         w = cycle - e.accept_cycle
+        if phase_metrics is not None and cycle >= meas_end and e.accept_cycle < meas_end:
+            phase_metrics.drain_fire(cycle - base, src, tag_of(e.desc))
         if cycle < meas_end:
             fires_meas[src] += 1
             waits_meas.append(w)
@@ -679,6 +686,12 @@ async def run_trace(dut, tb: SwitchFcfsTb, trace: Trace, log_every: int = 0) -> 
             rst_n=0 if trace.reset[k] else 1,
             meta={h: g for h, (g, _d) in offers.items()},
         )
+        if phase_metrics is not None:
+            phase_metrics.observe(
+                k, [(h, tag_of(d)) for h, d in trace.gen[k]],
+                [(h, tag_of(o.in_desc[h])) for h in range(n) if (o.push >> h) & 1],
+                (o.out_source, tag_of(o.out_desc)) if o.fire else None, o.out_valid, o.out_ready,
+            )
         for h in range(n):
             if (o.push >> h) & 1:
                 rec = prod.accept(h, k)
@@ -689,6 +702,8 @@ async def run_trace(dut, tb: SwitchFcfsTb, trace: Trace, log_every: int = 0) -> 
             dut._log.info("trace cycle %d/%d: fires=%d pushes=%d backlog=%d", k + 1, trace.cycles,
                           tb.cov.fires, tb.cov.pushes, prod.backlog())  # fmt: skip
     assert tb.cycle_no == meas_end
+    if phase_metrics is not None:
+        phase_metrics.freeze()
     outstanding_at_meas_end = tb.outstanding()
     resp_at_meas_end = len(tb.resp.outstanding)
     backlog = prod.backlog()
@@ -739,7 +754,7 @@ async def run_trace(dut, tb: SwitchFcfsTb, trace: Trace, log_every: int = 0) -> 
     assert prod.backlog() == backlog - pushes_d == unoffered_at_boundary
     assert tb.resp.issued == tb.resp.completed == fires_m + sum(fires_drain) + pushes_d
     completed = waits_meas + waits_drain  # measured-accept population only (no drain-only accepts)
-    return {
+    result = {
         "trace": trace.summary(),
         "phases": {
             "initial_reset_cycles_not_measured": 3,
@@ -815,6 +830,9 @@ async def run_trace(dut, tb: SwitchFcfsTb, trace: Trace, log_every: int = 0) -> 
         "coverage_measurement": cov_meas,
         "coverage_total": tb.cov.as_dict(),
     }
+    if phase_metrics is not None:
+        result["primary_phase_metrics"] = phase_metrics.result(result)
+    return result
 
 
 def write_json(name: str, data: dict) -> Path:
