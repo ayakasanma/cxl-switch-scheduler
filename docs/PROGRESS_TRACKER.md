@@ -1,12 +1,16 @@
 # CXL Project progress tracker
 
-## Controlled performance follow-up —2026-10-22 (in progress)
+## Controlled performance follow-up —2026-10-22 (accepted)
 
 [Owner-approved follow-up](performance/FOLLOWUP_PLAN_2026-10-22.md) supplements the accepted
 primary180 with trained N4 contention,36 fixed controls,3 finite batches and per-source/gap
 instrumentation. Frozen pilot21 RTL/43 unit cases PASS; parent73 tests/16 subtests PASS.
-Full controls36/36 and finite3/3 runner PASS/exit0; three trained10M-warmup runs RUNNING,
-aggregate independent raw evidence acceptance pending. Actual native Opus5.5/medium
+Full controls36/36, finite3/3, trained3/3 **ACCEPTED PASS**, outer exits0 and independent raw
+audit42runs/14tracegroups PASS. Actual35,376,594 nonreset RTL cycles; no active scope/writer.
+Trained equal-demand Main serviceJain~0.75 (singleLow source50.001%) versusFCFS/RR~1;
+same throughput0.99999, complete eligible-ready gap max4/31/13. Record all observations in
+[accepted follow-up](performance/FOLLOWUP_RESULTS_2026-10-22.md), no claim of universal fairness.
+Actual native Opus5.5/medium
 weekly429/exit1 triggers authorized Sol/high fallback; one source writer, Codex independent review.
 Final remains unedited/unbuilt; no RTL/model/Spec/PPA modification or external workload scope change.
 

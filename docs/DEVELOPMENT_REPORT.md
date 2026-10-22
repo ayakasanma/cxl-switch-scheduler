@@ -626,3 +626,53 @@ time skip. After10M warmup expectedLow/H/H/H then persistent equal offered deman
 This is a deliberate finite classification-state transient, not a full-window response to changed
 load or evidence of general fairness. Expensive seed509 mechanism study only; controls3seeds,
 no primary20-seed t19 interval reused. Fullresult acceptance and finalreport adoption stillpending.
+
+## 2026-10-22 — Controlled follow-up accepted:42actual RTL runs, class-quota limitation observed
+
+Source tooling checkpoint662c0e547d392cf37c5a03d7156c7f81db6b43a4; full scopes started at dirty
+fe728d0 before checkpoint commit. Runtime97filemanifest retained:93exactGitblob byte matches,
+4CRLF/LF-only matches (two parentauditscripts and two existingSpecfiles), all functional content
+reconciles to662c0e5. Final independent audit PASS42formalruns/14matched intendedtracegroups,
+actualrawJUnit/strictbuildexits/scope/length/params/histogram/cohort/snapshot/conservation checks.
+All three captured outer exits0. No oracle-only export or JSONaudit counted as RTL cycles.
+
+Run IDs: DF-controls20261022T012724Z_281 (36/36), DF-finite20261022T012724Z_283 (3/3),
+DF-trained20261022T012724Z_287 (3/3). Full trained outerelapsed2471.797s, about41minutes;
+controls397.469s, finite20.110s, scopes concurrent. Every trained policy really ran10M warmup,
+100kmeasurement andcompleteproducer/FIFO/responsedrain. Actualformalnonresetcycles35,376,594:
+warmup30,360,000;measurement3,903,072;drain/response1,113,522;126initialresetcyclesexcluded.
+Selectedfinal21casepilot46,167nonresetcycles separate; historicalrepeatedpilots not newseeds.
+Parent73tests/16subtests PASS and9actual-evidencemutations correctlyrejected (noadditionalRTL).
+
+[Detailed accepted results](performance/FOLLOWUP_RESULTS_2026-10-22.md) and durablefollowup-*.CSV/
+JSON recordsource/runtimehashes,42rawmetricpaths/digests,per-sourcecohorts/gaps,three-seedSD/min/
+maxandrawexecution. Rawhistograms/reportsremainignoredartifacts, no largegeneratedlogs inGit.
+
+Main actualclosingclassesB_H/H/H/H thenL/H/H/H fromtwoW5Mwindows; source0DOWN,otherKEEP,
+closingB/Sexactcounterchecked,nextcyclepinschecked. No preload/time skip/reducedW productionlabel.
+During100kmeasurement every source generates100krequests and is FIFO-nonempty/ready99,999cycles.
+Allthreepolicies throughput0.99999, zeroavoidablebubbles. Main source0Low receives50.001%fires,
+threeHighsources~16.667%each, versus~25%each FCFS/RR. Jainofequal-demand descriptorservice
+Main0.7499925 versusFCFS/RR0.9999999997; do not call this an applicationfairness result.
+Completeobservedeligible-readygapmaxFCFS4/RR31/Main13, withright/leftcensoredgaps separate.
+
+This directlyexposes an approvedreconstruction limitation: classvisits10/10 allocateperclass,
+sooneLowhost competes forhalf ofoutput whilethreeHighhostssharetheotherhalf. Higherclasslabel
+alone doesnotimplymoreper-hostservice. Observedsourceinequality is notsilentlyfixed asRTLbug;
+changing quotas/dispatch wouldneednewarchitectureapproval. NouniversalFAIbenefit claimed.
+Mainmeasurementgenerationcohortmeanwaittofire:source0~49,996cycles,others~183,335–183,337,
+comparedtoFCFS~150,000each. Allpolicywholecohortmean150,001; pooledP99FCFS/RR297,001,
+Main297,334. AcceptedmeasurementcohortwaitP99FCFS63/RR75/Main97; populationslabelled.
+
+Fixedcontrols3seedmeans demonstratecapacity/producerqueueing:FCFS ready1load1.2 fires1/cycle,
+measurement-generationcohort meanG2A11,989.813+A2F62.866=G2F12,052.679,endingproducerpending
+21,977mean;finite-windowoverload,notstationarydelay. Belowcapacitycohortsendingproducerpending0.
+Finite4096generatedallcompleted foreachpolicy:globalG2Fmean2234.666748,P994415,max4469cycles;
+per-sourcewaitsdiffer. Fixedcompletion/generationtimesumidentity explainsidenticalglobalmean,
+notuniversalP99equality. Everyrequestcompletedonlyunderdocumentedfinitegeneration/drainpolicy.
+
+Limitations:trainedmeasurement shorterthanthirdW,oneexpensiveseed,N4only,nochanged-loadlater
+reclassification/recovery,source-placementinvariance,applicationIPC/slowdown/DRAMbandwidth/full
+CXLutilization orWCET/starvationproof. FurtherN8/16/trainedpower/gem5/Algorithm-2matrixdeferred.
+Finalchecks188dirtyFinal/litfiles,52protectedfiles,97frozenruntimefilesallunchanged. NoFinal
+edit/build/render,SSH,Spec/RTL/model/PPAchange. Alltaskscopes/writersfinished; no activejobremains.

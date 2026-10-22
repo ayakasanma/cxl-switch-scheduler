@@ -1,6 +1,8 @@
 # Owner-approved performance follow-up —2026-10-22
 
-Status: implementation/verification pending; this document is not a test result.
+Status: implemented and accepted;42/42 formal RTL runs PASS with independent raw-evidence audit.
+This document retains the design/measurement plan; [actual results](FOLLOWUP_RESULTS_2026-10-22.md)
+record run IDs, hashes, limitations and observed service redistribution.
 Owner accepted the independent review recommendations. Final report remains on hold: no edits,
 builds or renders, including the separately identified policy-subtree transcription error.
 Use only existing project RTL, models, WSL tools and self-authored descriptor traffic. No SSH,

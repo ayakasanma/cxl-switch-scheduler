@@ -1,15 +1,20 @@
 # CXL Scheduler status
 
-## Controlled performance follow-up —2026-10-22 (in progress)
+## Controlled performance follow-up —2026-10-22 (accepted)
 
 Owner authorized the review's four complementary tests. [Follow-up plan](performance/FOLLOWUP_PLAN_2026-10-22.md):
 N4 true-W5M trained competition, fixed-load controls, finite complete batch, per-source latency
-and ready-opportunity service gaps. **FORMAL EXECUTION IN PROGRESS**: controls36/36 and finite3/3
-runner PASS/exit0; trained three real10M-warmup runs active, aggregate independent acceptance pending.
+and ready-opportunity service gaps. **ACCEPTED:42/42 formal RTL runs PASS**, all three outer exits0;
+raw JUnit/trace/cohort/histogram audit PASS,14 matched intended trace groups,35,376,594 actual
+nonreset cycles (warmup30,360,000;measurement3,903,072;drain1,113,522). No active scope/writer.
 Final frozen pilot21 RTL cases/43 unit tests INFRA_SMOKE_PASS; parent73 tests/16 subtests PASS.
 Native Opus5.5/medium was actually invoked;195s/exit1 weekly429 before code changes. Owner-authorized
 GPT6.1Sol/high fallback implements isolated verification tooling; Codex independently reviews.
 No RTL/model/Spec/PPA or Final-report changes, no SSH, gem5 or Algorithm-2 expansion.
+[Detailed accepted result](performance/FOLLOWUP_RESULTS_2026-10-22.md): trained throughput0.99999
+for all policies; Main source0Low share50.001% versus~25% FCFS/RR, source-service Jain~0.75
+versus~1 under equal persistent demand. Complete eligible-ready gap max FCFS4/RR31/Main13.
+This is the approved class-quota reconstruction's observed tradeoff, not a general fairness benefit.
 
 ## Descriptor performance instrumentation —2026-10-22 (latest owner scope)
 

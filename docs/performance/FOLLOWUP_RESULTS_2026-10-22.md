@@ -1,8 +1,7 @@
 # Controlled N4 descriptor performance follow-up —2026-10-22
 
-Status: **FORMAL TRAINED RUNS IN PROGRESS; no aggregate acceptance yet.** Controls36/36 and
-finite3/3 have actual runner PASS/exit0; independent final audit waits for the three trained cases.
-The owner approved the
+Status: **ACCEPTED:42/42 formal RTL runs PASS**, all three scope exits0 and independent
+raw-evidence audit PASS. The owner approved the
 review recommendations; [scope and measurement plan](FOLLOWUP_PLAN_2026-10-22.md).
 Final report, its existing dirty manuscript/literature edits and PDF remain untouched/unbuilt.
 
@@ -110,6 +109,11 @@ Partial PASS records are not an accepted aggregate. Full scope requires actual s
 unit/lint/simulation/JUnit, exact cases/params, regenerated intended trace hashes, whole-population
 completion and unchanged source manifests. No failed/skipped/incomplete scope is waived.
 
+The trained performance case has **two** full real W5M windows, just enough for Main's two-window
+hysteresis, followed by100k observation; it does not replace the existing M5-production20M/four-window
+correctness evidence or claim another full-window response after contention changes. Its quiet
+training closings also do not replace earlier closing-fire/held-grant boundary tests.
+
 ## Reproduction
 
 ```sh
@@ -123,3 +127,107 @@ python scripts/audit_descriptor_followup.py --runs CONTROLS_RUN_ID FINITE_RUN_ID
 Keep raw histograms/JUnit/logs/versions/configurations in each artifact run. No old primary run
 is overwritten or rerun for this task. No SSH, synthesis/STA/power rerun, external workload,
 Algorithm-2 expansion, application/gem5 work or Final-report update is performed.
+
+
+## Accepted formal outcome
+
+**42/42 actual cocotb runs PASS**, no failures/errors/skips; all strict lint/unit/build/simulation
+and exact scope gates pass, all three captured outer exits0. Independent final raw JUnit/metrics
+audit accepts36 controls,3 finite and3 trained runs,14 matching intended trace groups.
+This is42 formal RTL runs, not a count of repeated unit invocations or reference calculations.
+
+Actual formal nonreset RTL cycles **35,376,594**: warmup30,360,000, measurement3,903,072, drain/response completion1,113,522. Initial126 reset cycles excluded. Selected final infrastructure pilot21 cases adds46,167 nonreset cycles separately; earlier retained pilot repeats are not extra independent samples.
+
+
+Durable evidence: [independent audit](followup-audit.json),[run/cycle index](followup-runs.csv),
+[phase counters](followup-phases.csv),[full per-source/cohort/gap table](followup-per_source.csv),
+[pooled per-run latency](followup-run-latencies.csv),[three-seed controls](followup-controls-summary.csv),
+[trained mechanism](followup-trained-mechanism.csv),[trained sources](followup-trained-sources.csv),
+[source/execution/protection manifest](followup-source-execution.json). Raw exact histograms,
+commands, tool versions, parameters, partial checkpoints and JUnit remain in the linked artifact runs.
+
+### Fixed controls: capacity and producer queueing
+
+Below are arithmetic means of three **FCFS run values**, each run pooling requests within its
+measurement-generation cohort before computing latency. RR/Main are separately retained in CSV;
+similar rounded aggregate values must not erase policy-specific tail/source data. SD/min/max
+are in the control summary, no20-seed t interval or application-population inference.
+All three latency columns use the same complete generation cohort, including later drain.
+
+| Offered / sink | Fires/cycle | Gen→accept mean | Accept→fire mean | Gen→fire mean | Producer pending at measurement end |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0.30 /ready1 | 0.30092 | 0.000 | 1.160 | 1.160 | 0.000 |
+| 0.90 /ready1 | 0.89678 | 0.000 | 4.210 | 4.210 | 0.000 |
+| 1.20 /ready1 | 1.00000 | 11989.813 | 62.866 | 12052.679 | 21977.000 |
+| 0.60 /periodicready0.75 | 0.60134 | 0.000 | 3.465 | 3.465 | 0.000 |
+
+Low offered load limits achieved throughput. In overload, the output reaches1fire/cycle while
+producer waiting grows far beyond FIFO waiting. These are finite-window overload/completion
+statistics, not stationary response times. No eligible-ready output bubble occurs in any scope.
+The periodic-sink control also distinguishes waiting units: for FCFS/seed509/source0, the largest
+complete inter-service gap is16 wall cycles versus12 eligible ready opportunities. The two maxima
+are statistics over their respective paired sample coordinates; sink stalls are not extra arbitration
+opportunities. Full initial/inter-service/left-/right-censored distributions remain in raw evidence.
+
+### Finite batch: same generated work, different recipients of waiting
+
+| Policy | Completed generated requests | Gen→fire mean (cycles) | P99 (cycles) | Observed max (cycles) |
+| --- | ---: | ---: | ---: | ---: |
+| FCFS | 4096 | 2234.666748 | 4415 | 4469 |
+| RR | 4096 | 2234.666748 | 4415 | 4469 |
+| FAI_MAIN | 4096 | 2234.666748 | 4415 | 4469 |
+
+Global values happen to match here; per-source latencies differ (see raw/source tables). For
+fixed completed work, mean generation→fire equals(sum fire times−sum generation times)/count.
+Identical aggregate dispatch times and generated timestamps therefore fix that mean even when
+the policy changes which request fires. This identity is not a proof that P99/per-source results
+must match in arbitrary workloads. Observed maxima are not WCET.
+
+### Trained contention: class allocation versus per-source equality
+
+Main actually closes two W5M windows with source0 DOWN and others KEEP, producing B_H/H/H/H
+then L/H/H/H; next-cycle class pins are checked. Training counts/S and exact closing cycles are
+in raw records. No preload, time skip or reduced production W is used. Measurement generates
+100k descriptors **per source**, ready1. Every source is FIFO-nonempty/ready on99,999 of100k
+cycles; Main also verifies both classes eligible on every post-fill cycle and complete10-fire visits.
+
+| Policy | Fires/cycle | Source0 service share | Jain of equal-demand service | Largest complete eligible-ready gap |
+| --- | ---: | ---: | ---: | ---: |
+| FCFS | 0.99999 | 25.000% | 1.000000 | 4 |
+| RR | 0.99999 | 24.999% | 1.000000 | 31 |
+| FAI_MAIN | 0.99999 | 50.001% | 0.749992 | 13 |
+
+Jain=(sum service counts)^2/(4 sum squared counts) is computed **only for this equal-demand,
+jointly eligible source comparison**, not for unequal training demand or old primary phases.
+It describes source service equality; it is not application slowdown fairness or the owner's
+universal desired objective. No uncertainty interval is claimed for one trained seed.
+
+| Policy / source | Effective class | Service share | Complete generation-cohort mean wait to fire | P99 | Observed max | Complete ready gap max |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| FCFS /0 | not_applicable | 25.000% | 149999.500 | 296998 | 299998 | 4 |
+| FCFS /1 | not_applicable | 25.000% | 150000.500 | 296999 | 299999 | 4 |
+| FCFS /2 | not_applicable | 25.000% | 150001.500 | 297000 | 300000 | 4 |
+| FCFS /3 | not_applicable | 24.999% | 150002.500 | 297001 | 300001 | 4 |
+| RR /0 | not_applicable | 24.999% | 150016.000 | 297001 | 300001 | 31 |
+| RR /1 | not_applicable | 25.000% | 149986.000 | 296971 | 299971 | 31 |
+| RR /2 | not_applicable | 25.000% | 149996.000 | 296981 | 299981 | 31 |
+| RR /3 | not_applicable | 25.000% | 150006.000 | 296991 | 299991 | 31 |
+| FAI_MAIN /0 | Low | 50.001% | 49996.000 | 98991 | 99991 | 11 |
+| FAI_MAIN /1 | High | 16.667% | 183334.667 | 297999 | 299999 | 13 |
+| FAI_MAIN /2 | High | 16.666% | 183336.000 | 298000 | 300000 | 13 |
+| FAI_MAIN /3 | High | 16.666% | 183337.333 | 298001 | 300001 | 13 |
+
+The approved10/10 single-output reconstruction apportions visits **per class**. With one source
+in Low and three in High, similar class totals need not give equal source shares. This mechanism
+can redistribute waiting without improving total throughput; no fairness benefit is assumed or
+fabricated. Any changed quota/priority rule would be a new architectural decision, not a test fix.
+Full/censored service gaps stay distinct in CSV; largest complete observed gap is no starvation proof.
+
+The measurement is a deliberately changed-load finite transient, shorter than another W5M window.
+It establishes trained-state behavior, not later reclassification/recovery, stable long-term fairness,
+source-placement invariance or multi-seed application performance. Further N8/16/adaptation sweeps
+and trained activity power are deferred. Existing approved architecture and accepted PPA remain intact.
+
+Final protection:188 existing dirty manuscript/literature files,52 protected files and97 frozen
+runtime-source files unchanged. No active scope/writer remains for this task. Final report is
+not edited/built/rendered; no SSH, new PPA, external workload, gem5 or Algorithm-2 expansion.
