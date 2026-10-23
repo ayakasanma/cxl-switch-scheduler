@@ -1,5 +1,21 @@
 # CXL Project progress tracker
 
+## Main-SQ conditional optimization —2026-10-23
+
+- PASS: independent original15run/PPA audit, native Opus5.5medium passive recorder,
+  W256pilot3RTL/32units/3strictlint, exact metrics and per-request trace reconstruction.
+- PASS: W5Mseed509 FCFS/RR10/Main replayMSQ-main/20261023T083405Z_1850, outerexit0,
+  exact old stable metrics and full real10M training each. Pilot plus production sixRTL/
+  31,962,468 nonresetcycles;32 distinct native unit cases repeated across scopes.
+- FAIL: proposed persistent SQ benefit gate. Actual Main burstP99=24; offline fixed-slot
+  SQ1=24/SQ2=25, maxima34vs31 and source2 regressions. Shared class-quota delay observed.
+- NOT_RUN: SQ RTL/reference model/regression/Formality/PPA and five-policy matrix, stopped
+  at the owner's conditional gate. HQ/AGE remain separate unapproved future designs.
+- Preserved: accepted Main/Spec/results,264earlier rawmetrics and existing Final files.
+
+[Task evidence](experiments/main-sq/README.md) distinguishes actual RTL traces from offline
+fixed-slot source-rotation design screens. No Final rewrite or FastX job this task.
+
 ## Heavy-host/sparse-host comparison —2026-10-22 (ACCEPTED15/15)
 
 Full N4 productionW5M15 matrix completed/outerexit0; raw strict JUnit/exits/cohort/trace/source

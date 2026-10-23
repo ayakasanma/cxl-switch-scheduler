@@ -1,5 +1,22 @@
 # CXL Scheduler status
 
+## Main-SQ extension diagnosis —2026-10-23 (COMPLETE; conditional stop)
+
+Experimental branch `experiment/main-sq`, branch pointbb7f407. Original15 heavy/sparse
+results/PPA independently re-audited PASS; frozen Spec and accepted Main remain unchanged.
+Native Opus5.5/medium RTL Agent Team testbench-dev implemented passive tracing; W256
+pilot20261023T082655Z_633 passes3strictlint/32units/3RTL and exact oldmetrics/trace joins.
+First workflow's internal safeguard and two repaired recorder-unit failures are retained.
+Real W5M seed509 three-policy replay `MSQ-main/20261023T083405Z_1850` completed from
+3e457cc, outerexit0/2825.623s, full10M training per job. All lint/32units/3RTL/JUnit and
+independent trace audit PASS; every nonvolatile metric equals the old seed509. Pilot plus
+production: six actual RTL runs/31,962,468 nonreset cycles. High quota exhaustion with
+pending High work is directly observed. Offline fixed-slot SQ1/SQ2 P99=24/25 vs Main24,
+max34 vs31, with source2 regressions: benefit gate FAIL. SQ RTL/model/five-policy matrix/
+Formality/PPA remain NOT_RUN by the approved conditional stop. Main-HQ/Main-AGE require
+a separate design decision. Final518protectedfiles and264earlier rawmetrics unchanged;
+no Final edit/build/render or FastX job. [Evidence and recommendation](experiments/main-sq/README.md).
+
 ## Heavy-host/sparse-host experiment —2026-10-22 (ACCEPTED15/15)
 
 **15/15 production RTL simulations PASS**, all actual outer/build/sim exits0, raw JUnit and

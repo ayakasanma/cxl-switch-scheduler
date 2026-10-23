@@ -3,7 +3,7 @@
 ## Material Passport
 
 - Origin: owner Main-SQ task; Codex independent audit, 2026-10-23 (Asia/Taipei).
-- Verification status: archive audit **PASS**; tag-linked actual-RTL replay **NOT_RUN** yet.
+- Verification status: archive audit and tag-linked actual-RTL replay **PASS**; persistent SQ1/SQ2 benefit gate **FAIL**.
 - Baseline branch point: `bb7f407623812c1866bafe2352a0433ffad263c8`.
 - No accepted architecture, RTL, old measurements or Final manuscript is changed by this audit.
 
@@ -64,7 +64,7 @@ opportunities can remain identical while individual waiting times are redistribu
 High service is not automatically harmful: older requests may appropriately precede a new
 burst. Lower pooled P99, per-source exceptions and max waiting must all be inspected.
 
-**Decision gate remains open.** No SQ RTL/model implementation is authorized by an aggregate
+**Historical pre-replay gate: open.** No SQ RTL/model implementation was justified by an aggregate
 P99 explanation alone. The representative replay targets seed509 (Main24/RR17), with
 seed512 (both17) available as a no-regression control if required by the diagnosis.
 
@@ -72,7 +72,8 @@ seed512 (both17) available as a no-regression control if required by the diagnos
 
 Frozen Spec v1.0 is `1af80967bbc2fb83224f4725c4fb450889e69c62`. Primary mapped RTL source is
 `759f86b24f13ed5984c19034eeeea2ca43b0e971`, functional comparator `d82f1b54ca54af2344ad07d914680547003f526f`.
-October22 simulations use the later Algorithm2-capable Main source `c8e7ea8c…`, connected to
+October22 simulations use the later Algorithm2-capable Main source
+`c8e7ea8c0e4530572b3abf5b14ea9958e24f1789`, connected to
 those primary Main netlists by the recorded N4/8/16 current-Main bridge equivalence proofs.
 The two RTL snapshots are **not byte-identical**.
 
@@ -119,4 +120,66 @@ changes23→24/25 and max30→33, for each of three initial High pointers. Laten
 equal, as required by the fixed-slot invariant. This is **offline diagnostic analysis,
 not SQ RTL execution**, and cannot decide the production gate by itself. Its hand-derived
 simultaneous-generation, exact percentile and corruption controls pass3 tests/8 subtests.
-The next required checkpoint is exact W5M seed509 RTL reproduction and its tag-level analysis.
+The following production result supersedes that pending checkpoint. The independent controls
+were subsequently expanded to6 tests/14 subtests, all PASS.
+
+## Production reproduction and decision gate — COMPLETE
+
+`MSQ-main/20261023T083405Z_1850` completed UTC09:21:11.092159, actual outer exit0,
+2825.623s. All three real RTL cases, three strict lint configurations,32 unit cases and
+the scope gate pass. Every nonvolatile metric matches the accepted seed509 exactly.
+Each run executes10,444,417 nonreset cycles, including two actual W5M windows; total
+31,333,251 cycles. Pilot plus production is31,962,468 actual cycles, six RTL cases.
+Audits/screens are zero additional RTL cycles. The32 native unit cases repeat across
+scopes; they are not64 distinct tests.
+
+Independent reconstruction of103,424 consecutive B-plus-guard rows/policy matches all
+2,400 sparse request joins and all three stage histograms. Main's2,400 High selections
+also match an independent oldest-accepted-head positive control. Two independent Codex
+reviewers recomputed the production statistics/joins; one separately recomputed the SQ
+screen schedules. Their verdict agrees with the parent audit.
+
+| Hypothesis | Final assessment for this trained B workload |
+| --- | --- |
+| H1 shared High quota | **SUPPORTED directly.** Seven High visits expire at10 while High work remains. Visits are286×8,7×10,7×6 fires. Empty visits discard600 credits; borrowing preserves capacity. |
+| H2 within-class concentration | **Present but not an effective SQ remedy here.** A source can receive up to6 consecutive High fires while multiple heads exist. All grants obey accepted-age FCFS. Fixed-slot SQ fails to improve pooled P99 and worsens source2/max waiting. The key example already alternates two sources. |
+| H3 slow classification | **Not the trained B difference.** L/H/H/H is fixed throughout B; two-window adaptation remains a separately verified cold-start limitation. |
+| H4 sparse admission backpressure | **REJECTED in this cohort.** No sparse full events; exact G2A distribution100 at each0…7/source under every policy. Matched tags have identical generation and acceptance cycles. |
+
+### Actual tail request
+
+Source2/tag10410514 is generated at10171350 and accepted at10171357 under all policies.
+Main serves ten High transfers at10171357–10171366, alternating **2,1,2,1,…**. Six High
+requests remain, but its class quota expires; Low receives10171367–10171376. The target
+fires at10171381: G2F31, versus RR10's22 and FCFS's37 for this exact tag. This is a
+specific shared-class-capacity delay even with alternating in-class sources.
+
+Main's26 requests at or above its P99 threshold24 accumulate148 serialization,
+132 same-source predecessor-fire,262 Low-service-wait and129 other-High-service-wait
+request-cycles, plus26 own-fire cycles =697. These are overlapping **request-wait
+exposures**, not697 distinct output cycles or a causal percentage of runtime. Including
+ties means the tail can contain more than exactly1% of requests. High/Low waiting while
+behind a same-source predecessor is included; counting only head waiting would miss it.
+
+### Gate result
+
+| Endpoint | Main actual RTL | SQ1 offline screen | SQ2 offline screen |
+| --- | ---: | ---: | ---: |
+| Pooled G2F P99 |24|24|25|
+| Mean G2F |9.415|9.415|9.415|
+| Observed maximum |31|34|34|
+| Source1 P99 |26|26|26|
+| Source2 P99 |21|28|29|
+| Source3 P99 |18|18|17|
+
+All three starting pointers give the same screen result; these are sensitivity settings,
+not extra replications. Equal means follow the fixed-slot invariant. SQ2's source3 gain
+does not hide its source2 regression. **The prespecified trained-burst benefit gate fails.**
+Do not incur candidate RTL/PPA work for these persistent SQ1/SQ2 rules. This decision is
+limited to the diagnosed objective/representative seed; it does not reject every refill
+rule, cold-state use case or workload. Keep the accepted Main unchanged. A bounded class
+quota study is a narrower future hypothesis; Main-HQ/Main-AGE remain unimplemented.
+
+Raw joins/slot evidence, counts and hashes are available in [the production audit](data/production_audit.json)
+and [portable raw bundle](production-replay-seed509.tar.gz). See the [performance comparison](PERFORMANCE_COMPARISON.md)
+for the measured/offline boundary and the [recommendation](RECOMMENDATION.md).

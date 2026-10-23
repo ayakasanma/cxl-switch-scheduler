@@ -850,3 +850,86 @@ sourcesarefrozenandprovenancedas906ac86plusnewfilebytehashesreconciledto70bc600,
 clean906ac86. Prior264rawmetricsand348protectedfiles(including188dirtyFinal)rehashedunchanged.
 NoFinaledit/build/render,SSH/newdependency/RTL/refc/Spec/PPA/gem5/Algorithm2changes. Allfullrun
 processesandimplementationwriterhavefinished;onlydocumentationandfinalGitcheckpointremain.
+
+## 2026-10-23 — Main-SQ diagnosis complete; conditional implementation gate fails
+
+Branch experiment/main-sq starts from bb7f407623812c1866bafe2352a0433ffad263c8 in the same
+checkout. Owner made source-sub-quota implementation conditional on an actual diagnosed
+benefit; accepted Main/Spec/PPA and the existing Final manuscript must remain unchanged.
+All original15 HS-main records/five matched groups were independently re-audited PASS,
+with156,657,531 historical nonreset cycles rechecked, zero newly simulated by that audit.
+Five-run mean G2F P99: singles FCFS18.2/RR11/Main10; bursts33.8/17.2/20.8. Mean paired
+Main-vs-FCFS reductions45.0292%/38.6401%; Main worse thanRR on burst tail in4/5 seeds,1tie.
+
+Actual native Claude2.1.306/plugin0.14.6 Opus5.5/medium focused workflow session
+9f4e4095-5ccb-4e8c-ba98-7769a01f1c44 returned outer0/140.459s but internal safeguard stopped
+before implementation. Smaller installed rtl-agent-team:testbench-dev session
+9ab3c007-4b1b-4a3d-b32b-526bdc477b88 returned0/713.204s and wrote four new passive files:
+sim/performance/main_sq_diagnosis.py, test_main_sq_diagnosis.py, tests/test_main_sq_diagnosis.py,
+and scripts/run_main_sq_diagnosis.py. No fallback. Existing traffic coroutine/TBs/models/RTL
+were not changed. Wrapper records observed pins/contexts without changing scheduling.
+Stale six-entry plugin RTL-modified hook list is retained, not evidence of new RTL edits.
+
+Two initial recorder unit failures (4fail/2pass then1fail/5pass) were repaired before the
+actual RTL pilot: count-after-deletion, fixture age expectation, first-row generation and
+fixture depth. Raw returned failures remain in native stream and extracted tool output;
+complete standalone pytest logs were not captured for those first two attempts. No failed
+RTL simulation is omitted. MSQ-pilot/20261023T082655Z_633 outer0/92.4s: strict lint3,
+32unit cases (6new+26existing),3actualRTL PASS. W256 is infrastructure/sensitivity only.
+All stable metrics exactly match the accepted HS-pilot;629,217 real nonreset cycles.
+
+Source frozen f479a9f; plot-only deterministic fix3e457ccdfcdf0cbc2b2e9f380895b1c7d7b62e05.
+MSQ-main/20261023T083405Z_1850 ran UTC08:34:05.525004–09:21:11.092159, outerexit0,
+2825.623s, jobs3/buildjobs2. Verilator5.052/cocotb2.1.0/Python3.12.3 WSL; strict lint3,
+32units/3RTL/JUnit/scope PASS, no failures/errors/skips. W5M/N4/seed509/FCFS/RR10/Main;
+each trains10M real cycles, no preload/time skip. Every nonvolatile metric equals original
+seed509; only active_wall_s,total_wall_s,peak_rss_kib are excluded. Before/after/current110
+runtime hashes match. Production31,333,251 cycles; pilot+production31,962,468 actual
+nonreset cycles =30,001,536 training+1,214,400 measurement+12,288 guards+734,244 drain.
+Six actualRTL cases, one seed/twoW settings; repeated32units are not64 distinct tests.
+
+Codex independently reconstructs every103,424-row B+guard trace/policy and all2,400 sparse
+requests (800/source), all stage histograms/nearest ranks/cohort completion and paired tags.
+All Main2,400 High grants match oldest accepted head; actual stable L/H/H/H throughout B.
+Production G2F mean/P99/max: FCFS23.337917/34/38, RR9.273333/17/24, Main9.415/24/31.
+All G2A mean3.5/P99=7, exact100 at each0..7/source, sparsefull0: batch serialization,
+not FIFO blockage. Main beats FCFS on2400tags; vsRR31faster/2315ties/54slower. Throughput
+and eligible-ready utilization1 in measured A/B; zero bubbles/stalls. Heavy service is
+heavy fires/all measured fires (~97.66%), not demand satisfaction or equal-share fairness.
+
+Diagnosis H1 directly supported:7 High expiries leave pending High, visits286x8+7x10+7x6,
+unused credits600. H2 concentration exists (max6 same-source High grants with competition),
+but the key tail already alternates2,1: ten High fires10171357..10171366 leave6 requests;
+Low then10171367..10171376. Source2/tag10410514 g10171350/a10171357/f10171381, latency31
+versusRR22/FCFS37. H3 explains cold adaptation, not fixed-class trained-B difference.
+H4 full-FIFO delay rejected for sparse cohorts. Main tail>=P99 includes26ties; exposure
+sum148serialization+132predecessor+262Low+129otherHigh+26ownfire=697 request-cycles,
+not disjoint scheduler cycles or causal runtime percentages.
+
+Offline SQ screen holds observed admissions/classes/High slots fixed, rotates subquota1/2,
+preserves partial usage across Low, and rejects FIFO/slot inconsistency. All three starting
+pointers agree: Main/SQ1/SQ2 P99=24/24/25, max31/34/34, source2P99=21/28/29. Means all9.415
+by fixed-slot identity, not independent performance evidence. W256 also worsens23->24/25.
+FAIL proposed persistent SQ benefit gate; do not implement for this diagnosed objective.
+Not a universal rejection of every SQ/refill rule/workload. Main unchanged; all candidate
+RTL/model/five-policy matrix/Formality/PPA/power NOT_RUN by conditional stop. Main-HQ is
+a plausible class-capacity hypothesis requiring separate owner design decision/Low-service
+safeguards, not measured benefit. Main-AGE lacks direct current justification. No SSH.
+
+Three read-only Codex reviewers cover passive recorder, full production reconstruction,
+and independently recomputed SQ schedules; agree with stop. Parent analysis6tests/14subtests
+PASS. New scientific plots distinguish actual versus offline, external legends and cycles.
+Curated raw bundle22files/2,192,355bytes SHA256
+e2e75552d02885568eb05b7a6503b4e980c546922807759b5de9b2afbf7bea66 contains raw results/traces,
+JUnit, source manifests, accepted reference metrics and portable gate-summary projection;
+original full summary/logs remain locally. Fresh bundle replay audit exactly matches the
+original-directory audit. Archive manifest hashes every payload. Audits add zero RTL cycles.
+
+[Evidence index](experiments/main-sq/README.md), six required reports, source/config/tool
+manifest, actual/screen CSVs, audited JSON and reproducible plots preserve the negative
+result. Ignored .setup-logs/implementation/main-sq-20261023 contains native prompt/settings/
+logs/exits/failures, source/protection inventories, commands and independent review output.
+Preserved694disjoint original protected/source files including518Final,264earlier rawmetrics,
+and the owner's pre-existing15-line Final-v2 development entry. No Final edit/build/render,
+Spec/oldRTL/model/PPA change or new hardware measurement. New report append is separate
+from the owner's entry in the Git index. All simulations/native writers have finished.
