@@ -6,6 +6,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+matplotlib.rcParams['svg.hashsalt'] = 'cxl-main-sq-baseline-v1'
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -30,6 +31,8 @@ ax.set(xlim=(0,46),ylim=(0,.08),xlabel='Generation-to-fire latency (cycles)',
        ylabel='Fraction with latency > x', title='Accepted N4 burst cohort, seed 509 (2,400 sparse requests)')
 ax.grid(alpha=.2)
 fig.legend(loc='outside upper center',ncol=3,frameon=False)
-fig.savefig(HERE/'baseline_burst_tail.svg')
+svg = HERE/'baseline_burst_tail.svg'
+fig.savefig(svg,metadata={'Date':None})
+svg.write_text('\n'.join(line.rstrip() for line in svg.read_text(encoding='utf-8').splitlines())+'\n',encoding='utf-8')
 fig.savefig(HERE/'baseline_burst_tail.png',dpi=160)
 print('PASS: accepted hashes/counts; figure is archive evidence, zero new RTL cycles')
