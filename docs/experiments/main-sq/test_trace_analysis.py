@@ -57,6 +57,32 @@ class TraceControls(unittest.TestCase):
         self.assertEqual(stats(list(range(100)))['p99'],98)
         self.assertEqual(stats([7])['p99'],7)
 
+    def test_single_eligible_source_has_no_lost_slots(self):
+        rows = [dict(k=k,acc=[[2,20+k]] if k<3 else [],ctx=dict(charged=['Low',0] if k==0 else ['High',k-1]),fire=1) for k in range(4)]
+        req = {20+k:dict(source=2,generation=0,fire=k+1) for k in range(3)}
+        for q in (1,2):
+            for p in (1,2,3):
+                with self.subTest(quantum=q,pointer=p):
+                    result = shadow(rows,req,q,p)
+                    self.assertEqual(result['pooled'],stats([1,2,3]))
+
+    def test_partial_quota_carries_across_low_visit(self):
+        rows = [dict(k=0,acc=[[1,10],[2,20]],ctx=dict(charged=['Low',0]),fire=1),
+                dict(k=1,acc=[[1,11]],ctx=dict(charged=['High',0]),fire=1),
+                dict(k=2,acc=[],ctx=dict(charged=['Low',0]),fire=1),
+                dict(k=3,acc=[],ctx=dict(charged=['High',1]),fire=1),
+                dict(k=4,acc=[],ctx=dict(charged=['High',2]),fire=1)]
+        req = {10:dict(source=1,generation=0,fire=1),11:dict(source=1,generation=0,fire=4),20:dict(source=2,generation=0,fire=3)}
+        self.assertEqual(shadow(rows,req,2,1)['per_source'][1]['mean'],2)
+        self.assertEqual(shadow(rows,req,2,1)['per_source'][2]['mean'],4)
+        self.assertEqual(shadow(rows,req,1,1)['per_source'][1]['mean'],2.5)
+
+    def test_full_before_pop_invalidates_fixed_admissions(self):
+        rows = [dict(k=k,acc=[[1,k]],ctx=dict(charged=['Low',0] if k<16 else ['High',0]),fire=1) for k in range(17)]
+        req = {k:dict(source=1,generation=k,fire=17+k) for k in range(17)}
+        with self.assertRaisesRegex(AssertionError,'shadow FIFO full'):
+            shadow(rows,req,1,1)
+
 
 if __name__=='__main__':
     unittest.main()
