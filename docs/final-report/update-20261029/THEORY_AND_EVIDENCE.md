@@ -52,7 +52,7 @@ near profile 的生成機率為 Heavy 0.8、每個 Sparse 0.02，sink-ready 機�
 
 ## 5. 後續 agent 的納入規則
 
-- H1：Buffer 暫態過濾規則已定義；延遲／穩定性效果仍需 controlled role-switch 與 window-phase 實驗。
+- H1：Buffer 暫態過濾規則已定義；Main 保留原有效類別（Prior-Hold），而 `FAI-ImmBuf`（原論文 Algorithm 2 立即目標優先級重構，於實驗產物中標記為 `Algorithm-2`）在進入 Buffer 時立即採用目標類別。延遲／穩定性效果仍需 controlled role-switch 與 window-phase 實驗。
 - H2：固定分類的配額算術已有證據；間歇到達下 ordering、active-set 與 refill 的獨立作用仍需控制。
 - H3：本次新增多 seed、單分類邊界的 finite-Heavy RTL 結果，可直接納入主文。跨至少三個邊界、under/near/over、角色交換與該 finite-work harness 的背壓敏感度仍待執行。
 - H4：FIFO 深度與 admission 前後等待的逐筆分解沒有新增結果。

@@ -64,7 +64,7 @@
 
 W256 persistent 的 source0 時間，均為相對於角色變更的 cycles：
 
-| Direction | Phase | Main effective／stable delay | Main-1W effective／stable delay | Algorithm-2 effective／stable delay |
+| Direction | Phase | Main effective／stable delay | Main-1W effective／stable delay | FAI-ImmBuf (`Algorithm-2`) effective／stable delay |
 | --- | ---: | ---: | ---: | ---: |
 | sparse→heavy | 0 | 512／512 | 256／256 | 256／512 |
 | sparse→heavy | 64 | 448／448 | 192／192 | 192／448 |
@@ -75,7 +75,7 @@ W256 persistent 的 source0 時間，均為相對於角色變更的 cycles：
 
 這些 18 條 persistent replay 全有至少 W 的實際 post-settle 觀測。phase64 的方向差來自混合窗 B/S 的 UP/DOWN 閾值，不能預填為支持性 evidence；phase255 的變更 cycle1023 所屬窗仍可能保留舊 evidence。兩次支持性 close 不代表任意相位下固定 2W 的角色反應。
 
-在 phase0、長 W 的 sparse→heavy→sparse noise 中，Main 的 source0 effective flips 為 0，Main-1W／Algorithm-2 各 2。KEEP／S0 控制則確認 Algorithm-2 可以一直 effective Low、一直停在 Buffer 而沒有 stable Low。這些只辨識分類規則，不能從 flips 較少推論等待較低。
+在 phase0、長 W 的 sparse→heavy→sparse noise 中，Main 的 source0 effective flips 為 0，Main-1W／FAI-ImmBuf（`Algorithm-2`）各 2。KEEP／S0 控制則確認 FAI-ImmBuf 可以一直 effective Low、一直停在 Buffer 而沒有 stable Low。這些只辨識分類規則，不能從 flips 較少推論等待較低。
 
 觀測契約：close=`(i+1)W-1`、visible=`close+1`；event 為 `[role_change,next_change)`，最後一個 event 截於實際 `T=len(counts)*W`。visible=T 的終點 snapshot 只記零觀測 timing，`*_observed=false`，不增加一個 W，也不抹除 `[0,T)` 已觀測到的 stable suffix。`latency_recovery` 全為 `NOT_MEASURED`。
 

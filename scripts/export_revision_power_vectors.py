@@ -25,7 +25,7 @@ from cxl_model.experimental import ExperimentalSwitchModel
 from revision_traffic import Traffic
 
 SCHEMA = "cxl-revision-trained-power-v1"
-POLICIES = {"fcfs": "FCFS", "rr": "RR10", "fai-main": "Main"}
+POLICIES = {"fcfs": "FCFS", "rr": "RR10", "fai-main": "FAI-inspired"}
 SEEDS = tuple(range(509, 514))
 POWER_SEEDS = (509, 510, 511)
 MODES = {"A": 12, "B": 13}
