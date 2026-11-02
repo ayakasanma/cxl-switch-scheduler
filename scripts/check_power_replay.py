@@ -16,8 +16,84 @@ SUPPLEMENTARY_MODES = {
     "boundary-n4": dict(mode_id=2, seeds=(509,), n_src=(4,), warmup=9_999_500, measured=100_000),
 }
 FIXTURE_MODE_ID = 9  # local small-window fixtures only; never production evidence
+TRAINED_SCHEMA = "cxl-revision-trained-power-v1"
+TRAINED_MODES = {
+    "trained-hog-A": dict(mode_id=12, arm="A", warmup=10_000_000, measured=100_000),
+    "trained-hog-B": dict(mode_id=13, arm="B", warmup=10_101_024, measured=102_400),
+}
 POLICY_IDS = {"fcfs": 0, "rr": 1, "fai-main": 2}
 PERIOD_PS, RESET_EDGES = 25_000, 3
+
+
+def _check_trained(m, spec):
+    expected = dict(arm=spec["arm"], training_cycles=10_000_000, n_src=4,
+                    warmup_cycles=spec["warmup"], measured_cycles=spec["measured"],
+                    production_evidence=True, sensitivity_only=False, smoke_cycles=None,
+                    seed_role="exploration", planned_power_seed=m["seed"] <= 511,
+                    replaces_primary_dataset=False, fai_window=5_000_000,
+                    status="MODEL_AND_SERIALIZED_PINS_CHECKED_GATE_NOT_RUN", exit=0,
+                    vectors_rows=m["total_cycles"])
+    if m["seed"] not in range(509, 514) or any(
+            k not in m or type(m[k]) is not type(v) or m[k] != v for k, v in expected.items()):
+        raise ValueError("invalid completed trained W5M export contract")
+    for key in ("audit_sha256", "source_archive_sha256", "vectors_text_sha256", "vectors_gzip_sha256"):
+        if not isinstance(m.get(key), str) or not re.fullmatch(r"[0-9a-f]{64}", m[key]):
+            raise ValueError(f"missing/invalid completed export {key}")
+    # These are metadata guards; the exporter separately replays and hashes the serialized audit.
+    try:
+        for phase, cycles in (("warmup", m["warmup_cycles"]), ("measured", m["measured_cycles"])):
+            c = m[phase]
+            if type(c["cycles"]) is not int or c["cycles"] != cycles:
+                raise ValueError("trained phase cycle count differs")
+            for key in ("accepted_per_source", "fires_per_source"):
+                if (type(c[key]) is not list or len(c[key]) != 4 or
+                        any(type(v) is not int or not 0 <= v <= cycles for v in c[key])):
+                    raise ValueError("invalid trained phase source counts")
+            if sum(c["fires_per_source"]) > cycles:
+                raise ValueError("trained phase exceeds single-output capacity")
+        w, s = m["warmup"], m["measured"]
+        for key, values in (("outstanding_at_cut", [a-f for a, f in zip(w["accepted_per_source"], w["fires_per_source"])]),
+                            ("outstanding_at_end", [a+b-f-g for a, b, f, g in zip(
+                                w["accepted_per_source"], s["accepted_per_source"],
+                                w["fires_per_source"], s["fires_per_source"])])):
+            if (type(m[key]) is not list or len(m[key]) != 4 or
+                    any(type(v) is not int or not 0 <= v <= 16 for v in m[key]) or m[key] != values):
+                raise ValueError("trained source conservation differs")
+        for key, value in dict(cycles=m["total_cycles"],
+                               accepted=sum(w["accepted_per_source"])+sum(s["accepted_per_source"]),
+                               fires=sum(w["fires_per_source"])+sum(s["fires_per_source"])).items():
+            if type(m["all"][key]) is not int or m["all"][key] != value:
+                raise ValueError("trained all-phase totals differ")
+        if m["policy"] == "fai-main":
+            closes = m["closings"]
+            if type(closes) is not list or len(closes) != 2:
+                raise ValueError("trained Main requires exactly two actual closings")
+            old = ["H"] * 4
+            for c, cycle, classes in zip(closes, (4_999_999, 9_999_999),
+                                         (["B_H", "H", "H", "H"], ["L", "H", "H", "H"])):
+                required = dict(cycle=cycle, phase="warmup", window_position=4_999_999,
+                                old_classes=old, next_cycle_classes=classes, b_s_index_cleared_after=True)
+                if any(type(c[k]) is not type(v) or c[k] != v for k, v in required.items()):
+                    raise ValueError("invalid trained Main closing trajectory")
+                b, pre, total, src = c["b_close"], c["pre_edge_b"], c["s_close"], c["closing_fire_source"]
+                if (any(type(v) is not list or len(v) != 4 for v in (b, pre)) or
+                        any(type(v) is not int or not 0 <= v <= 5_000_000 for v in b+pre) or
+                        type(total) is not int or not 0 <= total <= 5_000_000 or sum(b) != total or
+                        type(c["pre_edge_s"]) is not int or sum(pre) != c["pre_edge_s"] or
+                        not (src is None or type(src) is int and 0 <= src < 4) or
+                        b != [v+int(h == src) for h, v in enumerate(pre)] or
+                        total != c["pre_edge_s"]+int(src is not None) or
+                        c["evidence"] != ["S0" if total == 0 else "UP" if 40*v < 3*total
+                                          else "DOWN" if 4*v > total else "KEEP" for v in b]):
+                    raise ValueError("invalid trained Main closing counts/evidence")
+                # The two required closes start only in H/B_H (spec8.2), including idle cancellation.
+                next_classes = [("B_H" if state == "H" else "L") if ev == "DOWN" else "H"
+                                for state, ev in zip(old, c["evidence"])]
+                if next_classes != classes:
+                    raise ValueError("trained Main evidence does not produce declared next classes")
+                old = classes
+    except (KeyError, TypeError) as exc:
+        raise ValueError("incomplete trained export statistics") from exc
 
 
 def check_mode(metadata, allow_fixture=False):
@@ -46,6 +122,11 @@ def check_mode(metadata, allow_fixture=False):
                 or not 0 <= m["warmup_cycles"] <= 100_000 or m.get("n_src") not in (4, 8, 16):
             raise ValueError("invalid fixture configuration")
         return
+    trained = TRAINED_MODES.get(m.get("mode"))
+    if (m.get("schema") == TRAINED_SCHEMA and trained is not None and
+            m["mode_id"] == trained["mode_id"] and m["fai_window"] == 5_000_000):
+        _check_trained(m, trained)
+        return
     spec = SUPPLEMENTARY_MODES.get(m.get("mode"))
     if m.get("schema") != "cxl-power-replay-v2" or spec is None or m.get("mode_id") != spec["mode_id"]:
         raise ValueError("unsupported supplementary power mode")
@@ -60,6 +141,8 @@ def check_payload_mode(metadata, n, policy):
     """Production runner guard; fixture allowance deliberately unavailable here."""
     m = metadata
     if m.get("schema") == "cxl-power-replay-v1":
+        if m.get("mode") in TRAINED_MODES or m.get("mode_id") in (12, 13):
+            raise ValueError("trained mode cannot use the legacy schema")
         if (m.get("seed"), m.get("measured_cycles"), m.get("period_ps"), m.get("duration_ns"),
                 m.get("reset_edges_outside_window"), m.get("depth"), m.get("descriptor_bits"),
                 m.get("rr_quantum"), m.get("fai_window")) != (509, 100_000, 25_000, 2_500_000, 3, 16, 105, 10, 5_000_000):
@@ -93,6 +176,8 @@ def expected_result_v2(metadata):
 def check_replay_result(metadata, result, allow_fixture=False):
     """Gate-replay totals only (also used by local Verilator replays that collect no SAIF)."""
     if metadata.get("schema", "cxl-power-replay-v1") == "cxl-power-replay-v1":
+        if metadata.get("mode") in TRAINED_MODES or metadata.get("mode_id") in (12, 13):
+            raise ValueError("trained mode cannot use the legacy schema")
         _check_result_v1(metadata, result)
         return
     check_mode(metadata, allow_fixture)

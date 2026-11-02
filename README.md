@@ -2,11 +2,11 @@
 
 UIUC ECE509 CXL-inspired Switch Scheduler development environment.
 
-階段交接：[目前小結](docs/STAGE_SUMMARY_2026-10-17.md) · [自行執行 FastX DC/PT 的中文手冊](docs/FASTX_HANDOFF.md)。
+階段交接：[目前小結](docs/STAGE_SUMMARY_2026-10-17.md) · [自行執行 FastX DC/PT 的中文手冊](docs/FASTX_HANDOFF.md) · [量測／診斷證據](docs/experiments/diagnosis-20261027/DIAGNOSIS_SUMMARY.md)。
 
-**Spec v1.0 is APPROVED by Project owner on 2026-10-13 (Asia/Taipei)**, frozen at `1af80967bbc2fb83224f4725c4fb450889e69c62`. Baseline: N4/8/16, D16, one output, full105-bit descriptors, equal-cost atomic service and TB-only responses. Shared descriptor/FIFO/hold, FCFS, RR10 and Main FAI are functionally accepted as of2026-10-17 at source `cefbbb0`. Primary functional matrix180/180; Main805 unit tests, stress30, primary60 and production3 passed, including20million real measured cycles/four production windows per N. Algorithm-2 remains a separate unimplemented supplement. All nine synthesis/STA/power measurements are NOT_RUN; FastX access and common PPA methodology remain pending. See [actual results](docs/IMPLEMENTATION_RESULTS.md), [status](docs/STATUS.md) and [continuation](docs/RESUME_CLAUDE.md).
+**Spec v1.0 is APPROVED by Project owner on 2026-10-13 (Asia/Taipei)**, frozen at `1af80967bbc2fb83224f4725c4fb450889e69c62`. Baseline: N4/8/16, D16, one output, full105-bit descriptors, equal-cost atomic service and TB-only responses. Shared descriptor/FIFO/hold, FCFS, RR10 and FAI-inspired are functionally accepted as of2026-10-17 at source `cefbbb0`. Primary functional matrix180/180; FAI-inspired 805 unit tests, stress30, primary60 and production3 passed, including20million real measured cycles/four production windows per N. CGOF configurations are evaluated in the measurement/diagnosis evidence; see [DIAGNOSIS_SUMMARY.md](docs/experiments/diagnosis-20261027/DIAGNOSIS_SUMMARY.md). As of 2026-10-28, the complete CGOF correctness matrix passed 463 tests, and CGOF (2:1) N4/D16/W5M completed FastX DC/PT and mapped equivalence with 9126 passing compare points; see [CGOF synthesis/STA](docs/experiments/diagnosis-20261027/CGOF_RTL_PPA.md). These are pre-layout results; real-CXL/application measurements remain NOT_RUN. See [actual results](docs/IMPLEMENTATION_RESULTS.md), [status](docs/STATUS.md) and [continuation](docs/RESUME_CLAUDE.md).
 
-Start with [specification](specs/CXL_SPEC.md), [approval](specs/APPROVAL.md), [decisions](specs/DECISIONS.md), [source review](docs/SPEC_REVIEW.md), [progress](docs/PROGRESS_TRACKER.md) and [status](docs/STATUS.md). [Architecture](docs/phase-2-architecture/architecture.md) records the common contract. Claude RTL Agent Team implements and verifies; Codex independently reviews. Completed common/FCFS/RR review preceded Main integration; each milestone has actual WSL lint/cocotb evidence. No rat-auto-design or unverified PPA claims.
+Start with [specification](specs/CXL_SPEC.md), [approval](specs/APPROVAL.md), [decisions](specs/DECISIONS.md), [source review](docs/SPEC_REVIEW.md), [progress](docs/PROGRESS_TRACKER.md) and [status](docs/STATUS.md). [Architecture](docs/phase-2-architecture/architecture.md) records the common contract. Claude RTL Agent Team implements and verifies; Codex independently reviews. Completed common/FCFS/RR review preceded FAI-inspired integration; each milestone has actual WSL lint/cocotb evidence. No rat-auto-design or unverified PPA claims.
 
 
 ## Reproduce the setup
@@ -24,9 +24,9 @@ Start with [specification](specs/CXL_SPEC.md), [approval](specs/APPROVAL.md), [d
 | Directory | Purpose |
 | --- | --- |
 | `specs/` | Specification review, decisions, approved specification record. |
-| `rtl/` | One shared switch_top with FCFS/RR/Main; Algorithm-2 deliberately rejected until implemented. |
+| `rtl/` | One shared switch_top with FCFS/RR/FAI-inspired; CGOF configurations are evaluated separately. |
 | `sim/` | Verified FIFO/common/policy cocotb and primary/stress/production regressions. |
-| `refc/` | Independent Python FIFO/FCFS/RR/Main models and tests. |
+| `refc/` | Independent Python FIFO/FCFS/RR/FAI-inspired/CGOF models and tests. |
 | `bfm/` | Reserved bus-functional model space. |
 | `syn/` | Synthesis orchestration/templates. |
 | `sta/` | PrimeTime analysis templates. |
@@ -36,7 +36,7 @@ Start with [specification](specs/CXL_SPEC.md), [approval](specs/APPROVAL.md), [d
 
 University standard-cell libraries, PDKs, license files, and proprietary executables must stay outside the repository. Remote library paths refer to the university installation; assets are never copied here.
 
-Q1-Q3/Option A are approved; no fresh blanket architecture approval is needed. Next: the owner follows the manual FastX handoff for local terminal preflight/pilot, freezes common PPA settings, then runs the nine configurations. The manual DC copy explicitly selects N/policy; it still needs a real host pilot. The generic remote templates remain incomplete for an automated nine-run sweep.
+Q1-Q3/Option A are approved; no fresh blanket architecture approval is needed. The current measurement/diagnosis work proceeds from the completed CGOF correctness matrix and matched N4 synthesis/STA to replicated RTL performance confirmation. The [next-stage gate](docs/experiments/diagnosis-20261027/DIAGNOSIS_SUMMARY.md#next-stage-gate) keeps calibrated CXL/application measurements separate from scheduler results.
 
 ## Reproduce functional verification
 

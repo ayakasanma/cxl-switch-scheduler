@@ -80,6 +80,7 @@ def main():
     for p, label in [("fcfs", "FCFS"), ("rr", "RR"), ("fai-main", "Main")]:
         macro("Area" + label, " ".join(f'({n},{area[n,p]["cell_area"]/1000:.9f})' for n in [4, 8, 16]))
         macro("Policy" + label, " ".join(f'({n},{area[n,p]["area_partition"]["policy_subtree"]/1000:.9f})' for n in [4, 8, 16]))
+        macro("Setup" + label, " ".join(f'({n},{area[n,p]["setup_slack_ns"]:.9f})' for n in [4, 8, 16]))
     powers = {(509, c["n_src"], c["policy"]): c for c in cold["cases"]}
     for c in power["cases"]:
         if "cold-seed" in c["run_id"]:
@@ -104,6 +105,19 @@ def main():
         for n in [4, 8, 16]:
             assert powers[seed,n,"rr"]["power"]["total_W"] < powers[seed,n,"fcfs"]["power"]["total_W"] < powers[seed,n,"fai-main"]["power"]["total_W"]
             assert len({powers[seed,n,p]["trace_sha256"] for p in policies}) == 1
+    cold_plot = {}
+    for n in [4, 8, 16]:
+        for p in policies:
+            # Plot only the precision printed by PrimeTime; N=16 is coarser.
+            precision = 1 if n == 16 else 3
+            cold_plot[n, p] = [round(powers[s, n, p]["power"]["total_W"] * 1000, precision) for s in [509, 510, 511]]
+    for p, label in [("fcfs", "FCFS"), ("rr", "RR"), ("fai-main", "Main")]:
+        macro("ColdMean" + label, " ".join(
+            f'({n},{sum(cold_plot[n,p])/len(cold_plot[n,p]):.3f})' for n in [4, 8, 16]))
+        seed_points = []
+        for n in [4, 8, 16]:
+            seed_points.extend(f'({n+dx:.2f},{value:.3f})' for dx, value in zip([-.24, 0, .24], cold_plot[n,p]))
+        macro("ColdSeeds" + label, " ".join(seed_points))
     boundary = {c["policy"]: c for c in power["cases"] if "boundary" in c["run_id"]}
     assert set(boundary) == set(policies)
     assert all(c["accepted"] == 55109 and c["fires"] == 55108 for c in boundary.values())
@@ -116,6 +130,14 @@ def main():
          f'{boundary[p]["power"]["total_W"]*.0025/55108*1e12:.1f}']
         for p in policies
     ])
+    for field, macro_name, precision in [
+        ("internal_W", "BoundaryInternal", 3),
+        ("switching_W", "BoundarySwitching", 5),
+        ("leakage_W", "BoundaryLeakage", 3),
+    ]:
+        macro(macro_name, " ".join(
+            f'({i},{boundary[p]["power"][field]*1000:.{precision}f})'
+            for i, p in enumerate(policies, start=1)))
     m, a = supplement["results"]
     assert m["policy"] == "fai-main" and a["policy"] == "fai-alg2"
     assert m["cell_area"] == area[4,"fai-main"]["cell_area"]

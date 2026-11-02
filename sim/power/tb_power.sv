@@ -63,6 +63,10 @@ module tb;
              $fatal(1, "invalid cold-seed header");
         2: if (vector_n != 4 || seed != 509 || warmup != 9999500 || measured != 100000)
              $fatal(1, "invalid boundary header");
+        12: if (vector_n != 4 || seed < 509 || seed > 513 || warmup != 10000000 || measured != 100000)
+              $fatal(1, "invalid trained A header");
+        13: if (vector_n != 4 || seed < 509 || seed > 513 || warmup != 10101024 || measured != 102400)
+              $fatal(1, "invalid trained B header");
 `ifdef POWER_RTL_FIXTURE
 `ifdef POWER_NO_SAIF
         9: if (warmup < 0 || warmup > 100000 || measured <= 0 || measured > 100000)
@@ -75,6 +79,13 @@ module tb;
     if ((^{magic, vector_n, cycles, seed, policy, period_ps, resets, mode_id, warmup, measured} === 1'bx) ||
         vector_n != N || policy < 0 || policy > 2 || period_ps != 25000 || resets != 3)
       $fatal(1, "invalid power configuration");
+    if (mode_id == 12 || mode_id == 13) begin
+      // Reject integer overflow aliases accepted by the fixed-width sscanf destinations.
+      extra = line;
+      if (extra != $sformatf("43585032 %0d %0d %0d %0d %0d %0d %0d %0d %0d\n",
+          mode_id, vector_n, cycles, warmup, measured, seed, policy, period_ps, resets))
+        $fatal(1, "noncanonical trained power header");
+    end
 `ifdef POWER_RTL_FIXTURE
     if (policy != `POWER_FIXTURE_POLICY) $fatal(1, "fixture policy does not match compiled RTL");
 `endif
@@ -99,6 +110,8 @@ module tb;
           outstanding_at_cut[h] = per_source_accept[0][h] - per_source_fire[0][h];
 `ifndef POWER_NO_SAIF
         $toggle_start();
+`else
+        $display("POWER_LOCAL_TOGGLE_START checked_cycles=%0d", index);
 `endif
         start_time = $realtime;
       end
@@ -139,6 +152,8 @@ module tb;
 `ifndef POWER_NO_SAIF
     $toggle_stop();
     $toggle_report(saif_path, 1.0e-9, tb.dut);
+`else
+    $display("POWER_LOCAL_TOGGLE_STOP checked_cycles=%0d measured_cycles=%0d", cycles, measured);
 `endif
     if ($realtime - start_time != 25.0 * measured) $fatal(1, "wrong measured activity duration");
     while ($fgets(line, fd) != 0) begin

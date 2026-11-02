@@ -1,20 +1,29 @@
 \documentclass[10pt,letterpaper,twocolumn]{article}
-\usepackage[margin=0.75in,columnsep=0.24in]{geometry}
+\usepackage[letterpaper,left=0.75in,right=0.75in,top=0.75in,bottom=1in,columnsep=24pt,headheight=12pt,headsep=22pt]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{mathptmx}
 \renewcommand{\ttdefault}{pcr}
 \usepackage{amsmath,booktabs,graphicx,array}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{figblue}{HTML}{0072B2}
+\definecolor{figred}{HTML}{D55E00}
+\definecolor{figgray}{HTML}{4D4D4D}
 \usepackage[font=small,labelfont=bf,labelsep=colon]{caption}
 \usepackage[hidelinks]{hyperref}
 \input{generated/results.tex}
-\hypersetup{pdftitle={Hardware Implementation and PPA Evaluation of CXL Switch Schedulers},pdfauthor={Jay Chiang; Daniel Chou},pdfsubject={ECE 509 final report; accepted results through 2026-10-21}}
+\hypersetup{pdftitle={From Scheduling Policies to Hardware Costs: A Comparative RTL Study of CXL Switch Arbitration},pdfauthor={Jay Chiang; Daniel Chou},pdfsubject={ECE 509 final report; accepted results through 2026-10-21}}
 \setlength{\parindent}{1em}
 \setlength{\parskip}{0pt}
-\setlength{\textfloatsep}{11pt plus 2pt minus 2pt}
-\setlength{\floatsep}{9pt plus 2pt minus 2pt}
-\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovedisplayskip}{4pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{4pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{2pt plus 1pt}
+\setlength{\belowdisplayshortskip}{2pt plus 1pt}
 \setlength{\headheight}{12pt}
 \setlength{\emergencystretch}{1.3em}
 \clubpenalty=10000
@@ -26,7 +35,7 @@
 \renewcommand{\section}{\@startsection{section}{1}{\z@}{-2.6ex plus -0.6ex minus -0.2ex}{1.1ex plus 0.2ex}{\normalfont\large\bfseries\raggedright}}
 \renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{-2.2ex plus -0.5ex minus -0.2ex}{0.8ex plus 0.2ex}{\normalfont\normalsize\bfseries\raggedright}}
 \def\ps@report{%
-  \def\@oddhead{\footnotesize CXL Switch Schedulers: Hardware Implementation and PPA\hfil Chiang and Chou}%
+  \def\@oddhead{\footnotesize CXL Switch Arbitration: Policy to Hardware Cost\hfil Chiang and Chou}%
   \let\@evenhead\@oddhead
   \def\@oddfoot{\hfil\footnotesize\thepage\hfil}%
   \let\@evenfoot\@oddfoot}
@@ -35,350 +44,40 @@
 \newcommand{\Main}{FAI-inspired Main}
 \newcommand{\Alg}{Algorithm-2}
 \newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\reportaxis}{\pgfplotsset{every axis/.append style={width=\columnwidth,height=4.25cm,scale only axis=false,tick label style={font=\footnotesize},label style={font=\footnotesize},legend style={font=\footnotesize,draw=none},grid=major,grid style={gray!18},axis line style={gray!70},xmin=3,xmax=17,xtick={4,8,16},xlabel={Number of sources $N$}}}}
-\title{\vspace{-1.4em}\bfseries Hardware Implementation and PPA Evaluation of CXL Switch Schedulers}
+\newcommand{\reportaxis}{\pgfplotsset{every axis/.append style={width=\columnwidth,height=4.25cm,scale only axis=false,tick label style={font=\scriptsize,text=figgray},label style={font=\scriptsize,text=figgray},legend style={font=\scriptsize,draw=none,fill=white,inner sep=1pt},grid=major,grid style={figgray!15,line width=.25pt},axis line style={figgray!70,line width=.45pt},tick style={figgray!70,line width=.4pt},xmin=2.5,xmax=17.5,xtick={4,8,16},xlabel={Number of sources $N$},axis x line=bottom,axis y line=left}}}
+\title{\vspace{-2em}\bfseries From Scheduling Policies to Hardware Costs:\\ A Comparative RTL Study of CXL Switch Arbitration}
 \author{Jay Chiang\qquad Daniel Chou}
 \date{\normalsize ECE 509 Final Project Report\\\small Results through October 21, 2026 (Asia/Taipei)}
 \begin{document}
 \maketitle
-\begin{abstract}
-We implement a shared SystemVerilog switch framework to compare first-come, first-served (FCFS), round robin (RR), and a fairness-aware, FAI-inspired scheduler under identical datapath and synthesis conditions. Each design has 4, 8, or 16 depth-16 input FIFOs, full 105-bit request descriptors, and one ready/valid output. Independent Python models, directed and randomized simulation, production-length classification tests, and 14 RTL/netlist equivalence checks support correctness. All nine primary configurations meet setup, hold, and electrical constraints at 25\,ns using Design Compiler and PrimeTime with SAED32 RVT at TT, 0.78\,V, 25\,$^\circ$C. Main FAI increases total mapped area by 4.97--5.89\% over FCFS and 38.22--39.27\% over RR. FIFO subtrees, including required arrival metadata, occupy 92.40--98.63\% of total area. Qualified activity-based power estimates preserve the ordering RR $<$ FCFS $<$ Main across three cold-start seeds. A separate four-source interpretation of the paper's Algorithm 2 changes behavior but changes total area by only $-0.029\%$ in the measured pair. These are descriptor-level, pre-layout hardware-cost results; they do not establish full CXL compliance, system-level fairness benefits, maximum frequency, or physical signoff.
-\end{abstract}
-
-\section{Introduction}
-Sharing a memory output among multiple request sources requires a scheduling decision whenever several FIFO heads are eligible. Different policies require different ordering information, service history, and state-update logic. FCFS needs arrival order; RR needs a polling pointer and service quota; an adaptive policy additionally monitors delivered traffic and maintains priorities. The hardware cost of these choices is difficult to isolate if each policy uses different buffering, pipelining, or constraints.
-
-This project asks how the complete switch cost and timing change when only the policy and its necessary metadata vary. We use one policy-selectable \code{switch\_top}, one FIFO implementation, one output-hold controller, and one synthesis boundary. Source count $N\in\{4,8,16\}$ and three primary policies produce nine controlled experiments. RR deliberately omits timestamps, while FCFS and both FAI interpretations include them; policy-required storage is part of the measured cost.
-
-Our contributions are (1) an explicitly specified and verified common RTL framework; (2) a distinction between two buffer-state interpretations of FAI-CXL, without claiming cycle-identical reproduction; (3) a common-method area/STA comparison, supported by RTL/netlist equivalence; and (4) activity-annotated power experiments whose initialization, classification coverage, and pre-layout limitations are disclosed. The final report replaces the planned outcomes in the first progress report with actual accepted evidence. It does not carry forward optional destination fields or multi-memory routing into the approved single-output baseline.
-
-\section{Related Work and Scope}
-FAI-CXL combines pooled-memory management, cacheline interleaving, and adaptive scheduling, evaluated using ChampSim and Ramulator~\cite{fai}. We study the standard-cell cost of a deliberately smaller descriptor scheduler. We do not implement its memory manager, weighted interleaving, CXL transport, or application simulation. Consequently, the paper's application throughput and fairness results are not numerical baselines for our implementation.
-
-Algorithm 2 of FAI-CXL assigns high or low service to a buffer source using stored priority metadata. On entering the buffer, its pseudocode assigns that metadata to the target class, whereas the adjacent prose describes preservation of the previous priority~\cite{fai}. Our approved main baseline follows previous-effective-class hysteresis. A separate interpretation follows the pseudocode's immediate target-class behavior. Neither Algorithm 2's two dispatch statements nor its surrounding text uniquely determine our one-output cycle schedule. Alternating visits of up to ten successful transfers per class are therefore an explicit project reconstruction shared by both versions.
-
-BLISS motivates evaluating hardware complexity alongside scheduling behavior: its RTL study compares area and critical-path costs rather than treating fairness logic as free~\cite{bliss}. BLISS is contextual related work, not a fourth implemented baseline, and its technology-dependent costs are not compared numerically to SAED32 results.
-
-The frozen specification~\cite{artifact} defines equal-cost atomic descriptors. Length and payload bits are transported intact but do not create additional service cycles. There is no packet formatter, coherence or link-credit engine, actual DRAM timing model, or synthesized response tracker. A testbench memory sink accepts at most one descriptor per cycle and generates tagged modeled responses. All addresses refer to the sole implicit memory destination.
-
-\section{Common RTL Architecture}
-\subsection{Descriptor and FIFO Datapath}
-Table~\ref{tab:params} gives the fixed baseline. The descriptor packing is Tag $[104{:}73]$, Address $[72{:}41]$, Opcode $[40]$, Length $[39{:}32]$, and Payload $[31{:}0]$. Tags identify outstanding testbench transactions; they do not determine arbitration. Every policy preserves all 105 bits and per-source FIFO order.
-
-\begin{table}[htbp]
-\caption{Approved baseline and policy-specific metadata.}\label{tab:params}
-\centering\small
-\begin{tabular}{@{}P{0.31\columnwidth}P{0.64\columnwidth}@{}}\toprule
-Item & Setting\\\midrule
-Sources / depth / outputs & $N=4,8,16$; $D=16$; $M=1$\\
-Descriptor & Tag32, Address32, Opcode1, Length8, Payload32\\
-Clock / reset & One clock; synchronous active-low reset\\
-FIFO acceptance & Pre-edge occupancy $<D$; no empty bypass\\
-Arrival metadata & 32 bits/entry for FCFS and FAI; absent in RR\\
-RR / FAI quotas & 10 successful transfers/visit\\
-Production window & $W=5{,}000{,}000$ cycles\\
-FAI arithmetic & 23-bit counters; unsigned 32-bit comparisons\\\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[htbp]
-\centering\small
-\fbox{\parbox{0.91\columnwidth}{\centering
-\textbf{Synthesized: common \code{switch\_top}}\\[5pt]
-$N$ source ready/valid interfaces\\$\Downarrow$\\
-$N$ identical depth-16 descriptor FIFOs\\
-\emph{Arrival fields enabled only when required}\\$\Downarrow$\\
-\fbox{\parbox{0.80\columnwidth}{\centering Policy slot: FCFS / RR / Main / Algorithm-2\\FIFO heads $\rightarrow$ candidate source + context}}\\$\Downarrow$\\
-Common descriptor mux and source/context hold\\$\Downarrow$\\
-One 105-bit ready/valid output\\[4pt]
-Accepted output fire feeds FIFO pop and policy accounting.
-}}\\[5pt]
-\fbox{\parbox{0.91\columnwidth}{\centering\textbf{Testbench only:} traffic producers, memory-ready trace, independent Python oracle, tag/response scoreboard}}
-\caption{Controlled implementation boundary. The hold controller preserves a stalled source/context; its FIFO head preserves the descriptor. No additional output pipeline or policy-specific bypass is inserted.}\label{fig:architecture}
-\end{figure}
-
-Input acceptance depends on beginning-of-cycle occupancy. A full FIFO cannot accept a replacement push on an edge that pops an entry. An accepted push first competes in the following cycle. Storage is synthesized as standard cells, not blackboxed or replaced by an unmeasured SRAM macro. The single-output baseline needs no destination-ID field or address-based memory selection.
-
-\subsection{Common Selection and Stall Contract}
-The policy proposes a candidate using beginning-of-cycle state, independently of downstream ready. Successful transfer is
-\begin{equation}\label{eq:fire}
-\mathit{fire}=\mathit{out\_valid}\land\mathit{out\_ready}.
-\end{equation}
-Only fire removes a FIFO head or consumes service quota. The common output controller selects the descriptor directly from the offered head; it does not add a data pipeline stage. On a stalled offer it captures source and policy context. The selected FIFO cannot pop until fire, so its complete descriptor remains stable without a second descriptor copy.
-
-A held FAI grant retains its captured effective class and quota-use context even if classification changes while stalled. Its eventual fire belongs to the current bandwidth measurement window but is charged to the captured class visit. Reset clears valid/hold state, pending transitions, quota use, and counters. All sources start High, the first FAI turn is High, and the RR pointer starts at source 0. These contracts are shared across policies rather than independently reimplemented.
-
-\section{Scheduling Policies}
-\subsection{FCFS and Round Robin}
-FCFS timestamps each accepted request with a shared 32-bit arrival-cycle counter and chooses the oldest nonempty head. Simultaneous arrivals tie by increasing source ID. Modular timestamp ordering assumes every outstanding request's age remains below $2^{31}$ cycles; directed tests exercise wraparound. This lifetime assumption is part of the contract, not an unbounded ordering guarantee.
-
-RR polls from its current pointer, skips empty sources, and serves at most ten successful transfers before advancing. Stalls consume no quantum. Post-edge occupancy, including simultaneous push/pop, determines whether an unexpired source remains eligible next cycle. Quantum expiration advances regardless of replacement pushes. The primary comparison uses RR10; RR1 is verified as a supplementary functional configuration but has no primary PPA entry.
-
-\subsection{Bandwidth Measurement and Main Hysteresis}
-For source $h$, $B[h]$ counts successful output transfers in the current $W$-cycle window. $S$ counts all successful transfers, maintaining $S=\sum_h B[h]$. All configured sources contribute to the denominator, including idle sources. The exact decision is
-\begin{align}
-\mathrm{UP}:&\quad 10NB[h]<3S,\\
-\mathrm{DOWN}:&\quad NB[h]>S,\\
-\mathrm{KEEP}:&\quad \text{otherwise, including equality}.
-\end{align}
-Counters and window index are 23 bits at production $W$; comparison intermediates are widened to unsigned 32 bits before arithmetic. At the closing edge, the last fire is included, classification is computed, and counters are cleared for the next window. New classes become effective in the following cycle. The window advances through stalls and does not independently reset class-turn quota.
-
-\begin{table}[htbp]
-\caption{Main state transitions. Buffer states retain the old effective class. A zero-service window cancels pending transitions just as KEEP does.}\label{tab:mainstates}
-\centering\small
-\begin{tabular}{@{}ccccc@{}}\toprule
-State & Effective & UP & KEEP & DOWN\\\midrule
-$H$ & High & $H$ & $H$ & $B_H$\\
-$B_H$ & High & $H$ & $H$ & $L$\\
-$L$ & Low & $B_L$ & $L$ & $L$\\
-$B_L$ & Low & $H$ & $L$ & $L$\\\bottomrule
-\end{tabular}
-\end{table}
-
-Table~\ref{tab:mainstates} specifies Main's two-window hysteresis. $B_H$ and $B_L$ are two encodings of transitional metadata, not additional request FIFOs. A change in effective class requires a second supporting window; KEEP, opposite evidence, or zero service cancels a pending change as specified by the table.
-
-The single output alternates High and Low visits of up to ten fires each. Within a class, the same oldest-head selector and source-ID tie rule as FCFS apply. An empty class relinquishes its unused quota with no credit banking; the sole nonempty class continues without an artificial idle cycle. Equal class quotas imply neither strict High priority nor equal per-source bandwidth.
-
-\subsection{Supplementary Algorithm-2 Interpretation}
-The supplementary variant reuses the same scheduler module with a separately selected transition function. From stable Low, UP enters Buffer with stored target High; from stable High, DOWN enters Buffer with stored target Low. Any Buffer moves to stable High on UP and stable Low on DOWN. Buffer service uses its stored target immediately. KEEP retains Buffer, and an idle window naturally produces KEEP rather than Main's extra cancellation rule.
-
-These rules follow Algorithm 2's state operations, independently checked against the supplied IEEE PDF for this report. The PDF was available at report preparation time; earlier specification records accurately describe the sources available at their own freeze date. The newly inspected paper does not retroactively alter the owner's approved Main baseline. The shared 10/10 one-output dispatch, descriptor timing, and memory abstraction remain project-defined assumptions.
-
-\section{Verification and Acceptance}
-\subsection{Independent Models and Boundary Checks}
-Each policy has an independent Python reference model using software queues and direct ordering. FAI thresholds use exact rational reasoning rather than reproducing the RTL's widened arithmetic structure. Cocotb compares valid/ready, source, and all descriptor bits; a separate conservation/order scoreboard and modeled tagged responses check loss, duplication, per-source order, and response matching. Producer hold rules, one-hot-or-zero pops, occupancy bounds, held-output stability, and window accounting are checked alongside the oracle.
-
-Directed cases include simultaneous arrivals, all descriptor bits, full-plus-pop refusal, no bypass, quota expiration with replacement, skipped empty visits, reset during a hold, timestamp wraparound, threshold equality, closing-edge fires, and stalled classification boundaries. Simulation-only state deposits are used for targeted timestamp-wrap tests; production-window tests do not preload counters, skip time, or shorten $W$.
-
-\begin{table}[htbp]
-\caption{Accepted functional evidence. Counts are scoped runs, not a sum of unique coverage points. Infrastructure tests are separate.}\label{tab:verification}
-\centering\small
-\begin{tabular}{@{}P{0.42\columnwidth}P{0.53\columnwidth}@{}}\toprule
-Scope & Completed evidence\\\midrule
-Primary randomized & $180/180$: three policies $\times$ three $N$ $\times$ 20 seeds; 100k cycles/run\\
-Main stress & $30/30$; 18 million trace cycles; $W=64,256$\\
-Main production & $3/3$; 60 million actual nonreset cycles; 12 full $W=5$M windows\\
-Algorithm-2 stress & $10/10$ at $N=4$; 6 million trace cycles\\
-Algorithm-2 production & $1/1$ at $N=4$; 20 million nonreset cycles; four full windows\\
-RTL/netlist equivalence & 14/14 specified pairs; intentional output-inversion control fails correctly\\\bottomrule
-\end{tabular}
-\end{table}
-
-The main production regression covers $N=4,8,16$ for 20 million nonreset cycles each. Each Main and Algorithm-2 stress run exercises all 16 state/evidence combinations. The short primary runs end before any production classification and therefore test Main's all-High regime; they cannot establish adaptation. Main's final unit scope reports 856 passing tests and Algorithm-2's 447, including repeated reference/helper collections. We do not add repeated Python collections, model vector export, or file comparisons to RTL cycle coverage. Strict Verilator lint and simulator checks accompany the milestone runs, with no warning-suppression waiver silently counted as acceptance.
-
-Local functional tools are WSL Verilator 5.052, cocotb 2.1.0, and Python 3.12. Windows orchestrates reproducible runs; commercial mapping, timing, power, and equivalence execute on university FastX. Retained interrupted or failed attempts are not counted as completed cases. The accepted source-level regressions and later equivalence bridges are distinguished rather than claiming every historical run was repeated on the last documentation revision.
-
-\subsection{Mapped-Netlist Equivalence and Gate Replay}
-Formality W-2024.09 verifies nine primary RTL/netlist pairs, two supplementary Main/Algorithm-2 pairs at $N=4$, and three current-Main-to-primary-netlist bridges. All 14 have zero failing, aborted, unverified, unmatched, or active-blackbox points, with no manual constants or don't-verify exclusions. Six primary FCFS/RR cases each contain one constant register that is explicitly not compared. Primary post-match diagnostics report zero undriven nets.
-
-The setup disables automatic setup assumptions, retains binary-X undriven handling, and verifies directly undriven outputs. An isolated RR $N=4$ netlist copy with inverted output-valid fails exactly that compare point while 6,892 others pass. This guards against a vacuous equivalence flow. Equivalence relates specified RTL to mapped implementation; it is not a formal proof that the English specification is correct.
-
-Power gate replay adds 900,000 checked cycles for the original nine cold cases and 32,098,500 for the supplementary experiments. These are actual zero-delay mapped-netlist executions, compared cycle by cycle to the independent model. Warmup cycles are checked but do not all contribute to measured activity, as detailed in Section~\ref{sec:power}.
-
-\section{Controlled Synthesis and STA Method}
-All primary results use a single clean source and frozen v2 profile (Appendix~\ref{sec:repro}). Design Compiler and PrimeTime W-2024.09 run with SAED32 RVT \code{saed32rvt\_tt0p78v25c.db} at TT, 0.78\,V, 25\,$^\circ$C. Table~\ref{tab:method} fixes the comparison conditions. The complete synthesized boundary includes FIFO storage, arrival metadata where required, the policy slot, and common hold/control. Traffic and memory/response models are excluded.
-
-\begin{table}[htbp]
-\caption{Common frozen measurement conditions.}\label{tab:method}
-\centering\small
-\begin{tabular}{@{}P{0.45\columnwidth}P{0.50\columnwidth}@{}}\toprule
-Condition & Setting\\\midrule
-Clock period & 25\,ns (40\,MHz)\\
-Setup / hold uncertainty & 0.10 / 0.05\,ns\\
-Input/output delay min / max & 0 / 2\,ns\\
-Input / clock transition & 0.1 / 0.1\,ns\\
-Output load & 2.656828\,fF nominal\\
-Wire-load estimate & Fixed ForQA, top mode; auto selection off\\
-DC optimization & \code{compile}, medium effort, one core\\
-Reset / exceptions & Reset timed normally; no false/multicycle/case-analysis exceptions\\\bottomrule
-\end{tabular}
-\end{table}
-
-During DC optimization only, output-pin maximum-capacitance targets are temporarily tightened to 0.75 of their original values. All 390 defined limits are restored before final reports, netlist, and SDC generation; 20 undefined library outputs are explicitly excluded from this temporary target. Fresh PrimeTime analysis uses the original DB and original acceptance limits. The library file is not edited. Emitted SDC rounds the nominal output load to 2.65683\,fF consistently across configurations.
-
-This v2 profile follows retained failing pilots and a verified shared timestamp-comparator optimization. It is applied anew to all nine primary configurations; old v1 and new v2 results are not mixed. A same-profile Main $N=16$ pilot improved setup slack from $-0.907946$ to $+1.158148$\,ns after the comparator change, with unchanged flip-flop count. That observation does not attribute every cross-version mapping change to a single logic expression. No policy-specific pipeline or service-timing change was introduced.
-
-Mapped area is reported in the library's area units. We do not convert to square micrometers or NAND2 equivalents without a validated normalization. Setup/hold slack is measured at the fixed 25\,ns period; no frequency sweep or silicon $F_{\max}$ is inferred. Hierarchical area partitions are nonoverlapping direct-child and top-local sums. Shared RTL can still map to slightly different cell sizes in different policy contexts.
-
-\section{Area and Timing Results}
-\subsection{Complete Switch Cost}
-Table~\ref{tab:primary} reports accepted full-switch results. Total area grows approximately linearly with the number of depth-16 source FIFOs. RR is smallest because it avoids per-entry arrival metadata and the oldest-head selection network. Main adds counters, classes, quota context, and classification logic to an arrival-ordered design.
-
-\begin{table}[htbp]
-\caption{Primary v2 full-switch results. Area is in $10^3$ library units; setup and hold are positive slack in ns at 25\,ns. Rounded presentation; full precision is retained in the artifact.}\label{tab:primary}
-\centering\setlength{\tabcolsep}{3pt}\footnotesize
-\begin{tabular}{@{}rlrrrr@{}}\toprule
-$N$ & Policy & Area & FF cells & Setup & Hold\\\midrule
-\PrimaryRows\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[htbp]
-\centering\reportaxis
-\begin{tikzpicture}
-\begin{axis}[ylabel={Total area ($10^3$ library units)},ymin=0,ymax=480,legend pos=north west]
-\addplot[blue!70!black,mark=square*,thick] coordinates {\AreaFCFS};
-\addplot[black,mark=triangle*,thick,dashed] coordinates {\AreaRR};
-\addplot[red!70!black,mark=*,thick] coordinates {\AreaMain};
-\legend{FCFS,RR,Main}
-\end{axis}
-\end{tikzpicture}\\[-3pt]
-\begin{tikzpicture}
-\begin{axis}[ylabel={Policy subtree ($10^3$ library units)},ymin=0,ymax=30]
-\addplot[blue!70!black,mark=square*,thick] coordinates {\PolicyFCFS};
-\addplot[black,mark=triangle*,thick,dashed] coordinates {\PolicyRR};
-\addplot[red!70!black,mark=*,thick] coordinates {\PolicyMain};
-\end{axis}
-\end{tikzpicture}
-\caption{Complete-switch scaling (top) and policy-subtree scaling (bottom), generated from the same accepted JSON dataset. Subtree area excludes FIFO-resident arrival metadata and is not the complete policy cost.}\label{fig:area}
-\end{figure}
-
-Main's total area exceeds FCFS by 5.89\%, 5.23\%, and 4.97\% at $N=4,8,16$, respectively. Relative to RR the increases are 39.27\%, 38.60\%, and 38.22\%. A small full-switch percentage does not mean the adaptive selector is nearly free: the common storage-heavy design dominates the denominator (Figure~\ref{fig:area}).
-
-FIFO subtrees, including enabled metadata, occupy 92.40--98.63\% of mapped area. At $N=16$, 256 entries contain 26,880 descriptor bits. FCFS/FAI additionally require 8,192 arrival bits plus the shared timestamp counter; RR omits them. Main has 35,773 mapped flip-flop cells versus 35,318 for FCFS and 27,102 for RR. These counts include the entire switch, not only logical descriptor storage.
-
-\begin{table}[htbp]
-\caption{Main total-area overhead and directly measured policy-subtree areas. Percentages are relative to the complete indicated baseline; subtree areas use library units.}\label{tab:overhead}
-\centering\setlength{\tabcolsep}{2.8pt}\footnotesize
-\begin{tabular}{@{}rrrrrr@{}}\toprule
- & \multicolumn{2}{c}{Main overhead (\%)} & \multicolumn{3}{c}{Policy subtree area}\\
-$N$ & vs FCFS & vs RR & FCFS & RR & Main\\\midrule
-\OverheadRows\bottomrule
-\end{tabular}
-\end{table}
-
-The policy subtree increases substantially from FCFS to Main (Table~\ref{tab:overhead}), but its area cannot be substituted for total policy overhead. Timestamps live in FIFO subtrees, and context-dependent mapping changes common-block area slightly. We therefore report both complete-switch differences and the diagnostic subtree breakdown rather than adding overlapping hierarchy totals or calling all differences pure selector cost.
-
-\subsection{Timing and Electrical Closure}
-All nine configurations meet setup, hold, and original-limit capacitance/slew checks. RR setup slack remains above 18.69\,ns across the matrix. FCFS falls from 13.072\,ns at four sources to 3.892\,ns at sixteen; Main falls from 10.496 to 1.158\,ns. Thus Main has the smallest observed margin at the common target, without requiring a different pipeline.
-
-The limiting Main paths run from FIFO read-pointer state to a source class-state register, coupling head selection and the closing-window update logic. FCFS's reported limiting paths run from a FIFO read pointer to output descriptor bits. RR's $N=8,16$ paths run from polling-pointer state to the descriptor output; its $N=4$ worst path instead starts at reset and ends at input-ready. These are mapped path observations, not a claim that only one block contributes delay.
-
-There are 140 untested timing checks: 64 in FCFS4, 68 in Main4, and four each in FCFS8 and Main8. Every listed reason is propagated-constant disabling, retained in raw reports. We do not call those checks tested or apply user false paths to hide them. The other five configurations have no untested checks. A separate survey of 542,065 used output-driver pins finds positive original capacitance limits and zero ordinary/CCS capacitance violations. The result is comparative pre-layout closure, not placement, routing, clock-tree, or multi-corner signoff.
-
-\section{Activity-Based Power}\label{sec:power}
-\subsection{Method and Cold-Start Measurements}
-VCS simulates each accepted mapped netlist with its university standard-cell model at zero delay, without SDF. SAIF switching activity feeds PrimeTime/PrimePower averaged power at the same corner and 25\,ns clock. Each policy receives the same intended source-generation trace and downstream-ready trace for a given $N$ and seed. Pending producers obey backpressure; actual FIFO acceptance and waiting times may differ. Each gate replay checks external valid/ready, source, and full descriptors against its policy's independent Python export.
-
-The cold-start matrix contains seeds 509, 510, and 511, each with 100,000 measured cycles per policy/source configuration. This is 27 cases and 2.7 million checked/measured cycles. No Main production window closes in these runs; all sources remain High. Table~\ref{tab:cold} preserves the tool's printed total-power precision. At $N=16$, equal printed values across seeds do not imply identical unrounded power or identical activity.
-
-\begin{table}[htbp]
-\caption{Qualified cold-start total power (mW). $E_{509}$ is whole-switch energy per completed transfer (pJ), derived from the seed-509 reported total over 2.5\,ms; it includes leakage and is workload-specific.}\label{tab:cold}
-\centering\setlength{\tabcolsep}{3pt}\footnotesize
-\begin{tabular}{@{}rlrrrr@{}}\toprule
-$N$ & Policy & Seed509 & Seed510 & Seed511 & $E_{509}$\\\midrule
-\ColdPowerRows\bottomrule
-\end{tabular}
-\end{table}
-
-RR $<$ FCFS $<$ Main holds for all three seeds under this workload and mapping. At sixteen sources, seed-509 total power is 10.3, 13.4, and 13.8\,mW for RR, FCFS, and Main, respectively. Reported internal power is approximately 3.941, 5.141, and 5.211\,mW; leakage is 6.364, 8.236, and 8.521\,mW. The small output-net switching component is additional to internal cell power, not a measure of all dynamic activity. Values are rounded independently and need not sum exactly to the printed total.
-
-Energy is calculated as $E=P_{\rm total}T_{\rm measured}/F_{\rm measured}$, where $F$ is the number of accepted output transfers in that activity interval. It includes clocked buffering and leakage, so it is not incremental energy of the arbitration decision. We report neither statistical significance from three seeds nor a general energy-efficiency or fairness result. Offered load and sink-ready behavior determine achieved transfers/cycle; descriptor-level throughput is not application IPC or CXL link bandwidth.
-
-\subsection{True Production-Boundary Measurements}
-To exercise classification with real production timing, each four-source policy runs 9,999,500 warmup cycles followed by 100,000 measured cycles without phase-cut reset, state preload, time skipping, or a reduced $W$. Each of the three 10,099,500-cycle gate replays checks every warmup and measured cycle. Together with the 18 new cold cases, the supplement adds 32,098,500 checked cycles: 29,998,500 warmup and 2,100,000 measured cycles.
-
-Main's first closing edge, global cycle 4,999,999, occurs during a held grant and produces $(B_H,B_H,H,B_H)$. The second closing, at 9,999,999, includes a fire and produces $(L,H,H,L)$ for the next cycle. In the measured interval the model attributes 44,207 fires to High visits and 10,901 to Low visits. These class labels are model evidence: the gate harness checks external pins rather than probing mapped class-state registers. Existing RTL production probes and Formality bridges provide separate support.
-
-The FCFS/Main pin streams first differ exactly at global cycle 10,000,000, when the second classification becomes effective. They differ in 11,173 subsequent rows, including selected sources/descriptors and some input-ready/acceptance behavior, while receiving the same intended generation and sink-ready trace. Equal intended traffic is not assumed to imply identical actual acceptance.
-
-\begin{table}[htbp]
-\caption{Qualified $N=4$ boundary-focused power. All three measure 55,108 fires in 100k cycles (55,109 accepted inputs). Powers are mW; $E$ is total pJ/transfer.}\label{tab:boundary}
-\centering\setlength{\tabcolsep}{2.8pt}\footnotesize
-\begin{tabular}{@{}lrrrrr@{}}\toprule
-Policy & Internal & Switching & Leakage & Total & $E$\\\midrule
-\BoundaryRows\bottomrule
-\end{tabular}
-\end{table}
-
-Table~\ref{tab:boundary} includes one classification in 100,000 measured cycles, versus the natural rate of one in five million: the classification-event density is 50 times higher. It is a boundary-focused sample, not production-average or steady-state power. Its workload also differs from the cold matrix. Subtracting cold and boundary totals would therefore not isolate classifier energy.
-
-\subsection{Annotation, Unknown Values, and Qualification}
-All 1,186,585 net activity records in the new 21-case PT audits use file-sourced toggle/static activity; all 368,663 flip-flop clock pins are reviewed. This does not imply every internal state was exercised or every leaf cell was fully annotated. The 206 literal-constant leaf cells are separately diagnosed, and 42 table-range issue pins have zero-toggle activity in constant/unused or zero-load contexts.
-
-Main's seven supplementary cases pass \code{check\_power}; each of the fourteen FCFS/RR cases retains two ramp-range and one load-range warnings with tool result zero. The corresponding original six FCFS/RR cold cases have the same qualification. Zero activity at diagnosed pins narrows the concern but does not turn extrapolated library-table values into clean power signoff. Missing unused cell outputs are audited separately rather than treated as missing required inputs.
-
-Cold SAIF contains transient unknown residency. The longest supplementary cold record has 82,737\,ns of transient X, or 3.30948\% of its 2.5\,ms window; this is not a power-weighted error bound. The three warmed measurement intervals have no transient X or Z. A total of 1,476 case-local always-X records are individually resolved to declarations with no connected leaf logic or top-level ports, including unused comparator outputs. SAIF aliases and hierarchy records can duplicate physical nets, so these counts are not unique-net coverage. Residence summaries do not locate X intervals in time. File annotation alone cannot establish knownness or state coverage.
-
-\section{Supplementary FAI Interpretation Results}
-The two interpretations are evaluated independently at $N=4$ after completion of the primary matrix. Ten paired $W=64/256$ stress traces produce 20 actual runs with matching intended stimulus hashes. Effective classes, offered sources, and acceptance timing differ. Algorithm-2 allocates more observed fires to Low visits in these traces; mean acceptance-to-fire wait is higher in eight of ten pairs, with per-run differences of 0.15--1.92 cycles in either direction. This establishes behavioral sensitivity, not a universal latency or fairness ranking.
-
-Algorithm-2 also passes 20 million actual production cycles across four windows, exercising stable and target-buffered classes at the real production boundaries. All 10,997,179 issued modeled responses complete after drain. The exact per-window class maps and closing-fire records are retained in the long-verification report. These tests distinguish KEEP/idle retention from Main's cancellation rule rather than using short all-High tests as evidence of the distinction.
-
-\begin{table}[htbp]
-\caption{Separately synthesized $N=4$ pair under the same frozen profile. Both have zero setup/hold/electrical violations; each retains 68 constant-disabled timing checks.}\label{tab:supp}
-\centering\setlength{\tabcolsep}{3pt}\footnotesize
-\begin{tabular}{@{}lrr@{}}\toprule
-Measurement & Main & Algorithm-2\\\midrule
-\SupplementRows\bottomrule
-\end{tabular}
-\end{table}
-
-The same-source supplementary Main result exactly matches its primary $N=4$ area, flip-flop count, and timing. Algorithm-2 reduces total mapped area by 31.513855 library units ($0.028626\%$), with unchanged 9,011 flip-flops. Policy-subtree area decreases by 0.323728\%, and setup slack improves by 0.051073\,ns (Table~\ref{tab:supp}). Common-block mapping differences mean the total and subtree deltas are distinct diagnostics. Both variants use the same source FIFO and output-control implementation.
-
-This small single-run difference does not materially change the primary hardware-cost conclusion at the measured corner. Run-to-run variation is not characterized; the result is not a universal equivalence of PPA. Under the owner's conditional scope rule, supplementary synthesis at $N=8,16$ is deferred. Algorithm-2 power is not measured, and Algorithm-2 does not replace Main in the nine primary experiments.
-
-\section{Discussion and Threats to Validity}
-\paragraph{Storage dominates the chosen boundary.}
-Depth-16 standard-cell FIFOs make the complete switch much larger than its policy subtree. The observed roughly 5\% Main-over-FCFS area premium is meaningful for this boundary, but would change with FIFO depth, a memory macro, or a different partition. RR's omitted timestamps are a legitimate policy difference; adding unused timestamps to RR would obscure that difference.
-
-\paragraph{Timing margins are conditional.}
-Increasing $N$ enlarges head selection and class-update logic. Main16's positive 1.158148\,ns margin supports the common 25\,ns target under the fixed wire-load estimate. It does not establish a shorter passing period. No final frequency sweep, placement/routing parasitics, clock-tree synthesis, process-corner sweep, or silicon validation is supplied. Propagated-constant timing exclusions remain visible.
-
-\paragraph{Correct adaptation is not application fairness.}
-Real-length windows, transition coverage, and distinct output sequences establish implementation behavior. They do not measure application slowdown, row-buffer locality, IPC, or a general fairness bound. Short cold runs deliberately never classify. The ten stress pairs are one workload family with shortened windows; their mean-wait observations cannot substitute for a broad production workload study. Per-source service/wait and acceptance-delay records are retained, but this report does not claim a comprehensive application-level performance ranking.
-
-\paragraph{Power is an estimate with explicit limits.}
-Zero-delay simulation omits SDF-dependent glitches; wire-load estimates omit routing and clock-tree power. Cold initialization X, constant-context table-range warnings, finite activity windows, and printed precision limit numerical interpretation. Trained-state power at $N=8,16$, Algorithm-2 power, additional workload families, and naturally weighted multiwindow average power remain unmeasured. The $N=4$ boundary sample is intentionally event-enriched.
-
-\paragraph{Reproducibility and review scope.}
-Exact source, profile, library, input-vector, and raw-report hashes link results to the tested artifacts. Failed pilots and audit repairs remain in the development record. Accepted measurements are not reconstructed from an AI answer or replaced with gate-count power proxies. University libraries/models and licenses are external prerequisites; a public checkout alone cannot reproduce commercial EDA runs. Independent reference tests and equivalence reduce, but cannot eliminate, shared specification or modeling mistakes.
-
-\section{Conclusion}
-A shared, verified descriptor-switch framework permits a controlled hardware-cost comparison of FCFS, RR10, and Main FAI across four to sixteen sources. All nine primary mappings meet the common pre-layout 25\,ns setup/hold/electrical target. Main costs approximately 5\% more total area than FCFS and 38--39\% more than RR, while FIFO-resident storage and required arrival metadata dominate the boundary. Main's timing margin decreases most sharply as source count grows. Qualified power estimates preserve RR $<$ FCFS $<$ Main in the tested cold workloads, with a separate production-boundary experiment documenting real classification behavior and its measurement limitations.
-
-The paper-pseudocode interpretation changes service behavior but has negligible total-area impact in the measured four-source pair. The resulting contribution is a reproducible, evidence-backed descriptor-level implementation study. Multi-output extensions, APR, physical signoff, and broader application fairness/power studies remain outside the completed scope.
-
-\section*{AI Use Acknowledgment}
-Claude Code with RTL Agent Team performed structured RTL implementation and verification; Codex orchestrated tasks, independently reviewed specifications/RTL and raw results, ran remote EDA, and prepared this report. Later quota-limited work used the owner's authorized GPT-6.1 Sol/high fallback; subsequent Opus 5.5 work used medium effort. Logs retain actual invocation provenance and failures. Numerical results derive from executed tools and archived evidence, not language-model predictions. Author names follow the supplied progress report; no unverified division of individual human contributions is asserted.
+\input{sections/hotnets-body.tex}
 
 \begingroup\footnotesize
-\begin{thebibliography}{9}
-\bibitem{fai} J. Li, Y. Liu, Y. Gu, and C. Wu, ``FAI-CXL: An Efficient Hardware-Accelerated Fairness-Aware CXL Memory Pool Management with Fine-Grained Cacheline-Level Interleaving,'' in \emph{IEEE International Conference on Parallel and Distributed Systems (ICPADS)}, 2025. doi: \href{https://doi.org/10.1109/ICPADS67057.2025.11322896}{10.1109/ICPADS67057.2025.11322896}. Algorithm 2, p.~5.
-\bibitem{bliss} L. Subramanian, D. Lee, V. Seshadri, H. Rastogi, and O. Mutlu, ``The Blacklisting Memory Scheduler: Balancing Performance, Fairness and Complexity,'' SAFARI Technical Report No.~2015-004, Mar.~2015. \href{https://arxiv.org/abs/1504.00390}{arXiv:1504.00390v1}.
+\begin{thebibliography}{99}
+\bibitem{cxl_intro} D. Das Sharma, R. Blankenship, and D. Berger, ``An Introduction to the Compute Express Link (CXL) Interconnect,'' \emph{ACM Computing Surveys}, vol.~56, no.~11, pp.~1--37, 2024. doi: \href{https://doi.org/10.1145/3669900}{10.1145/3669900}.
+\bibitem{pond} H. Li \emph{et al.}, ``Pond: CXL-Based Memory Pooling Systems for Cloud Platforms,'' in \emph{Proc. 28th ACM Int. Conf. Architectural Support for Programming Languages and Operating Systems}, vol.~2, 2023, pp.~574--587. doi: \href{https://doi.org/10.1145/3575693.3578835}{10.1145/3575693.3578835}.
+\bibitem{tpp} H. Al Maruf \emph{et al.}, ``TPP: Transparent Page Placement for CXL-Enabled Tiered-Memory,'' in \emph{Proc. 28th ACM Int. Conf. Architectural Support for Programming Languages and Operating Systems}, vol.~3, 2023, pp.~742--755. doi: \href{https://doi.org/10.1145/3582016.3582063}{10.1145/3582016.3582063}.
+\bibitem{directcxl} D. Gouk, M. Kwon, H. Bae, S. Lee, and M. Jung, ``Memory Pooling With CXL,'' \emph{IEEE Micro}, vol.~43, no.~2, pp.~48--57, 2023. doi: \href{https://doi.org/10.1109/MM.2023.3237491}{10.1109/MM.2023.3237491}.
+\bibitem{case_pool} P. Levis, K. Lin, and A. Tai, ``A Case Against CXL Memory Pooling,'' in \emph{Proc. 22nd ACM Workshop on Hot Topics in Networks}, 2023, pp.~18--24. doi: \href{https://doi.org/10.1145/3626111.3628195}{10.1145/3626111.3628195}.
+\bibitem{my_cxl_pool} Y. Zhong \emph{et al.}, ``My CXL Pool Obviates Your PCIe Switch,'' in \emph{Proc. Workshop on Hot Topics in Operating Systems}, 2025, pp.~58--66. doi: \href{https://doi.org/10.1145/3713082.3730393}{10.1145/3713082.3730393}.
+\bibitem{stfm} O. Mutlu and T. Moscibroda, ``Stall-Time Fair Memory Access Scheduling for Chip Multiprocessors,'' in \emph{Proc. 40th IEEE/ACM Int. Symp. Microarchitecture}, 2007, pp.~146--160. doi: \href{https://doi.org/10.1109/MICRO.2007.21}{10.1109/MICRO.2007.21}.
+\bibitem{fqmem} K. J. Nesbit, N. Aggarwal, J. Laudon, and J. E. Smith, ``Fair Queuing Memory Systems,'' in \emph{Proc. 39th IEEE/ACM Int. Symp. Microarchitecture}, 2006, pp.~208--222. doi: \href{https://doi.org/10.1109/MICRO.2006.24}{10.1109/MICRO.2006.24}.
+\bibitem{atlas} Y. Kim, D. Han, O. Mutlu, and M. Harchol-Balter, ``ATLAS: A Scalable and High-Performance Scheduling Algorithm for Multiple Memory Controllers,'' in \emph{Proc. 16th IEEE Int. Symp. High-Performance Computer Architecture}, 2010, pp.~1--12. doi: \href{https://doi.org/10.1109/HPCA.2010.5416658}{10.1109/HPCA.2010.5416658}.
+\bibitem{tcm} Y. Kim, M. Papamichael, O. Mutlu, and M. Harchol-Balter, ``Thread Cluster Memory Scheduling: Exploiting Differences in Memory Access Behavior,'' in \emph{Proc. 43rd IEEE/ACM Int. Symp. Microarchitecture}, 2010, pp.~65--76. doi: \href{https://doi.org/10.1109/MICRO.2010.51}{10.1109/MICRO.2010.51}.
+\bibitem{bliss} L. Subramanian, D. Lee, V. Seshadri, H. Rastogi, and O. Mutlu, ``The Blacklisting Memory Scheduler: Achieving High Performance and Fairness at Low Cost,'' in \emph{Proc. IEEE 32nd Int. Conf. Computer Design}, 2014, pp.~8--15. doi: \href{https://doi.org/10.1109/ICCD.2014.6974655}{10.1109/ICCD.2014.6974655}.
+\bibitem{fai} J. Li, Y. Liu, Y. Gu, and C. Wu, ``FAI-CXL: An Efficient Hardware-Accelerated Fairness-Aware CXL Memory Pool Management with Fine-Grained Cacheline-Level Interleaving,'' in \emph{Proc. IEEE Int. Conf. Parallel and Distributed Systems (ICPADS)}, 2025, pp.~1--8. doi: \href{https://doi.org/10.1109/ICPADS67057.2025.11322896}{10.1109/ICPADS67057.2025.11322896}. Algorithm 2, p.~5.
+\bibitem{cxl_interplay} S. Mao \emph{et al.}, ``CXL-INTERPLAY: Unraveling and Characterizing CXL Interference in Modern Computer Systems,'' in \emph{Proc. 62nd ACM/IEEE Design Automation Conference}, 2025, pp.~1--7. doi: \href{https://doi.org/10.1109/DAC63849.2025.11132607}{10.1109/DAC63849.2025.11132607}.
+\bibitem{contention_cache} C. Tirumalasetty and N. R. Annapareddy, ``Contention Aware DRAM Caching for CXL-Enabled Pooled Memory,'' in \emph{Proc. Int. Symp. Memory Systems}, 2024, pp.~157--171. doi: \href{https://doi.org/10.1145/3695794.3695808}{10.1145/3695794.3695808}.
+\bibitem{hpc_pool} J. Wahlgren, M. Gokhale, and I. B. Peng, ``Evaluating Emerging CXL-Enabled Memory Pooling for HPC Systems,'' in \emph{Proc. IEEE/ACM Workshop on Memory Centric High Performance Computing}, 2022, pp.~11--20. doi: \href{https://doi.org/10.1109/MCHPC56545.2022.00007}{10.1109/MCHPC56545.2022.00007}.
+\bibitem{cxldmsim} Y. Wang \emph{et al.}, ``CXL-DMSim: A Full-System CXL Disaggregated Memory Simulator With Comprehensive Silicon Validation,'' \emph{IEEE Trans. Computer-Aided Design of Integrated Circuits and Systems}, vol.~45, no.~4, pp.~1787--1801, 2026. doi: \href{https://doi.org/10.1109/TCAD.2025.3607145}{10.1109/TCAD.2025.3607145}.
+\bibitem{redit} M. Kim \emph{et al.}, ``REDIT: Redirection-Enabled Memory-Side Directory Architecture for CXL Memory Fabric,'' \emph{IEEE Computer Architecture Letters}, vol.~24, no.~2, pp.~385--388, 2025. doi: \href{https://doi.org/10.1109/LCA.2025.3621612}{10.1109/LCA.2025.3621612}.
+\bibitem{sync_cxl} J. Suetterlein, J. Manzano, and A. Marquez, ``Synchronization for CXL Based Memory,'' in \emph{Proc. Int. Symp. Memory Systems}, 2024, pp.~178--185. doi: \href{https://doi.org/10.1145/3695794.3695810}{10.1145/3695794.3695810}.
+\bibitem{rethinking_pool} T. Xing and A. Barbalace, ``Rethinking Applications' Address Space with CXL Shared Memory Pools,'' in \emph{Proc. 4th Workshop on Heterogeneous Composable and Disaggregated Systems}, 2025, pp.~52--59. doi: \href{https://doi.org/10.1145/3723851.3723858}{10.1145/3723851.3723858}.
+\bibitem{rixner} S. Rixner, W. J. Dally, U. J. Kapasi, P. Mattson, and J. D. Owens, ``Memory Access Scheduling,'' in \emph{Proc. 27th Int. Symp. Computer Architecture}, 2000, pp.~128--138. doi: \href{https://doi.org/10.1145/339647.339668}{10.1145/339647.339668}.
+\bibitem{gupta} P. Gupta and N. McKeown, ``Designing and Implementing a Fast Crossbar Scheduler,'' \emph{IEEE Micro}, vol.~19, no.~1, pp.~20--28, 1999. doi: \href{https://doi.org/10.1109/40.748793}{10.1109/40.748793}.
+\bibitem{wfq_sort} K. McLaughlin, S. Sezer, H. Blume, X. Yang, F. Kupzog, and T. Noll, ``A Scalable Packet Sorting Circuit for High-Speed WFQ Packet Scheduling,'' \emph{IEEE Trans. Very Large Scale Integration (VLSI) Systems}, vol.~16, no.~7, pp.~781--791, 2008. doi: \href{https://doi.org/10.1109/TVLSI.2008.2000323}{10.1109/TVLSI.2008.2000323}.
+\bibitem{arbiter_ppa} S. Singh, J. Ravindra, and B. R. Naik, ``Power and Area Calibration of Switch Arbiter for High Speed Switch Control and Scheduling in Network-on-Chip,'' in \emph{Proc. Int. SoC Design Conf.}, 2016, pp.~5--6. doi: \href{https://doi.org/10.1109/ISOCC.2016.7799765}{10.1109/ISOCC.2016.7799765}.
 \bibitem{artifact} J. Chiang and D. Chou, \emph{CXL Scheduler Project: Frozen Specification v1.0 and Experimental Evidence}, ECE 509 project artifact, 2026. Specification commit \code{1af80967}; report evidence snapshot \code{9141dfe}. Source manifests and reproduction instructions accompany this report.
 \end{thebibliography}
 \endgroup
-
-\clearpage
-\appendix
-\section{Artifact and Reproduction Guide}\label{sec:repro}
-\begingroup\raggedright
-The evidence cutoff is October 21, 2026 (Asia/Taipei). Table~\ref{tab:commits} separates source revisions instead of implying a single commit generated every historical result. The report-only work changes neither the frozen specification nor the tested RTL/model/profile. All main numerical tables and plotted coordinates are generated from accepted JSON; report generation never invokes SSH or an EDA tool.
-
-\begin{table}[htbp]
-\caption{Source provenance. Short hashes identify full Git commits recorded in the repository and evidence manifests.}\label{tab:commits}
-\centering\small
-\begin{tabular}{@{}P{0.67\columnwidth}l@{}}\toprule
-Artifact / stage & Commit\\\midrule
-Approved Spec v1.0 & \code{1af80967}\\
-Verified common timestamp comparator & \code{d82f1b5}\\
-Primary area/STA mapped source & \code{759f86b}\\
-Supplementary/current RTL source & \code{c8e7ea8}\\
-Original seed-509 power tooling/export & \code{c0658fb}\\
-Supplementary power tooling/export & \code{43bf975}\\
-Accepted evidence at report start & \code{9141dfe}\\\bottomrule
-\end{tabular}
-\end{table}
-
-Primary data are \path{docs/ppa/primary-20261021-v2.json}; supplementary area/STA is \path{docs/ppa/algorithm2-n4-20261021.json}. Power uses \path{docs/ppa/power-20261021.json} and \path{docs/ppa/power-supplement-20261021.json}. Equivalence uses \path{docs/ppa/formality-20261021.json}. The common profile is \path{syn/profiles/saed32-rvt-tt-25ns-forqa-cap075-v2.json}, canonical SHA-256 beginning \code{6f4777f001fba4e8}; the unchanged university DB hash begins \code{844d4474c02f7711}. Full digests appear in the companion manifest.
-
-% Fixed appendix column break separates evidence provenance from reproduction instructions.
-\newpage
-From the report project directory, run \code{python generate\_results.py}, then compile \code{main.tex} twice with PDFLaTeX or use the Codex LaTeX editor's compiler. The script requires only Python's standard library and rejects incomplete matrices, inconsistent profiles, wrong acceptance counts, or invalid power/equivalence outcomes. LaTeX dependencies include geometry, mathptmx, amsmath, booktabs, pgfplots, caption, and hyperref. Editable source and the generated PDF are separate deliverables; proprietary assets are not distributed.
-
-Functional commands, run IDs, failures/repairs, source hashes, model/effort provenance, and raw evidence paths are maintained in \path{docs/DEVELOPMENT_REPORT.md} and milestone reports. Commercial replay instructions remain in \path{docs/POWER_METHOD.md}, \path{docs/FORMAL_EQUIVALENCE_2026-10-21.md}, and the FastX synthesis/STA guides. Ignored raw artifacts are present in this working copy but require deliberate archival for transfer to a different machine; Git-tracked summaries alone are not the full commercial evidence bundle.
-
-The five-page first progress report and supplied FAI-CXL/BLISS PDFs were inspected during final-report preparation. Their file digests and inspection scope are recorded in the companion README. The progress report supplies the English two-column layout, title, and author line; it is not used as proof of final completed milestones. Historical specification statements about then-unavailable PDFs are preserved as dated provenance.
-\par\endgroup
 \end{document}

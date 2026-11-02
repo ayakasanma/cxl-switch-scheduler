@@ -27,5 +27,5 @@
     "new_power_measured_cycles": 2100000,
     "energy_formula": "reported_total_W * measured_duration_seconds / measured_fires; includes leakage"
   },
-  "generated_results_sha256": "595b2c6aab82f5aa74d4815f38248f667fef227f14b2fe2152df0d91522ee9e9"
+  "generated_results_sha256": "c1ae15bb7b7a2c5084b46a2eef043f2e0af1d46fe36fb712ecf489f2526a94db"
 }
