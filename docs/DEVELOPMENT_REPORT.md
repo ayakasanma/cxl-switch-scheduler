@@ -851,6 +851,21 @@ clean906ac86. Prior264rawmetricsand348protectedfiles(including188dirtyFinal)reha
 NoFinaledit/build/render,SSH/newdependency/RTL/refc/Spec/PPA/gem5/Algorithm2changes. Allfullrun
 processesandimplementationwriterhavefinished;onlydocumentationandfinalGitcheckpointremain.
 
+## 2026-10-22 — Final report v2 release: Flash polish and four-panel evidence
+
+Released [main-v2.pdf](final-report/main-v2.pdf) as the seven-page report (six body pages plus
+one references page). GPT6.1Sol/high refined the evidence-led body; Gemini3.8Flash/high
+(conversation62aca687-61fc-4872-8df9-ea5ac56d7672,265.69s) performed the language pass.
+Codex restored the clean Flash body after layout experiments, fitted the figure and captions,
+and verified that numerical values, citations, labels, and claim strength were preserved.
+The new [four-panel hardware figure](final-report/generated/hardware_cost_v2.tex) adds the
+N4 service-cost frontier to the accepted area, timing, and power evidence. Main reduces
+sparseP99 by45.03%/38.64% versusFCFS at1.000000descriptor transfer/cycle; its area premium
+is4.97–5.89% overFCFS, whileRR10 retains a burst-tail advantage. NoRTL, PPA, raw evidence,
+Spec, refc, gem5, or Algorithm2 run was repeated or modified. Final checks: seven pages,
+zeroLaTeX errors/overfull boxes/undefined references/missing glyphs, and visual inspection
+of all figures and references.
+
 ## 2026-10-23 — Main-SQ diagnosis complete; conditional implementation gate fails
 
 Branch experiment/main-sq starts from bb7f407623812c1866bafe2352a0433ffad263c8 in the same
@@ -933,3 +948,3006 @@ Preserved694disjoint original protected/source files including518Final,264earlie
 and the owner's pre-existing15-line Final-v2 development entry. No Final edit/build/render,
 Spec/oldRTL/model/PPA change or new hardware measurement. New report append is separate
 from the owner's entry in the Git index. All simulations/native writers have finished.
+
+## 2026-10-23: approved revision program, initial implementation checkpoint
+
+Owner explicitly approved implementation of the revised F1-F16 program, including
+closed-loop DAC/AGE model screening and at most one gate-qualified new insight RTL.
+This authorization preserves separate manuscript revision approval. The previous
+Main-SQ completion above remains valid for that task; new revision workers are active.
+
+Codex added immutable matrix generation/source-hash audits, paired-seed statistics,
+an issue ledger, method/attribution differences and an execution record under
+`docs/experiments/revision-20261023/`. The initial matrix contains498 planned jobs:
+468 unconditional and30 conditional on a single insight winner. Generated NOT_RUN
+rows are not experiment completion. Reanalysis of the original15 HOG runs recomputes
+histograms, ranks and service without adding RTL cycles. F1's denominator correction
+is Main38.22-39.27% above RR, equivalently RR27.65-28.20% below Main; the manuscript
+has not been changed.
+
+Disjoint Codex workers implement Python DAC/AGE models/screens, six missing formal
+bridge orchestration, and a generalized performance harness. Native Claude Code
+2.1.306 / RTL Agent Team0.14.6 remains the RTL implementer, actual Opus5.5/medium.
+Its first testbench attempt returned a safeguard/temporary-CWD clarification with no
+implementation, outerexit0. The RTL coder then created four experimental RTL files
+and strict-lint evidence before a service safeguard rejection, outerexit1.
+A fresh coder retry also ended exit1 with the same safeguard. This is not usage
+exhaustion and does not trigger the authorized Sol fallback. A fresh native
+testbench-dev invocation is tracked separately; functional acceptance remains open.
+Exact prompts/settings/streams/errors/exits are in
+`.setup-logs/implementation/revision-20261023/`.
+
+Parent independent audit: matrix3, statistics3, experimental model13, screen runner7
+and bridge tooling8 tests all PASS,34 total; source hashes stable through this audit.
+All531 protected accepted RTL/spec/manuscript files match the entry snapshot.
+Raw suite outputs and protection results are in `parent-audit/summary-initial.json`
+under the same ignored evidence root. These checks do not establish RTL equivalence.
+Parent review also identified incorrect delta-based candidate ranking; correction
+to absolute worst cold/trained B mean P99 and a regression test are in progress.
+
+Six missing FCFS/RR source bridges remain0/6. Three pinned SSH attempts started zero
+remote shells/preflights/license probes/Formality processes. The missing temporary
+trust material was restored only from the previously approved exact archived public
+key; a local path-quoting defect was repaired. The latest attempt failed
+noninteractive authentication, with no established cause beyond that denial.
+No trust weakening, credential guessing, remote asset copying or PASS inference.
+`BRIDGES.md` and `bridges/final-attempt-accounting.json` record the full history.
+
+Core production matrix, candidate advancement/RTL/PPA, matched trained power,
+approved paper revision and the subsequent independent three-reviewer re-review
+remain incomplete. Subsequent checkpoints must report actual evidence, including
+negative results, without replacing missing runs with short-window pilots.
+
+### Revision execution checkpoint: source freeze and native testbench repairs
+
+The insight worker froze15 transitive source dependencies and launched
+`artifacts/implementation/insight-screen/production-sealed-20261023T101008Z`:
+60 actual-W5M HOG configurations and eight four-window feedback configurations,
+at most three model workers. All13 model and13 screen tests pass, as do
+sealed W256 sensitivity pilots (12 HOG,8 feedback). Absolute worst cold/trained
+B mean P99 now controls the resource-allocation tie-break, with a regression
+test. First three production baseline configurations exited0; final screening
+is pending and no DAC/AGE RTL candidate is authorized by these partial results.
+
+Native Opus5.5/medium repaired the correctness testbench's closing-edge
+sampling, coverage accounting, uninterrupted BLISS clear coverage, and exact
+clear/held boundary schedules. The original failed diagnostic and a repaired
+attempt retaining one BLISS failure are archived. Final diagnostic
+`revision-baseline/20261023T101410Z_1489` passes three lint cases,15 model
+tests and21 cocotb tests, no skips, stable sources. Native process exit0 is
+recorded alongside a terminal stop-hook error; acceptance uses actual raw
+strict-runner/JUnit evidence.
+
+Parent full36 correctness run `20261023T101627Z_2445` then passed36 lint
+cases and15 unit tests but failed nine RR configurations' structure assertion:
+Verilator removes a constant-only empty generate scope. All other tests in
+those cases passed; the complete run remains FAIL/exit1, with stable hashes.
+Another native invocation exclusively owns the testbench repair, checking
+actual timestamp-storage absence and constant outputs instead of visibility
+of an empty scope. No RTL is changed to accommodate a test. Production
+performance remains gated on a successful full rerun and matched pilots.
+
+Parent reviewed the robustness generator before production: heavy-ID exchange
+must permute source0/3 from reset, including training. Training heavy0 then
+changing roles during measurement introduces backlog/adaptation and required
+an extended guard; dedicated adaptation already measures that effect.
+The initial matrix archive is retained. Source matrix flags are amended for
+the30 affected rows; counts and seeds stay fixed, while their canonical IDs
+change. A new immutable snapshot will accompany the corrected generator.
+An explicit joint eligible-ready utilization denominator was also requested.
+
+Independent parent checkpoint
+`parent-audit/checkpoint-20261023T1022/summary.json` records42 tests passing
+across six suites. All535 protected paths selected from the native RTL entry
+snapshot match, as do15 sealed model dependencies. These are preservation and
+Python checks, not added RTL performance/formal results. Offline area
+attribution, trained-power preparation and a strict matrix evidence index are
+assigned disjoint new-file scopes; their outputs are not yet accepted.
+
+### Revision continuation at approved99400de: 2026-10-24
+
+The owner confirmed534f92a and99400de as the expected Main-SQ handoff and
+instructed continuation at99400ded42cc63c3b206bd5d13f51d36344b2689.
+No existing manuscript/unrelated changes were reverted.
+
+The full sealed MODEL_ONLY batch production-sealed-20261023T101008Z is complete:
+60 HOG jobs and eight four-real-W5M feedback jobs, evaluation exit0, unchanged
+15-file source set. Parent reloaded all68 reports through the strict WSL
+source/ZIP/validation binding path and recomputed exactly the saved PASS gate
+(.setup-logs/implementation/revision-20261024/screen-ingest-audit.json).
+Initial Windows re-ingest correctly rejected WSL absolute artifact bindings;
+the final check used WSL without weakening checks.
+
+DAC2 alone advances: paired mean P99 Main to DAC2 is18.2->2.0 coldA,
+33.8->16.0 coldB,10.0->1.0 trainedA,20.8->12.0 trainedB. All four endpoints
+improve in all five exploration seeds. Maximum heavy-service fraction drop
+is0.000068360043 (0.0068360043 percentage points). DAC1 ablation gives
+2.0/16.4/2.0/16.4; therefore per-source allocation contributes separately
+from historical2:1 weights. All six AGE settings show zero mean B change and
+fail benefit screening. No confirmation seed or RTL benefit is inferred.
+Native Opus5.5/medium RTL Agent Team is assigned only new isolated DAC source,
+unit-top, filelist, test and runner paths; existing performance sources remain
+released. Prompt/command/stream/settings/entry hashes are retained in
+.setup-logs/implementation/revision-20261024/dac-native/.
+
+The RR native structure repair ended with explicit429 session quota exhaustion.
+The approved GPT6.1 Sol/high fallback repaired only testbench hierarchy checks,
+with actual model/effort retained in sol-rr-structure-repair/provenance.json.
+Diagnostic20261023T102832Z_9245 passed2 lint,15 model and10 cocotb tests.
+Parent full36 rerun20261023T171119Z_303 passed36 lint,15 model tests and
+all applicable dynamic tests, zero skips, stable hashes, exit0.
+Archive review found its new hier_util.py import absent from sources.zip;
+the runner dependency list and a regression check were corrected (2 testsPASS).
+Full source-complete rerun20261023T171608Z_276 is retained separately.
+
+Previous in-memory worker IDs were unavailable after handoff. Replacement
+workers own the same disjoint performance/area/evidence-index/trained-power
+paths. The paper remains read-only; remote source bridges/newPPA/power remain
+blocked by the already documented noninteractive SSH authentication failure.
+
+Source-complete baseline acceptance20261023T171608Z_276 is now final PASS:
+36 lint configurations,15 independent-model tests and226 cocotb tests, zero
+failures/errors/skips, stable sources, complete_matrix=true and exit0.
+Parent independently checked every ZIP member against its manifest and current
+bytes, including hier_util.py; archive SHA256
+275b590f8f05d1b587e5e4ca8f407d9addd6b78a1f11628dbe695dcae8372076.
+The separate baseline-archive-audit.json records this check.
+
+The replacement performance writer repaired a pre-simulation GNU Make failure
+caused by a build directory containing Coding Space. It now reuses the accepted
+Linux cache/CXL_BUILD_ROOT convention, with a regression. The failed six-policy
+pilot is retained. Final39-file freeze passes30 traffic/runner pure tests;
+pilot-n4-seed509-finalfreeze passes all six policies, six lint and51 combined
+unit/cocotb tests, zero skips,104.318s. This is W256 sensitivity evidence only.
+N16 sensitivity and a real-W5M exploration resource run precede core production.
+Static heavy-ID swap includes reset/training and preserves canonical descriptor
+streams/tags. Joint eligible-ready utilization and per-source conservation
+are now explicit validated result fields.
+
+Offline F8 area attribution expands540,590 mapped leaves across all nine
+historical primary archives, zero unresolved ownership, exact category sums
+and precision-bounded Decimal reconciliation to total_cell_area.
+An initial fixed tolerance rejected a small N16 RR report-rounding residual;
+the repaired bound is derived from printed precision and explicitly retained.
+Parent also required an independent test of whether hierarchy explains the
+reported cell-count differences. Neither leaves nor leaves+nonleaf occurrences
+matches number_of_cells; the discrepancy remains a warning, not an invented
+explanation. Full table/leaf evidence is in AREA_ATTRIBUTION.md and
+revision-area/continuation-20261024-hierarchy; this is not new synthesis.
+
+The strict evidence index initially overrequired all three trained/cold lanes
+for every core row and rejected the real runner's selected-production-subset
+scope. Parent corrected both interpretations:120 core N4 jobs remain120 trained
+A/B runs; optional cold evidence is separate; a fully completed selected bundle
+can validate its declared rows while global matrix completion remains false.
+Regression fixtures preserve rejection of partial/missing/hash-mismatched
+evidence. No model or pilot contributes a production matrix PASS.
+
+F12 local preparation passes14 tests, six short W256 exports and three full-B
+W256 exports, with independent serialized replay and source ZIP checks. All18
+three-policy/three-seed/A-B production commands are prepared. No W5M export,
+native gate replay, SAIF or PT power was launched; modes12/13 need native
+allowlist support and remote authentication remains blocked. Power work keeps
+its approved lower priority than core confirmation/causal/robustness work.
+
+### Continuation checkpoint: 2026-10-24, HEAD99400de
+
+The owner explicitly confirmed the handoff at99400de; the parent verified
+HEAD99400ded42cc63c3b206bd5d13f51d36344b2689 without changing commits.
+A fresh comparison against the native DAC entry snapshot found535 protected
+accepted-RTL/spec/manuscript files unchanged. Existing dirty paper artifacts
+remain untouched.
+
+Parent reran the final offline area18 tests, statistics4 tests and strict
+evidence-index14 tests, all PASS. The final hierarchy-count audit retains
+unexplained number_of_cells residuals in all nine cases; area reconciliation
+and complete leaf attribution do not resolve that reporting-field definition.
+Evidence index checkpoint index-06 records no production matrix PASS yet;
+model screening and baseline correctness remain separate inventories.
+
+The performance writer restored the historical training-boundary rule:
+only the designated cold generation cohort must complete at that boundary.
+Unmeasured late training arrivals may remain pending; A/B guards still require
+all sparse queues drained. Fresh W256 pilot-n4-seed509-trainingfix and
+pilot-n16-seed509-trainingfix pass. The real-W5M N16 FCFS seed509 resource run
+resource-n16-fcfs-seed509-w5m-trainingfix is running; core production remains
+gated on its complete validated source-bound result and memory assessment.
+
+Native DAC session dac-native ended exit1 after1062.436s with service-side
+reasoning_extraction, not quota exhaustion. It produced draft DAC scheduler,
+standalone top/filelist and testbench, but no accepted correctness result.
+A fresh native RTL Agent Team session dac-verification uses the same
+Opus5.5/medium and only the isolated DAC source/test/runner/doc scope to finish
+verification. No fallback model or existing performance dependency was changed.
+
+The analysis adapter now exists with source-bound paired-run validation;
+its initial28-test result comprises10 adapter,14 index and4 statistics tests.
+It correctly reports zero accepted core runs and no bootstrap intervals at
+this checkpoint. Review found optional cold payloads use a boolean in raw
+results while lanes use cold-A/B labels; the index owner is correcting that
+boundary and adding successful cold integration coverage before acceptance.
+
+### Subsequent execution checkpoint: 2026-10-24
+
+Native DAC verification now completed: Opus5.5/medium, installed RTL Agent Team,
+exit0 after1042.885s. Run `revision-dac/20261023T174033Z_1699` records54
+strict lint passes, six intentional invalid-parameter rejections,192 cocotb
+passes across18 configurations,four runner tests and13 frozen-model unittest
+tests, with zero failures/errors/skips and stable24-source closure. Parent
+independently verified source ZIP bytes and current hashes. ZIP SHA256 is
+`d2707bc5fc31e6ef11e8b4ef073a2047eca873892b78151b5e8fa370cd0634aa`.
+The native writer fixed a combinational dependency warning, the model test
+counting convention and directed test fixtures; the initial failed run and
+mutation checks remain retained. Accepted default RTL and the39-source core
+performance freeze were not changed. Production DAC benefit, full-four-window
+RTL feedback, mapped equivalence and25ns timing remain unverified.
+
+The repaired index passes16 tests, adapter14 and statistics4. Optional cold
+evidence is correctly typed and separate from the120 trained confirmation
+denominator. Adapter checkpoint `revision-current-analysis/20261024-adapter-03`
+reports no accepted confirmation cohort and no bootstrap interval.
+
+Parent prepared an exact459-row core queue, comprising458 queued jobs plus
+the single real-W5M N16 FCFS seed509 resource row. Queue validation checks the
+exact ID set, trained lane, source ZIP and unchanged pilot bindings, actual
+resource process exit0, and three-worker memory estimate below70% of available
+memory. All validation uses explicit checks that survive Python optimization.
+The exit watcher binds the existing Windows WSL process handle, command and
+creation time; it does not infer success from PID disappearance.
+
+Read-only adversarial review exposed descendant cleanup after the group
+leader exited; the parent repaired cleanup to check the whole owned group and
+send KILL after its deadline. Six mock checks pass under normal and optimized
+Python; a real isolated WSL TERM-ignoring descendant check also passes.
+A malformed test context-manager fixture and an asynchronous KILL observation
+race were repaired and rerun. No resource or unrelated process was stopped.
+Independent final review found no remaining concrete launch blocker.
+Supervisor session62785 is now running from
+`.setup-logs/implementation/revision-20261024/production-supervisor`; it waits
+for the actual resource receipt before validating and starting the core queue.
+The resource was still running beyond6.25M cycles at this checkpoint.
+Neither supervisor launch nor correctness acceptance contributes a production
+matrix PASS. Candidate production and trained power remain separate gates;
+remote authentication is still blocked and manuscript files remain read-only.
+
+The released DAC performance harness now passes23 pure tests under Windows
+and WSL. W256 seed509 pilots
+`revision-dac-performance/pilot-dac2-seed509-w256-20261024` and
+`pilot-dac1-seed509-w256-20261024` each pass one lint plus43 tests with zero
+failures/errors/skips. Each executes209,699 actual non-reset cycles, including
+4,739 drain cycles, on the same arrival trace. Both contribute zero production
+matrix rows. DAC2 simulation wall time is55.217s, peak RSS49,044KiB; DAC1 is
+40.867s,49,468KiB. These short runs do not establish W5M runtime or held-path
+coverage; full native correctness supplies the separate held-path evidence.
+
+Parent independently repeated23 tests and re-ingested the sealed screen,
+native correctness, release and DAC2 pilot:102 native,275 screen and10 pilot
+bindings validated. The53-file performance freeze is
+`4eca15454a0ba1c75a88e5f0431f32730a50c02bc047fa8ca3a899715b206227`;
+its shared39-file core freeze remains
+`800653c08ab5d2047ae4f11362c653344b49953c18c0ccfb33c89bd62d84af86`.
+Independent read-only review found no concrete production blocker. Parent
+authorized exactly30 frozen DAC2 production jobs, first ten robustness jobs
+then20 confirmation jobs, one simulation worker/build2, stopping on a failed
+group. No DAC1 production or confirmation-based tuning is authorized.
+The launcher is being prepared in ignored logs; authorization is not an
+assertion that production has started or passed. Index/analysis writers own
+separate files outside both source closures to integrate conditional evidence
+and explicitly validate shared-core compatibility for paired DAC2/Main runs.
+
+The real-W5M N16 FCFS seed509 resource run subsequently finished PASS:
+actual10M training plus measurement/drain,11,401,520 non-reset cycles,
+simulation wall2698.33s and peak RSS220,044KiB. The complete runner reports
+PASS after2785.7s; the Windows process-handle observer recorded the original
+wrapper exit0 at2026-10-23T18:18:43.7193032Z. The supervisor's strict archive,
+source and memory validation succeeded. Core queue PID4141 started the120-row
+N4 confirmation group via runner4146 at18:18:51Z, three simulation workers and
+build2. This is one accepted production row; the120-row group is running,
+not accepted.
+
+The DAC2 wrapper also started ten robustness rows at one simulation worker
+and build2. Active evidence is
+`revision-dac-performance/dac2-production-20261024-launcherfix-00-insight-robustness`,
+wrapper3985, runner3988, tool session77602. The first launcher attempt was
+controlled-stopped to repair its archive membership check, which omitted the
+allowed context/EXECUTION.md member. Frozen53 performance sources and parameters
+did not change. The initial wrapper exit143/child exit-15 and fresh repaired
+launch are preserved; no confirmation seed had started at that handoff.
+Eleven launcher selfchecks pass under the actual WSL environment. Parent
+first invoked those Linux-specific launcher tests under Windows and observed
+missing killpg/getsid errors, then reran in WSL with11/11 PASS; no production
+source was changed for platform support.
+
+The launch plan's original wording incorrectly attributed final go to a new
+direct human message. An adjacent
+`dac-performance/production-authorization-correction.json` records that the
+sender was the parent agent acting within the already approved user plan.
+Original bound launcher/plan bytes and hashes are preserved. This corrects
+provenance, not the authorized scope. DAC2 performance remains pending and
+the study has not completed its498-row matrix.
+
+Conditional DAC indexing is now integrated without modifying either frozen
+performance closure. The existing inspector dispatches the DAC schema,
+validates its pinned53-source release, shared39 core hashes, sealed acceptance
+blobs, exact conditional IDs and selected_policy, raw exits/JUnit and archives.
+W256 and DAC1 records remain descriptive with zero matrix contribution.
+Index checkpoint
+`revision-evidence-index/20261024-index-01/index-09/matrix-coverage.json`
+has SHA256
+`aed7219fe93a5bf5f5782bb72d5c86a0e9231cfec0f654ba1257495a573717bf`
+and reports1 PASS,130 RUNNING,367 NOT_RUN,0 FAIL,0 UNRESOLVED out of498.
+RUNNING includes queued jobs in active bundles, not130 simultaneous workers.
+Parent independently reran23 index,20 adapter and4 statistics tests, all PASS.
+
+Analysis checkpoint
+`revision-current-analysis/20261024-adapter-dac-index09-01/analysis.json`
+reinspects saved-index evidence. It keeps core confirmation0/120, conditional
+confirmation0/20 and robustness0/10 separate, with four descriptive W256
+profile endpoints and no confirmatory intervals. Shared39 source compatibility,
+exact arrivals/configuration and seed pairing are required for DAC2/Main
+comparisons; full53 versus39 source manifests need not be identical. The two
+production queues remain active and incomplete.
+
+### Owner-requested SSH diagnosis, 2026-10-24
+
+Continuing at owner-confirmed99400de, a fresh strict pinned SSH probe established
+the server connection and matched the approved host key, then exited255 during
+batch authentication. Evidence:
+`.setup-logs/implementation/revision-20261024/ssh-diagnosis/20261023T184836Z`.
+The configured master socket is absent; historical receipts explicitly record
+its deliberate closure after earlier work. WSL has no SSH key directory or
+agent socket, and Windows ssh-agent is stopped/disabled. No service outage,
+password expiration or incorrect owner password was established.
+
+Prepared ignored owner-terminal `ssh-diagnosis/login.py` to reuse the approved
+pin and socket, obtain interactive authentication through SSH without logging
+credentials, then start the existing six-bridge runner after a successful
+authenticated batch probe. Its argument/trust/immutability selfchecks and eight
+bridge unit tests PASS. No interactive login or EDA invocation occurred.
+The core and DAC production supervisors remain active; incomplete bundle step
+passes do not promote whole matrix rows. Read-only verification found zero
+changes among539 RTL/spec/manuscript files in the DAC-native entry snapshot,
+including the separately added native DAC RTL. No frozen performance source
+was edited. Offline preparation of the matched DAC PPA/equivalence adapter is
+assigned separately while authentication awaits the owner's terminal.
+
+Independent index-10 audit at02:49:51 Taipei confirmed all four supervisor/runner
+PIDs alive and unchanged frozen39/53 hashes. Three FCFS confirmation result
+files (seeds529-531) passed local checks; the incomplete120-row bundle has not
+received final acceptance. DAC robustness seed509 last logged8.25M cycles.
+Index-10 remains1 PASS,130 declared RUNNING,367 NOT_RUN,0 FAIL/UNRESOLVED;
+matrix-coverage SHA256:
+`c79ccb3c4c8d2d930e67c4b4de313f38724e730f133192ff583ee13e7d93e429`.
+The analysis documentation now correctly identifies the accepted resource row
+as N16 n-expansion evidence, outside N4/DAC confirmation cohorts.
+
+### SSH restored and matched DAC PPA authorized, 2026-10-24
+
+The owner completed interactive authentication. Login and subsequent batch
+probe exited0 at18:59:49-51Z; six-bridge run
+`revision-bridges-20261023T185951Z` passed remote preflight. FCFS N4, RR N4
+and FCFS N8 wrappers exited0; the full six-case/downloaded-report audit is
+pending. The earlier authentication blocker is resolved, not a server failure.
+
+The new offline DAC PPA adapter is frozen and independently reviewed without
+a concrete launch blocker. Parent repeated11 unit tests, all PASS. Prepared
+tar `dac-ppa/prepared-20261023T185811Z/payload.tar` has SHA256
+`017d58f88edce7b62494466fd571ad6f70230105ba379a6350e0ca61281b8b96`;
+manifest SHA256
+`759586524658dbbc93bf005d76e2e9df98c03c23560ded9283044e47ed14becf`.
+It binds the accepted native DAC2 N4/D16/W5M sources and the original frozen
+TT25ns cap075-v2 profile, complete policy/metadata/hold/FIFO state and unchanged
+DC/PT templates. Parent authorized one fresh-directory remote DC/PT invocation
+followed by its own mapped-netlist equivalence, stopping on failure and
+retaining all evidence. No new RTL or manuscript modification is authorized.
+New Formality parameterized-name parsing, area/timing and compare-point results
+remain unverified until actual reports are available.
+
+Matched DAC execution actually started at2026-10-23T19:06:49Z under run
+`revision-dac-ppa-20261023T190649Z`, launcher PID57768. Ten ignored-launcher
+selfchecks pass (payload/current61 inputs, pinned SSH, sequential execution,
+safe paths/archives, download hashes and no overwrite). The exact reviewed
+payload uploaded with exit0; a separate read-only monitor exited0 and observed
+remote wrapper PID197011 in RUNNING_DCPT. Tool version handling recognized
+the existing W-2024.09 informational dc_shell version-query exit1 convention.
+No synthesis/STA/formal acceptance follows from launch or version queries.
+The first DAC robustness cocotb step also now exits0; its ten-row bundle
+remains RUNNING and unaccepted as a complete cohort.
+
+Six source bridges subsequently completed PASS at
+`artifacts/fastx/revision-bridges-20261023T185951Z/`.
+Parent independently reran audit_case for all six actual downloaded report
+sets and matched the complete local report hashes against the remote manifest.
+Passing compare points FCFS/RR N4,N8,N16 respectively:
+8967/6893,17793/13672,35443/27227. Compared registers:
+8855/6781,17676/13555,35317/27101, plus one accounted optimized constant
+register per configuration. No user constants/exclusions, active blackboxes,
+postmatch undriven nets or failing/aborted/unverified/unmatched points were
+accepted. This closes the six missing declared source bridges, not workload
+or unrestricted parameter verification.
+
+During the separate native read-only power review, its owner updated one
+exporter metadata status string to remove the now-resolved remote-auth blocker.
+The review correctly records sources_unchanged=false and is not a production
+freeze. Owner confirmed the sole source-map change and native read-only tools;
+the core39/DAC53 closures are unchanged. No power production export was
+launched, and the unrelated completed DAC PPA payload is unaffected.
+
+Independent completed-report review accepts the six historical source bridges
+and the new DAC mapped equivalence. DAC has9014 DFF +112 output bits =9126
+passing points, zero failing/aborted/unverified/unmatched/constant registers,
+all28 user setup commands0/0 and no user constants/exclusions/blackboxes.
+Pre-match undriven0/40 resolves to0 post-match. SVF has122 accepted and12
+rejected uniquify operations,0 unsupported/unprocessed; the proof succeeds.
+The original SVF remains remote and is bound by handoff hashes.
+
+Independent area/STA review also accepts the specified DAC2 N4 matched
+pre-layout result: cell area109794.784709,9014 registers, worst reported
+setup/hold slack+10.398800/+0.038578ns,36348 met/0 violated/68 untested.
+All68 untested checks exactly match propagated-constant disabled arcs:
+64 arrival-counter D=0 and4 counter SETB=1. Parent's first one-off parser
+missed four inline SETB rows; handling the actual inline/wrapped formats
+resolved the parser assertion without report or criterion changes.
+Independent leaf area reconciles within0.000002002126 report precision.
+Cell-count semantics retain a63-cell residual after including hierarchy;
+matched Main has the same limitation. DAC versus Main total cell area differs
+by-0.2680185%, with3 more registers. No power, physical-area, physical-signoff
+or isolated-credit-area benefit is claimed.
+Results and exact scope are recorded in DAC_PPA_RESULTS.md.
+
+For F12, parent authorized the native RTL Agent Team/Opus5.5 medium writer to
+extend only check_power_replay.py, sim/power/tb_power.sv and
+test_power_extension.py for trained modes12/13, preserving legacy modes,
+all warmup checks and measured-only annotation. These files are outside the
+frozen39/53 closures. Native execution, tests, fresh power freeze and
+production export remain separate gates; no production power export has run.
+
+The native power implementation actually launched at19:19:41Z with PID85452,
+Opus5.5/medium and installed rtl-agent-team:rtl-coder. Its invocation permits
+only the three assigned files and bounded sequential native tests.
+Parent caught a prompt field typo: the exporter uses smoke_cycles, not
+smoke_measured_cycles; an adjacent correction receipt preserves the original
+prompt and requires matching the actual exporter schema without an alias.
+This is a pending implementation/testing item, not accepted mode support.
+
+Parent conditionally authorized exactly one actual-W5M Main/seed509/A export
+plus serialized independent audit only after native success, meaningful
+bounded tests, a separate Codex review without a concrete blocker, a fresh
+explicit power source/evidence freeze, unchanged core39/DAC53 and resource
+checks. No other17 exports or remote VCS/power run are authorized at this
+stage. The conditional producer has not started at this checkpoint.
+
+At03:20:36 Taipei, parent found zero changes among539 protected RTL/spec/
+manuscript files. Core N4 has six completed PASS cocotb steps and DAC robustness
+has one, with zero failed steps; both whole bundles remain RUNNING and
+incomplete. These are progress counts, not accepted complete-cohort totals.
+
+
+## 2026-10-24 owner model override and interrupted-queue inspection
+
+The owner explicitly requested temporarily stopping new Opus calls and assigning
+its remaining work to GPT6.1 Sol. This supersedes the quota-only fallback trigger
+for this session. Two explicit gpt-6.1-sol/high delegates were accepted by the
+agent API: trained-power three-file implementation and interrupted-queue recovery.
+The prior agent handles were unavailable in this runtime; fresh delegates preserve
+the existing scope and evidence instead of starting another Opus invocation.
+
+At08:53 Taipei, WSL process inspection found none of the former core/DAC
+supervisor/runner PIDs3985,3988,4141,4146, nor simulator/runner processes.
+Both durable queue files still said RUNNING; those statuses are stale. The cause
+of interruption is unknown. Core N4 contains39 raw result JSONs and DAC robustness
+contains7, with no failed steps in the saved summaries. These counts are progress
+only, not complete-bundle or paired-cohort acceptance. Recovery must preserve
+all original files and run only independently validated outstanding work.
+
+Both exact frozen source closures (core39 and DAC53) remain unchanged. All539
+protected RTL/spec/manuscript files also match the native-entry hashes.
+No manuscript edits were made. Evidence and explicit delegate/model settings:
+`.setup-logs/implementation/revision-20261024/sol-handoff-20261024T0853/receipt.json`.
+
+The failed native power stream was inspected directly: its terminal event has
+subtype=success but is_error=true and an actual HTTP429/session-limit message.
+CLI exit1 and unchanged assigned files remain the operative outcome; the
+misleading event subtype is not a successful implementation. WSL reports uptime
+22 minutes at08:55 Taipei, consistent with a fresh instance but insufficient to
+establish why the previous queues stopped. Current available memory is14,954MiB
+and local C: free space116GiB; recovery retains the prior worker limits.
+
+The Sol writer released the three-file trained-power patch. Parent's independent
+review found that self-consistent zero-service closing counts could initially
+coexist with an impossible declared Main class transition. The writer reproduced
+two failing mutations, tied evidence to the class transition, and reran the
+45-test WSL suite:44 pass/one missing-Tcl skip, no failures. Windows19 contracts
+include the Tcl test and pass. Parent independently reran all five new trained
+contracts and verified released source hashes. The patched replay retains legacy
+modes and measured-only annotation; synthetic header/SAIF fixtures are not power.
+
+A fresh33-file power source archive and independent review receipt are under
+`revision-20261024/power-parent-review-20261024T0904`. Exactly one actualW5M
+Main/seed509/A exporter launched at09:04 Taipei with Windows PID5104, including
+its serialized independent replay. Output is
+`artifacts/fastx/revision-trained-power-main-A-s509-20261024T0904`. Its process
+exit, source stability and complete audit remain pending. This is not a SAIF/PT
+measurement; the other17 exports and remote power await first-case acceptance.
+Core39/DAC53 are unchanged after the patch. All remaining frozen sources stay
+read-only during this export.
+
+Queue recovery's exact source/JUnit/exit/config audit identifies39 core and7
+DAC completed raw runs eligible for reuse, not yet sealed matrix acceptance.
+Its ignored adapter retains original Run finalization and does not change frozen
+runner code: it copies hash-checked original logs/XML/results only for validated
+cache hits, executes missing jobs, then reruns the original full-result validation
+and archive creation. Recovery code/plan/origin receipts are archived separately
+in each new bundle. Fourteen recovery tests pass. Parent reviewed the source,
+cache failure guards, tool environment, process cleanup and Windows-owned WSL
+handles, then authorized this exact prepared continuation. The plan retains all
+488 queued jobs (458 core plus30 DAC), reusing46 completed simulations; the
+resource row remains separate. Global budget stays core3/DAC1 plus one power
+producer. Initial preparation wrongly required six N16 pilots; actual accepted
+pilots are three N16 policies and six N4 policies. Correcting that invented
+guard preserved the failed preparation and did not rerun or weaken real evidence.
+Prepared plan: `queue-recovery/prepared-20261024T0108Z/plan.json`. Actual
+relaunch/PIDs are recorded by its Windows wrapper; authorization is not completion.
+
+Actual recovery launch confirmed at2026-10-24T01:06:21Z (09:06 Taipei):
+Windows owner PID19492 retains WSL handles85712(core)/70372(DAC). WSL lane
+supervisors380/383 and active group children394/395 are live. Initial strict
+lint and unit steps pass; completed cache reuse and remaining simulations are
+not yet a finalized bundle. Durable handle receipts and new artifacts are under
+`queue-recovery/prepared-20261024T0108Z/windows-owned-20261024T010621Z` and
+its sibling `runs/`. Parent authorization and the actual launch are separate
+recorded events; no completed-cohort inference or manuscript edit was made.
+
+### 2026-10-24 09:18 Taipei: continuation audit and remaining power preparation
+
+Parent independently observed WSL core/DAC lane and group processes alive,
+with all four actual simulators near100% CPU after about590 seconds. Windows
+supervisor19492 and Main509A exporter5104 are also alive. The first power
+capture still lacks final metadata/audit/exit; it is not accepted power evidence.
+
+Sol's index sidecar completed three bounded recovery/archive compatibility
+tests and invoked the unchanged index/analysis CLIs, both exit0. The strict
+snapshot remains1 PASS/130 declared RUNNING/367 NOT_RUN; incomplete groups
+are not promoted from raw PASS steps. The two sidecar agents continue using
+gpt-6.1-sol/high; no Opus invocation occurred.
+
+Remote-power preparation confirms the standalone checker uses only standard
+library imports and matches the released hash. Its strict master probe exits255
+because the old local control socket no longer exists after the observed WSL
+restart; no credential failure or remote tool/license outage is inferred.
+Parent reviewed the one-case automatic VCS/replay/PT plan, conditional on
+completed export acceptance and authenticated preflight. No upload or tool run
+has been authorized to bypass these checks. Sidecars now prepare tested,
+bounded one-case remote execution and the remaining17 sequential exports,
+without launching them or editing any frozen source.
+
+Parent's independent source check passes39 core,53 DAC performance and33 power
+dependencies, plus535 protected accepted RTL/spec/manuscript files, zero changes.
+The exact check result is under
+`revision-20261024/parent-continuation-20261024T0118Z/source-check.json`.
+Issue ledger and execution notes now distinguish accepted six-case bridges,
+accepted DAC pre-layout proof/timing, live comparative jobs and unmeasured
+matched power. Manuscript revision and independent re-review remain pending.
+
+Parent reran the statistics/matrix suites from `scripts/`:seven tests pass,
+including fixed bootstrap pairing, cohort rejection, seed separation and
+window/activity boundaries. The first invocation from the repository root
+used package-style test names and failed imports because these existing tests
+expect `scripts/` on the import path; correcting the invocation resolved both
+import errors without a source change.
+
+At09:19 Taipei the first Main509A exporter finished vector generation:
+10100000 rows and205735748 gzip bytes, metadata status
+`EXPORTED_INDEPENDENT_AUDIT_PENDING_GATE_NOT_RUN`. Its two actual closes are
+cycles4999999/9999999, transitioning heavy source H->B_H->L while the three
+sparse sources remainH. The integrated independent serialized replay is still
+running. This records generation progress only, not audit or power acceptance.
+
+At09:27 Taipei parent independently reran13 remote-executor tests and14
+remaining-export orchestration tests, all pass. Review found and the Sol writer
+fixed the download location for the actual `reports/run-status.txt`; the
+corresponding shell-path regression passes. Remote execution also binds the
+external exporter exit, final audit, exact payload and runtime sources, and
+does fresh tool/disk/pinned-input checks before upload. No remote run occurred.
+Interactive terminal PID10788 now runs the strict-pin reconnect helper only;
+it reads authentication directly from the terminal and does not rerun bridges.
+The current environment has no available configured identity file, SSH agent
+or master socket; this does not imply remote credentials are invalid.
+
+The remaining17-export adapter is released and parent reviewed. Its final
+plan SHA256 is
+`a7ef124d8e30204957b0e459cf0e770376855c033f3ea7cca2e6c8cbf87a8e68`.
+Parent launched Windows supervisor7008, observed
+`WAITING_EXISTING_FIRST_EXPORT_NO_RERUN`. It retains a verified native handle
+to5104 (executable and creation time checked), requires actual process exit0
+plus the existing wrapper exit receipt and completed source-bound serialized
+audit, then writes a bound local acceptance receipt and runs exactly17 further
+captures sequentially. Any failure/drift stops without automatic retry or
+overwrite. It cannot bypass the first audit and has no remote/EDA stage.
+No second power producer was started. Evidence, frozen scripts, tests and
+parent launch authorization are under
+`power-parent-review-20261024T0904/remaining-plan/`.
+
+At09:30 Taipei the recovered core bundle contains42 raw performance result
+JSONs, versus39 imported originals:three new actual simulations completed
+successfully (RR1 seed548, RR10 seeds529/530), with their strict cocotb steps
+exit0 and no failures/errors/skips. Three successor simulators are live.
+The DAC bundle still contains its seven imported results and one running
+simulation. Neither group is sealed yet, so these additional raw successes
+do not change accepted matrix counts or justify confirmation intervals.
+
+At09:30:20 Taipei the original Main509A exporter and serialized audit
+actually completed exit0:10100000 rows, elapsed1558.342 seconds including
+679.501 seconds of independent audit. Its native retained handle also observed
+exit0. The continuation then stopped safely on an adapter error: the existing
+wrapper writes integer `exit`, whereas the newly reviewed reader expected
+`exit_code`. Parent missed that actual-schema mismatch in the first review.
+No remaining capture started and the successful first export is retained.
+
+Parent's subsequent actual-export validation found a second adapter mismatch:
+the exporter freezes32 dependencies, while the broader parent33 freeze also
+contains independent `scripts/test_power_extension.py`. Every shared source
+hash matches and there are no exporter-only entries. The remote adapter had
+incorrectly required these two scopes to be identical. Sol is repairing the
+exact32-source projection while retaining checks on all33 parent inputs, and
+the shared first-exit reader with real-schema regression tests. Neither finding
+is a scheduler failure or grounds to rerun the successful export. Original
+artifacts, stopped supervisor and failed parent validation remain preserved;
+details are in `parent-continuation-20261024T0118Z/power-first-integration-findings.json`.
+
+At09:35 parent repeated actual first-export validation with the repaired exact
+projection:PASS, including actual gzip/text count and hashes, archive contents,
+all33 current parent inputs,32 exported dependencies, four mapped inputs,
+audit/phase/closing/cut-state consistency, original exit0 and retained native
+exit0. The full model replay was not repeated. Receipt:
+`parent-continuation-20261024T0118Z/power-first-actual-acceptance.json`.
+All17 repaired remote-executor tests pass independently. The local Main509A
+payload is206325760 bytes with SHA256
+`e76160b19d3116eb9e46e09b2eb0e06eda2b184dd9a8cb1bb21d22d6c8636af3`;
+it is prepared and accepted for the one-case remote scope, not uploaded.
+
+The Sol exit-schema repair uses one shared reader for the exact original
+pid/exit/UTC-finish schema and retains later child exit_code records unchanged.
+Parent independently repeated16 tests, all pass. A fresh plan binds the repaired
+scripts; old plans, stopped supervisor and failed tests remain intact.
+At09:37:19 parent launched the direct remaining17 batch, Windows PID46420;
+actual first child FCFS/A/seed509 PID73864 is running. New plan SHA256:
+`e7fa1616d6d537da1c487b718f636ee239cbd411bbbe6676ccf2be5f77e374fe`.
+Its accepted first receipt and launch authorization are in
+`remaining-plan/prepared-exitfix-20261024t0133z/`. No first export rerun, new
+paper edit or Opus invocation occurred. SSH authentication and all actual remote
+gate/SAIF/PT power stages remain pending.
+
+At09:39 parent reviewed and independently repeated all five one-case
+authentication-watch tests:PASS. Parent verified the released watcher and all
+fixed payload/runtime/acceptance bindings, then launched Windows watcher77520.
+Observed status is `WAITING_EXACT_AUTH_RECEIPT`, remote execution count0.
+It waits for the exact interactive login result, actual successful probe bytes
+and a live local master, then invokes the already accepted Main509A remote
+executor once. Any failure retains its claim/logs and stops without retry.
+It cannot create another payload, launch other exports or grant semantic power
+acceptance. Receipt: `power-sol/remote-preparation/parent-watch-launch.json`.
+The current interactive authentication remains pending; previously successful
+bridges/PPA are not rerun.
+
+Final09:40 parent source check still passes core39, DAC53, power33 and535
+protected accepted RTL/spec/manuscript files, zero differences. Raw result
+counts remain42 core/seven DAC, including the three newly completed core runs.
+The direct17-export batch and core/DAC queues continue in background; no complete
+cohort or measured power claim follows. Check result:
+`parent-continuation-20261024T0118Z/final-source-and-raw-check.json`.
+
+
+## Continuation checkpoint2026-10-24 ~13:02 Taipei
+
+The current WSL boot ID is `a5f75540-6cdf-4cc5-8e3a-6f9e2808c840`,
+different from the prior recovered queue's `44b0c61b-26e3-4c63-83ac-444ef2900868`.
+Old Windows/WSL lane handles were absent; old RUNNING receipts were stale.
+This establishes another kernel-instance change, not its cause. No successful
+raw result was discarded. Parent revalidated frozen core39/DAC53 and the
+interrupted raw steps before resuming the identical immutable recovery plan.
+
+The DAC robustness bundle `runs/dac/00-insight-robustness/attempt000`
+passed independent `inspect_performance_bundle` with zero problems: all10
+actual production RTL rows accepted. Core confirmation retains60/120 successful
+raw runs; DAC confirmation retains1/20. Neither partial group establishes a
+complete confirmation cohort. New attempt001 receipts reuse those61 raw runs;
+the completed robustness group is skipped after its own strict acceptance.
+Parent Windows supervisor68980 owns the new core/DAC WSL handles. Four actual
+simulators (three core, one DAC) were observed alive at ~99%CPU. No frozen
+simulation code was changed and no actual failed simulation was silently retried.
+
+Strict index/analysis snapshot `queue-recovery/index-handoff/snapshot-20261024t0510z`
+exits0/0 and reports11/498 PASS,140 declared RUNNING,347 NOT_RUN,
+zero FAIL/UNRESOLVED. RUNNING includes queued rows, not140 workers. The11
+accepted rows are ten DAC robustness plus the prior N16 resource run. Partial
+confirmation cohorts do not produce confidence intervals or benefit claims.
+Core39/DAC53, all33 power dependencies and539 protected RTL/spec/manuscript
+files matched their recorded hashes. Parent receipts are under
+`queue-recovery/continuation-1258/`.
+
+The previous remote power reconnect had exited255 without executing EDA.
+A fresh interactive approved pinned reconnect now succeeded at
+`power-sol/remote-preparation/login-20261024T050140Z`: login0, exact
+read-only probe0, strict host checking true, zero EDA/bridge jobs. The former
+watcher is not restarted against its failed receipt. Sol/high is preparing
+continuation against the new successful receipt, with read-only target checks
+before the already approved single Main509A payload can execute. The six
+accepted bridges and DAC PPA are retained without reruns.
+
+The Windows local power progress records six completed additional captures
+and an interrupted active FCFS/B/seed510; its old native batch/child PIDs are
+absent. Sol/high is validating completed captures and preparing a scoped
+continuation; this stale RUNNING status is not called live. All paper files
+remain untouched. No Opus invocation was made.
+
+
+## Accepted continuation launches2026-10-24 ~13:09 Taipei
+
+Local power validation accepts7/18 exact W5M serialized captures with native
+exit0, independent audit, hash/ZIP/contracts and frozen33/mapped12 checks.
+The accepted seven are Main509A plus FCFS509A/B, RR509A/B, Main509B and FCFS510A.
+The former active FCFS510B has no completed audit/native exit receipt and is
+retained as interrupted with unknown termination cause. It is not relabelled
+as a failed methodology result or overwritten. Sol/high prepared exact eleven
+remaining identities under fresh `continuation-1258/recovery11/captures`.
+Parent repeated the read-only native recovery validation exit0, checked exact
+plan/runner bytes, and launched Windows producer72684 once. Its first child39912
+is actually running FCFS510B. One producer, original contracts, source guards,
+native child exits and stop-on-first-error remain enforced; no successful
+capture is regenerated. Recovery plan SHA256:
+`e50df4b0af36e43be7f3f295f34d74c151fe5b869d3fed572ca7485212c41ff9`.
+
+Remote continuation uses the actual new SSH login/probe PASS and the unchanged
+accepted Main509A payload/executor. Read-only exact-target checks observed no
+existing directory or matching process. Parent independently repeated12
+resume tests PASS and checked released script/plan hashes. The timestamp guard
+repair addresses a synthetic same-second folder precision edge case; the real
+current login already passed before that fix. Both old reviews remain intact.
+Parent launched single remote executor8816 with reviewed plan SHA256
+`24b5e2a737d7282d34d6e3f8e54d10e674760d31d05a1e4f4876c4503a56d030`.
+The shared exclusive claim exists, actual remote preflight and upload both
+exit0, and the power stage is in progress. No replay/SAIF/PT or semantic
+acceptance is granted yet. No completed bridges/PPA were rerun.
+
+Source-bound acceptance/launch receipts:
+`power-parent-review-20261024T0904/continuation-1258/` and
+`power-sol/remote-preparation/continuation-1258/`. Core/DAC four-worker
+continuation remains alive. No Opus call, manuscript edit or commit occurred.
+
+
+## Measured continuation checkpoint2026-10-24 13:36 Taipei
+
+Parent independently inspected three newly completed Main production runs,
+seeds529/530/531, through the unchanged recovery validator. Raw identity,
+configuration, actual tool exits, JUnit, source archive and payload checks pass.
+Core confirmation now has63/120 successful raw runs; full-group sealing and
+confidence intervals remain pending. Receipt:
+`queue-recovery/continuation-1258/raw-checkpoint-1336.json`.
+This checkpoint does not promote partial raw rows into the strict11/498 count.
+
+FCFS510B local trained-power capture completed in its fresh recovery path with
+native exit0 and independent audit. Parent rechecked contract, sources/mapping,
+completed file hashes and recorded exit. Eight/18 local captures are now
+accepted; RR510A is running. This yields four complete local A/B capture pairs,
+not four accepted power matrix rows. Receipt:
+`power-parent-review-20261024T0904/continuation-1258/parent-checkpoint-1332.json`.
+The ongoing single native producer retains all ten remaining identities.
+
+A bounded read-only remote monitor verified actual simv execution, no compile
+or simulation failure lines, about1.5k CPU seconds and ongoing vector-file
+position advance. At13:34 the replay had reached7,000,000 warmup cycles;
+it was not waiting for authentication or license checkout. Compile warnings
+are8973 TFIPC and one ICTA-SI. Prior exact-mapped MainN4/model diagnostics
+already classified8973 omitted-output TFIPC warnings; current warning identity
+and the one ICTA-SI message are being checked against that evidence, not waived.
+No SAIF/PT semantic acceptance or power benefit is claimed. Monitor evidence:
+`power-sol/remote-preparation/continuation-1258/monitor-1332/`.
+
+The remaining17 remote-case adapter is being prepared/tested in an isolated
+ignored scope. It cannot launch before the first case's independent semantic
+receipt. Current frozen producers/executor/payloads, accepted bridges/PPA and
+manuscript are unchanged. No Opus invocation or commit occurred.
+
+
+### 2026-10-24 13:48 continuation: first trained power returned; semantic review pending
+
+Owner-directed continuation uses GPT6.1 Sol/high for delegated work and makes no
+Opus call. HEAD remains owner-approved99400de; manuscript remains read-only.
+The first Main509A trained gate/SAIF/PT job returned all28 allowlisted files with
+remote exit0. Parent recomputed all28 file hashes, checked identical source
+before/after inventories, compile/sim/PT/shell exits0, exact10,100,000 gate cycles
+and100,000 measured cycles. SAIF duration is2,500,000ns; clockTC199999,TX0;
+all9011 unique FFclock pins have file-derived activity0.0799996. PrimeTime reports
+3.466e-03W for this single case and no check_power issues. This is a reported
+pre-layout TT25ns, zero-delay/no-SDF ideal-clock estimate; it is not yet a
+semantically adopted result or a comparative power benefit. Independent review
+is classifying the34 leaf constant-pin gaps and unconnected-output unknown
+SAIF records. Evidence: prepared-parent-20261024t013541z/parent-returned-evidence.json
+under the ignored power-sol/remote-preparation scope. Parent's initial ad-hoc
+check incorrectly required unscoped clk net names; it was corrected to allow
+hierarchy-local clk nets while preserving exact pin/activity checks. No RTL or
+runtime change was made for this check.
+
+RR510A local capture independently passed native-exit, existing export-validator,
+source/mapped/audit/hash checks without repeating a full10M model replay. Local
+accepted captures now9/18; RR510B is running. Receipt:
+power-parent-review-20261024T0904/continuation-1258/parent-checkpoint-1351.json.
+Core N4 confirmation has63/120 successful raw cocotb runs and DAC confirmation
+2/20, both groups still RUNNING/unsealed; no partial bootstrap is computed.
+DAC robustness10/10 remains sealedPASS. Four WSL simulators are active. Parent
+rechecked core39, DAC53, power33 and539 protected RTL/spec/manuscript files;
+all hashes match their frozen entry inventories.
+
+Remaining17 remote adapter is being finished in its exclusive ignored scope;
+no additional remote power case has been launched. A separate Sol/high writer
+owns only the evidence-index ingestion/tests/documentation to support strict
+A/B power-row acceptance. Each of nine matched power rows requires both arms'
+actual reviewed remote evidence; one local capture or one returned arm cannot
+complete a matrix row. Existing frozen simulation/power sources are unchanged.
+
+
+### 2026-10-24 13:53 first matched trained power arm semantically adopted
+
+Independent Sol/high review adopted only Main509A trained pre-layout power with
+no blocking issues. Parent independently compared the56 scoped always-X SAIF
+paths against the hash-pinned prior linked-PT report: all have zero top ports,
+leaf connections and nonoutput hierarchy pins. The34 deficient leaf cells match
+32 literal-zero D pins and two literal-one SETB pins, with68 actual propagated-
+constant disabled arcs. No new simulation or proprietary library query was
+needed for these already-proven disconnected identities. This does not assert
+that all SAIF records are known or all leaf pins annotated.
+
+Reported power is3.466mW (switching0.01918mW, internal1.331mW,
+leakage2.116mW; rounded printed quantities). Scope remains zero-delay/no-SDF,
+ideal clock, pre-layout TT25ns; no physical signoff or cross-policy benefit.
+Independent evidence is in power-sol/remote-preparation/continuation-1258/
+semantic-main509a/semantic-review.json. Parent bound the exact review, prepared
+payload, all28 returned hashes and command transcript in
+power-parent-review-20261024T0904/continuation-1258/remote-matrix/
+first-main509a-semantic.json. This one arm contributes zero completed A/B power
+matrix rows. The remaining17 adapter still requires its own final reviewed
+release before launch, and each returned case needs its individual review.
+
+
+### 2026-10-24 13:54 remaining17 remote trained-power execution started
+
+Parent repeated all13 isolated adapter testsPASS, verified the actual first
+semantic release and first FCFS509A native capture, then launched the frozen
+serial remaining17 executor as WindowsPID46196. PlanSHA is
+10c1b353a83267ba3e0f2719961fb6907855ccf9071074dda2c44514118563e7;
+adapterSHA152ef345420a6d2713b079c87eadcd2dd9f6d5d8d5adbfba5d4573abee2c033f.
+First FCFS509A preflight/upload exits0 and power stage is running. It uses exact
+existing mapped assets, strict-pinned SSH, exclusive claims and no automatic
+retry. Local capture readiness is checked per case, with bounded waits on the
+live producer. Only exact-hash execution/vectors.txt and duplicate payload.tar
+inside each newly owned successful case can be removed after verified download;
+canonical gzip/localpayload/reports/SAIF and every failed/old/first artifact stay.
+Storage checks reserve4GiB plus one active-case budget. Parent authorization,
+launch, output and progress are under continuation-1258/remote-matrix/. Initial
+test fixture relied on the actual parent receipt being absent; it was corrected
+to an isolated missing temporary path, with the failed run retained. Independent
+semantic review remains required for every returned arm; no additional power
+row is accepted merely by starting this executor. No frozen39/53/33 runtime or
+manuscript source was edited.
+
+
+### 2026-10-24 13:56 strict power evidence index extension checked
+
+Sol/high extended the existing evidence index in its assigned three-file scope.
+Parent repeated all28 index testsPASS; worker also reports20 analysis regression
+testsPASS. Matched power ingestion checks native audits, exact source/mapped ZIPs,
+trace/configuration, payload/runtime, four remote stage exits, returned hashes,
+raw replay/PT audits and parent-pinned independent semantic releases. Parent
+approved only the actual Main509A semantic receipt hash. The actual first case
+now passes the strict case check but still contributes zero completed power rows
+because B is missing. All nine power rows require individual accepted A and B;
+model/smoke/cold/W256 results cannot complete them. Evidence is under
+power-index/parent-review.json. Core and DAC producers and the remaining17
+remote executor are still live; no full498 completion or partial CI is claimed.
+
+
+### 2026-10-24 15:15 continuation: local progress and remote transport interruption
+
+Owner requested continued execution. Parent accepted14/18 local trained power
+captures after native-exit, frozen-source/mapped, serialized audit and file-hash
+checks via the existing validator; no full model replay was duplicated.
+Local producer is generating RR511A. Parent checked72/120 core N4 confirmation
+raw jobs and4/20 DAC confirmation raw jobs through unchanged inspect_partial;
+identities, exit/JUnit/parameters/payload and source ZIP checks pass. Groups
+remain unsealed, without partial bootstrap. Four WSL simulation workers remain
+active. DAC robustness10/10 stays sealedPASS. Source inventories core39/DAC53/
+power33 and539 protected RTL/spec/manuscript files still match.
+
+A fresh original-lane index/analysis snapshot completed0:
+queue-recovery/index-handoff/snapshot-20261024t0715z. Adding the independently
+accepted single Main509A power arm produces the explicit combined snapshot
+power-index/combined-20261024t0715z:11PASS,140declaredRUNNING,346NOT_RUN,
+1UNRESOLVED of498. The unresolved row is Main509 power missing its accepted B
+arm, not a detected hardware failure. DeclaredRUNNING counts queued rows, not
+workers. No new power pair or complete confirmation cohort is claimed.
+
+At15:12:21 the first remaining remote FCFS509A power transport returnedSSH255;
+its bounded result fetch also returned255. Preflight/upload previously passed0.
+Shared master check now reports missing socket; read-only probe returned mux
+broken pipe. Windows executor46196 exited and preserved STOPPED_NO_AUTORETRY,
+its claim, transcript and failed transports. Remote VCS/PT exit/progress/state
+are unknown; SSH255 is not an EDA failure or success. No rerun/reupload/next-case
+launch was performed. Independent diagnosis is under power-sol/remote-preparation/
+continuation-1258/semantic-remaining/monitor-1512/. Owner terminal authentication
+must restore the existing approved strict-pinned master before read-only
+inspection/recovery of that SAME remote directory. The existing reconnect.py
+performs only login plus exact probe and does not rerun bridges/EDA. A Sol/high
+sidecar is preparing a bounded inspect/fetch recovery path with tests, without
+network or execution authorization. Local captures and simulation queues continue.
+
+Parent ran the independent reusable power reviewer five selfchecksPASS; its
+policy-specific acceptance still requires actual downloaded results. No Opus,
+commit, frozen runtime change or manuscript edit occurred.
+
+
+### 2026-10-24 15:28 Taipei - restored SSH and recovered FCFS509A semantic acceptance
+
+Owner completed authentication. The strict-pinned login/probe succeeded and the
+existing FCFS509A remote run was inspected and downloaded without rerun, upload,
+signal or cleanup. Original power/fetch SSH255 remains intact; recovery inspect
+and fetch exited0 independently. Returned compile/sim/PT/shell exits are all0.
+Parent independently verified all28 downloaded hashes, repeated the six recovery
+review guard tests PASS and reran the semantic reviewer into a separate directory.
+The actual10.1M-cycle replay includes100k measured cycles and2.5MnsSAIF; all8856
+FF clocks use file activity,27689/27689 nets are annotated and32 leaf gaps match
+constant disabled state. Three exact prior table-range warnings trace to static
+zero-activity nets in the new SAIF. Adopt the single FCFS509A estimate3.356mW as
+qualified TT25ns prelayout zero-delay power only, preserving the extrapolation
+limits; no unconditional check_power PASS or cross-policy benefit is claimed.
+
+Parent acceptance: power-parent-review-20261024T0904/continuation-1258/remote-matrix/
+parent-fcfs509a-semantic-1528/parent-release.json, SHA256
+846560b2efffdb832d417b5e95adbc77cf3660a187258eaf75b7b75dec09c008.
+It releases preparation/review of the original remaining16 cases under a new
+exclusive continuation, without restarting the claimed interrupted17-case
+executor. Original first-case failure history remains evidence. No next remote
+case had launched at this checkpoint; a Sol/high writer is preparing that bounded
+continuation and another is adding explicit recovered-evidence index ingestion.
+
+Local unchanged inspect_partial validates75/120 core confirmation and4/20 DAC
+confirmation raw successes, with groups still unsealed; DAC robustness10/10
+remains sealedPASS. Four WSL simulators are live. Local trained captures remain
+14/18 accepted, with RR511A in progress at the last producer snapshot. Parent
+revalidated completed captures using existing serialized-audit/hash/source
+validation without duplicating full replay. Inventories core39/DAC53/power33 and
+539 protected RTL/spec/manuscript files still match. No partial-cohort bootstrap,
+Opus invocation, commit or manuscript edit was performed.
+
+
+### 2026-10-24 15:29 Taipei - remaining16 remote continuation launched
+
+Parent reviewed continue16.py, repeated five continuation guard tests PASS,
+checked exact sixteen jobs excluding both accepted first cases, then launched
+reviewed plan da9de61b1a90abef76beea922e8d584b6d59257ccb1cda8f71e4e41c90c1b009.
+Code SHA256 b4b5ae7636a76342af6cfb5e80d535fa210d3c02fd2ac8017c6813177e95e1bf.
+Native Windows PID18840; parent PTY session49859 retains stdout/stderr and will
+record final exit separately. The approved master check succeeded; first case
+FCFS509B preflight/upload both exited0 and its power request is running. A new
+exclusive claim/progress preserves original interrupted17-case scope and SSH255
+history. No recovered first-case rerun occurred. Scope is one serial remote job,
+stop-on-failure without automatic retry, exact-hash owned-derived cleanup only;
+every downloaded case still needs independent semantic acceptance. The frozen
+continuation and all three frozen experiment input inventories stay unchanged.
+Evidence: remote-matrix/continue-remaining16-1523/execution/progress.json and
+execution/fcfs-B-s509/transport/{preflight,upload}.exit.json under the same ignored
+power-parent-review continuation root. No additional power pair is accepted by
+this launch, and the full498 matrix remains incomplete.
+
+
+At15:30 Taipei parent accepted the completed local RR511A capture using the
+existing validator (native exit0, metadata/audit/source ZIP/gzip and mapped-source
+bindings), bringing trained power inputs to15/18; RR511B is active. Receipt:
+power-parent-review-20261024T0904/continuation-1258/parent-checkpoint-1530.json.
+This is capture acceptance only, not three additional gate/PT power results.
+
+
+### 2026-10-24 15:48 Taipei - parent accepts recovered-power index and new captures
+
+Parent reviewed the explicit recovered-power ingestion diff, independently ran
+33 index tests plus20 analysis tests PASS (zero skips/failures), verified release
+file hashes, and regenerated the strict index and analysis under
+power-index/recovery-implementation/parent-acceptance-1548/. Original FCFS509A
+transport power/fetch255 remains stored; independent inspect/fetch0 and actual
+compile/sim/PT/shell0 are separate checked evidence. Raw archive members,
+exact remote input paths/hashes, original history and pinned qualified semantic
+receipts are all required. No manifest may nominate an arbitrary trust anchor.
+
+Strict matrix remains11PASS,140declaredRUNNING,345NOT_RUN,2UNRESOLVED/498. The
+two unresolved matched-power rows have accepted A arms but lack accepted B arms;
+there is no complete accepted matched-power pair. Parent validates77/120 core
+confirmation raw runs and5/20 DAC confirmation raw runs with unchanged
+inspect_partial; these groups remain unsealed and have no partial bootstrap.
+Four WSL simulators remain live near100%CPU. DAC robustness10/10 sealedPASS stays
+accepted. Source inventories core39/DAC53/power33 and539 protected files match.
+See queue-recovery/continuation-1258/parent-checkpoint-1550.json (actualUTC inside).
+
+Parent additionally accepted local RR511B after native exit0 and the unchanged
+metadata/audit/gzip/source ZIP/mapped validator; local trained captures are16/18,
+Main511A now active. Receipt: power-parent-review-20261024T0904/continuation-1258/
+parent-checkpoint-1547.json. These are serialized input captures, not new gate/PT
+power estimates. Remote16 continuation PID18840 remains onFCFS509B with
+preflight/upload0, checked remote inputs, no returned final EDA result yet.
+Parent inspected/tested the local-only60s semantic watcher (one testPASS); it
+waits for completed downloaded evidence before review, treating pending cases as
+pending rather than failed. No duplicate launch, Opus, frozen-source change,
+commit or manuscript modification occurred.
+
+
+### 2026-10-24 17:00 Taipei - trained captures complete; returned power review calibration
+
+Parent checked the completed local recovery11 producer status, native exit0 for
+all11 jobs, exact metadata/audit/gzip/source ZIP hashes, phase conservation and
+frozen/mapped bindings using the existing validator. Together with the previously
+accepted seven captures, all18/18 matched trained power input captures are now
+accepted. This does not imply completion of their VCS/SAIF/PT or semantic matrix.
+Receipt: power-parent-review-20261024T0904/continuation-1258/
+parent-all18-captures-1700.json (actual UTC included).
+
+Remote continuation returned FCFS509B,RR509A,RR509B. Parent independently checked
+all28 downloaded hashes per case and preflight/upload/power/fetch/owned-derived
+cleanup exits0. Main509B is currently running. The local semantic watcher stopped
+on FCFS509B with `FF clock missing, default, unknown or incorrect rate`; retain
+that blocked receipt. Initial exact diagnosis: SAIF TC204799/duration2560000ns
+is0.079999609375 while PT prints0.0799996, a9.375e-9 display-rounding difference
+that the old1e-10 absolute reviewer check rejects. Every clock row is file-sourced;
+A's199999/2500000 equals its printed rate. Sol/high reviewer is reproducing this
+in a new ignored scope with bounded decimal-display tests, not changing frozen
+power/runtime or past accepted reviewer bytes. No B semantic acceptance is
+waived; actual full review must pass after any justified reviewer correction.
+Index's raw contract has no same hardcoded per-FF text tolerance; it still awaits
+new independently accepted semantic releases for these three cases.
+
+Parent unchanged inspect_partial validates84/120 core and7/20 DAC confirmation
+raw successes. Groups remain unsealed, no partial CI. Core39/DAC53/power33 and
+539 protected files all still match; four WSL simulators remain active. DAC
+robustness10/10 remains sealedPASS. No new Opus, duplicate experiment, commit or
+manuscript edit occurred. Full498 matrix and independent post-revision review
+remain incomplete.
+
+
+### 2026-10-24 17:05 Taipei - calibrated semantic review accepts three returned cases
+
+Sol/high reproduced the B-arm failure under the immutable base reviewer's1e-10
+comparison, then created a separate calibrated caller. It requires exact equality
+to the expected six-significant-digit PT display, followed by the original
+FF-count/identity/net/file-source checks; no blanket tolerance increase. Original
+reviewer, frozen33 runtime, old blocked receipt and prior accepted receipts remain
+unchanged. Six tests cover A/B displayed rates, adjacent-digit/zero/excess-precision
+errors, default/missing/wrong/duplicate clocks, pending completion and new range
+activity. Parent independently repeated all six PASS, reran full FCFS509B/RR509A/
+RR509B semantic review into a separate directory, and matched the worker's
+receipts exactly except checkedUTC. Fixed callerSHA:
+53e49f6dcf97412a32503f9d505869836f1acade03176773e04494ceb021f87a.
+
+All three cases are accepted as qualified single TT25ns zero-delay prelayout
+observations; their exact prior three range warnings are mapped to current SAIF
+zero-activity nets. Printed totals are FCFS509B3.355mW,RR509A2.559mW,RR509B2.559mW.
+These are one seed's descriptive observations, not cross-seed confidence intervals
+or a general policy winner. Parent evidence: semantic-remaining/
+parent-calibration-1703/parent-release.json. Explicit parent standard wrappers
+under remote-matrix/parent-standard-release-1705/ bind actual native exits,
+metadata/audit/vector/sourceZIP, prepared payload, remote results/transcript,
+report hashes, calibrated/base reviewer hashes and independent semantic receipt.
+The index writer is integrating only these three approved anchors, with mutation
+and prior-compatibility tests. FCFS509/RR509 pair-level index promotion is pending
+that strict reindex; do not predeclare two matrix PASS rows. Main509B still active.
+No new EDA, source/runtime modification, Opus, commit or manuscript edit was used
+to repair this local reviewer calibration.
+
+
+### 2026-10-24 17:09 Taipei - two matched power rows strictly accepted
+
+Parent reviewed the minimal calibrated standard-contract index patch, reran36
+index+20analysis tests PASS (zero skips/failures), verified all released file
+hashes and independently regenerated index+analysis under
+power-index/standard-implementation-1705/parent-acceptance-1709/.
+IndexSHA2561c108014343e22bfe5332cfc992a3094f3c63726757baf8589f98b796ae84f95.
+FCFS509 and RR509 matched A/B rows are now strictPASS. Overall498 matrix:
+13PASS,140declaredRUNNING,344NOT_RUN,1UNRESOLVED. Remaining unresolved power row
+is Main509 missing acceptedB; other seeds remain unrun/unaccepted as appropriate.
+All three qualified static table-domain warnings remain explicit. This is two
+one-seed matched observations, no cross-seed power CI or overall policy winner.
+
+Parent's initial three-case manifest mistakenly nominated native_exit as the
+native-receipt field; actual receipts use exit_code. The writer caught the error,
+kept the original manifest immutable and created the explicit corrected manifest
+with tests proving wrong native field fails closed. No native exit evidence or
+accepted wrapper bytes were edited. Index accepts only the three exact approved
+standard pins, their actual replay/PT schemas, and calibrated/base reviewer
+hashes; legacy and recovered transport255 contracts remain compatible. New
+mutation tests reject altered audits/reviewer sources/contracts and missingB.
+No frozen runtime, accepted old receipt, duplicate run, Opus, commit or manuscript
+change was required. Main509B remote replay and four local simulations continue.
+
+
+### 2026-10-25 00:30 Taipei - overnight confirmation and remote transport audit
+
+Continued the approved F1-F16 experiment workflow at owner-approved99400de;
+no Opus, manuscript edit or commit. Parent verified core39/DAC53/power33 and
+539 protected RTL/spec/manuscript hashes unchanged. Receipt:
+`.setup-logs/implementation/revision-20261024/parent-continuation-20261025T0028/source-check.json`.
+Four statistics regression tests passed locally with zero skips/failures.
+
+Core recovery `00-n4-confirmation/attempt001` now has strict runner PASS and
+`revision_scope.json` PASS with120/120 valid jobs, zero problems, all244 steps
+PASS and166 tests with zero failures/errors/skips. `01-one-window-causal/attempt000`
+has5-job scope PASS. Independent strict reindex/analysis is being regenerated;
+these group results do not complete the498-row matrix. High-quota group is
+actively simulating with three workers. DAC confirmation20/20 cocotb results
+and strict runner PASS precede its ongoing serialized Traffic reconstruction
+and final scope seal; summary production_evidence=false/matrix_contribution0
+at this checkpoint must not be promoted prematurely. DAC robustness10 remains
+sealed accepted evidence.
+
+Remote continuation stopped2026-10-24T10:42:12Z onMain509B: upload0,
+power SSH255 and bounded fetch255/zero-byte archive. The three preceding cases
+FCFS509B/RR509A/RR509B retain their accepted reports. Parent inspected actual
+transcript; no remote EDA exit is available forMain509B. Sol/high read-only
+master check now returns255 because the approved socket is absent; no password
+or authentication input was captured. Original255 evidence remains intact,
+with no rerun/upload/cleanup or automatic continuation. New bounded existing-
+result recovery is being prepared offline; actual owner authentication and
+read-only inspection must precede any result acceptance or remaining12 jobs.
+All18 accepted local power inputs remain available; only two matched power
+rows currently have strict acceptance.
+
+
+### 2026-10-25 00:38 Taipei - complete RTL confirmation and independent arithmetic
+
+DAC's serialized exogenous replay/source/binding validation completed with
+scope PASS, production_evidence=true,20 matrix rows, zero problems. Evidence
+ZIP finalized and lane supervisor reports both groups exit0/COMPLETED.
+Independent strict sealed snapshot under power-index/continuation-20261025/
+sealed-snapshot-20261024T163321Z accepts core120, Main1W5, DACconfirmation20,
+DACrobustness10, N16resource1 and two power rows:158/498PASS. At snapshot time
+Highquota15 was in final validation (UNRESOLVED rather than FAIL); Main509B
+is the other unresolved row. No incomplete-cohort CI was calculated.
+
+Parent independently recomputed nearest-rank histograms and exact paired
+trace hashes from120core and20DAC results, then the fixed10000-resample
+bootstrap. Main vsRR10: A delta-1 cycle CI[-1,-1], B+3.35 CI[2.25,4.45].
+DAC2 vsMain: A1.10vs10 meanrunP99, delta-8.9 CI[-9,-8.75]; B12.35vs21.05,
+delta-8.7 CI[-9.5,-7.9]; both20/20 seeds improve. New concise evidence record:
+docs/experiments/revision-20261023/CONFIRMATION_RESULTS.md. This does not
+establish an overall winner or equal-weight fairness. Main backpressure
+comparators remain queued, so DAC robustness has no paired benefit claim.
+
+Parent found an independent index reporting defect: aggregate
+matrix_contribution_from_insight is hardcoded0 although conditional group
+counts correctly accept30 and total158 is correct. Assigned minimal reporter
+correction plus regression to the index writer outside frozen39/53/33;
+original snapshots retained. No simulation or acceptance rule change.
+MainB read-only recovery and semantic recipes are prepared offline; parent
+repeated5recovery+4recipe tests PASS, alongside4statistics tests. Actual owner
+SSH authentication is still required before any remote inspection/fetch.
+
+
+### 2026-10-25 00:40 Taipei - corrected strict index173/498
+
+Minimal insight-count reporting fix accepted after37index+20analysis testsPASS;
+parent independently repeated37index testsPASS. Original deficient aggregate
+snapshot retained. Corrected strict index/analysis:
+power-index/continuation-20261025/conditional-count-fix/snapshot-20261024T163817Z/.
+Counts173PASS/25declaredRUNNING/299NOT_RUN/1UNRESOLVED/0FAIL; accepted insight
+contribution30, W256contribution0. Highquota15 now sealedPASS and the live core
+queue has advanced to RRquantum ordinal3. Three actual workers, not25workers.
+Parent receipt parent-continuation-20261025T0028/parent-release.json binds
+actual index/analysis hashes and independently reproduced confirmation results.
+No frozen runtime, old evidence, manuscript or commit changed. Main509B
+remains the sole unresolved row in this snapshot, pending owner SSH login and
+bounded read-only recovery. Full matrix and paper revision/re-review incomplete.
+
+
+### 2026-10-25 04:10 Taipei - owner authentication restored; Main509B recovered
+
+Owner completed the existing reconnect workflow. Actual login/probe receipts
+under power-sol/remote-preparation/login-20261024T200709Z both exit0 with exact
+sentinel. Parent reused that established connection; no password was used,
+stored or passed by the agent. Frozen MainB read-only recovery plan/code hashes
+matched the previously reviewed release and a fresh actual probe was bound.
+
+Existing Main509B reports were fetched without upload, rerun, signal or cleanup.
+Actual remote compile/sim/PT/shell exits are all0, process list empty, exact28
+allowlisted files match source/payload and remote inspection hashes. Original
+SSH255/fetch255 remains preserved. Recovery root: remote-matrix/
+recover-mainb-20261025t0027/attempt/. Parent ran the frozen calibrated recovery
+semantic recipe into semantic-remaining/continuation-20261025/
+recovered-main509b-parent-0409/receipt.json: ADOPTED_SINGLE_TRAINED_PRELAYOUT_CASE,
+no blocking issues,10203424total/102400measured cycles,2560000nsSAIF,9011FF
+clocks,30112annotated nets,34exactconstantleaves/68constantarcs,56previously
+proved disconnected always-X paths, no transientX/Z or table-range issues.
+Printed total3.465mW remains a single TT25ns zero-delay prelayout observation.
+Independent re-review and strict matched-row index integration are pending.
+
+Core queue completed RRquantum25 with scopePASS and now runs depth ordinal4.
+A new read-only strict index checkpoint and exact remaining12 remote serial
+continuation are being prepared bySol/high. No completed cases are rerun.
+
+
+### 2026-10-25 04:20 Taipei - Main509B indexed; exact remaining12 launched
+
+Independent Main509B semantic receipt matches the parent review except its
+check timestamp. Parent accepted the minimal explicit recovered-evidence index
+extension after independently repeating40index+20analysis tests (60PASS).
+The initial root-directory unittest invocation failed on module search paths;
+rerunning from scripts/ completed all60 tests without code changes or skips.
+Parent directly reinspected all six seed509 case contracts:6PASS. Original
+power/fetch255 records remain separate from recovered actual EDA exits0.
+
+Strict snapshot power-index/main509b-implementation-20261025/
+snapshot-20261024T201624Z/index/matrix-coverage.json reports199PASS,
+45declaredRUNNING,254NOT_RUN,0FAIL,0UNRESOLVED of498; three matched power rows
+are accepted, with both A/B cases for each of FCFS,RR10,Main seed509.
+No confidence interval is drawn from a partial power cohort.
+
+Parent repeated6 exact-continuation checks and performed a fresh real strict
+existing-master sentinel probe0 without login or credentials. Reviewed plan
+2898f74f66bd0a4e978e503e3ec93ffa3ccf66980fdc0bf767c530062eee7db5
+was launched once at04:17:45Taipei under remote-matrix/
+continue-remaining12-20261025t0410/. Windows supervisor57320/child87248;
+parent-launch.json and eventual parent-launch.exit.json retain native exits.
+This is original17 jobs[5:] only, seeds510/511, serialone, stop first failure,
+no automatic retry. All six completed seed509 cases are excluded. Firstcase
+FCFS510A preflight/upload exits0; power execution is still in progress.
+Every returned case remains subject to independent semantic review before
+matrix adoption. No original claimed executor was restarted.
+
+Local depth45 remains active with three actual simulator processes near99%CPU;
+RUNNING45 denotes declared rows, not45workers. No completed case was rerun.
+Parent source guard verified core39,DAC53,power33 and protected539 files all
+unchanged. Parent acceptance evidence:parent-continuation-20261025T0418/
+acceptance.json. No Opus was called; existing Sol/high workers continue.
+Manuscript, physical signoff and full-matrix completion remain pending.
+
+
+### 2026-10-25 07:31 Taipei - four seed510 power cases independently adopted
+
+Actual continuation12 progress returned FCFS510A/B and RR510A/B, with Main510A
+active. All four returned cases have actual transport/compile/sim/PT/shell
+exits0 and verified28-file hashes. Independent Sol/high semantic review under
+semantic-remaining/seed510-review-20261025t0725/ adopted all four cases, retaining
+known static-pin table-range qualification. Parent independently reran the
+complete calibrated semantic checks into parent-seed510-review-0732/; receipts
+match exactly except checked_utc. No full10M vector regeneration or EDA rerun.
+FCFS510A/B reported total3.356mW each; RR510A/B2.560mW each. These remain
+TT25ns zero-delay/no-SDF prelayout observations with exact reviewed warnings,
+not physical signoff or a complete power cohort inference.
+
+Parent standard acceptance releases and cumulative10-case manifest are in
+parent-continuation-20261025T0728/power-acceptance/. Minimal existing-contract
+index pin update is assigned to Sol/high; pending strict reindex, last accepted
+aggregate remains199/498. No original SSH255 evidence was overwritten.
+
+Depth raw summary has24/45 cocotb simulations PASS,72recorded steps PASS, with
+three live simulators near100%CPU; group still unsealed. Parent independently
+reran sealed sensitivity analysis:45runs,90profile endpoints,18five-seed tables,
+90same-seed default pairs, no CI, no parameter tuning. Report accepted at
+SENSITIVITY_RESULTS.md. High quota5 worsened trainedB mean run-P99 by11.4cycles;
+quota20 improved it by3.8cycles with A unchanged. Main1W B changed+0.2cycles,
+not a consistent benefit. Class budgets and closed-loop history differ, so no
+free fairness or general winner claim is made.
+
+The existing sensitivity script regenerated its statistics UTC/digest during
+parent reproduction. A subsequent assertion against the original byte digest
+failed, was investigated, and is explicitly documented in checkpoint.json;
+the original release receipt and tracked report are unchanged. This is not a
+frozen-source mismatch. Core39,DAC53,power33 and protected539 all match.
+Parent receipt:parent-continuation-20261025T0728/checkpoint.json.
+Manuscript stays read-only; no Opus calls or commits.
+
+
+### 2026-10-25 07:33 Taipei - strict index201/498; five power pairs
+
+Parent accepted only the four exact standard seed510 release hashes in the
+existing index allowlist. The indexer schema and semantic acceptance logic are
+unchanged. Parent independently repeated41index+20analysis tests:61PASS, then
+directly checked all10 actual case contracts and release/source hashes.
+Strict snapshot power-index/seed510-implementation-20261025/
+snapshot-20261024T233121Z/ reports201PASS,45declaredRUNNING,252NOT_RUN,
+0FAIL,0UNRESOLVED of498. Five of nine matched A/B power rows are complete;
+10of18 individual activity captures have adopted returned power evidence.
+Main510 and all511 power pairs remain unaccepted. The producer inputs for
+all18 captures were already accepted; this count concerns remote output review.
+
+Parent receipt:parent-continuation-20261025T0728/index-acceptance.json.
+Core/DAC confirmation inference is unchanged. No partial power-cohort CI or
+cross-profile overall ranking. Depth45 remains unsealed; no raw result is
+promoted merely because its cocotb step passed. Existing local/remote queues
+continue without duplicate jobs. Manuscript remains read-only.
+
+
+### 2026-10-25 10:26 Taipei - depth45 sealed; adaptation active; remote transport stopped
+
+Depth45 scope is PASS with45valid jobs,94steps/91tests,zero failures/errors/
+skips. Parent independently ran the existing strict bundle inspector:sourceZIP,
+evidenceZIP, exact configs/traces/rows/JUnit/exit/source binding all PASS.
+Core queue advanced ordinal4exit0 to adaptation9 ordinal5 with three live
+simulators near100%CPU. Parent fresh strict index and analysis both exit0:
+246PASS/9declaredRUNNING/243NOT_RUN/0FAIL/0UNRESOLVED of498; power remains5/9
+accepted pairs. Adaptation raw summary has no completed cocotb job yet.
+Index/analysis and parent release:parent-continuation-20261025T1025/.
+
+Remote continuation12 stopped at Main510A. Power SSHouter255 ended07:57:22,
+fetch255 ended07:57:23; parent supervisor exit1. The first four seed510 cases
+remain accepted. Actual master-control check at10:22:47 exits255 because the
+configured Unix control socket does not exist. This establishes transport/
+authenticated-session unavailability only, not VPN root cause or actual EDA
+failure. Main510A remote EDA exit remains UNKNOWN until real inspection.
+No blind rerun, upload, cleanup or continuation restart was attempted.
+
+Sol/high prepared an exact existing-case read-only Main510A recovery using the
+frozen earlier verified inspect/fetch implementation. Parent identified copied
+MainB labels; author fixed both labels and added assertions before release.
+Parent repeated all5 testsPASS, checked exact plan9b81a4efeaf10234ea0ccadff253f86d
+db00b4dc3ed79042aa6c26e8a5c068bd and source freeze. Recovery has NOT executed;
+it requires an actual restored-master sentinel probe. Prior failed transport
+records and failed drafts are retained; remaining seven never-started cases
+are not silently resumed. No credential was used or logged by the agent.
+
+Core39,DAC53,power33,protected539 remain unchanged. Depth descriptive analysis
+and independent adversarial evidence review are underway; no extra parameter
+selection, confidence interval or full-system claim. No Opus, manuscript edits
+or commits. Full matrix/power cohort and manuscript re-review remain pending.
+
+
+### 2026-10-25 10:33 Taipei - independent depth review adopted; adaptation still active
+
+Parent adopted the corrected independent depth45 audit after rehashing all six
+release members, the released depth report, and all39 frozen source files.
+Audit status is NO_OBSERVED_DATA_DEFECT with45actual RTL rows/91existing JUnit
+tests and no issues. The first15class flags were an audit expectation error;
+its failed snapshot remains preserved. Literal Main H+DOWN enters B_H on the
+first closing window, then B_H+DOWN enters L. No RTL/result change was needed.
+Parent receipt:parent-continuation-20261025T1030/depth-independent-adoption.json.
+
+Depth findings retain generation/admission distinctions and drain completions.
+For representative seed509, heavy generation-to-fire P99 remains239925cycles
+across depths while internal waiting changes7/15/31cycles. Sparse cohorts
+complete under background-on guards. No throughput improvement, depth-specific
+PPA optimum or general fairness/starvation bound is inferred.
+
+At10:30, adaptation9 has0completed raw jobs and three live simulators near100%
+CPU, observed around4.75M-5Mcycles. No strict promotion or partial-cohort CI.
+Strict matrix remains246PASS/9declaredRUNNING/243NOT_RUN of498. The existing
+HOG analyzer does not analyze the continuous role-switch adaptation cohort;
+independent interpretation is being prepared without new simulation or tuning.
+
+Actual SSH master-control check at10:30:37 returned255:configured socket absent.
+No newer owner login/probe receipt exists. No remote login, recovery, EDA,
+password handling, upload or cleanup was performed. Main510A actual remote
+EDA status is still unknown; reviewed exact inspect/fetch recovery is frozen.
+Remaining-seven offline continuation preparation may proceed, but execution
+requires restored authentication and accepted Main510A recovered semantics.
+No manuscript edits, Opus calls or commits.
+
+
+### 2026-10-25 15:57 Taipei - restored SSH; Main510A recovered/adopted; exact7 launched
+
+Owner restored authentication via login-20261025T074858Z; login and exact
+strict-pinned sentinel both exit0. Sidecar also verified a fresh sentinel and
+created the frozen parent-auth binding. Parent exclusive-create attempt found
+the existing binding and did not overwrite it; the reviewed recovery helper
+validated that receipt and successfully inspected/fetched existing Main510A.
+No EDA rerun/upload/signal/cleanup was performed for that recovered case.
+Parent independently rehashed all28files and actual compile/sim/PT/shell exits0.
+Original power/fetch255 evidence remains intact.
+
+Independent recovered semantic review and parent repeat both adopt Main510A;
+parent repeated14focused testsPASS. Actual10.1Mcycles/100kmeasured,SAIF2.5Mns,
+9011FFclocks,30112nets,34constantleafgaps/68constantarcs and56previously-proved
+disconnected always-X paths are retained. No check_power table issues. Reported
+power3.467mW is a single TT25ns ideal-clock/zero-delay prelayout case, not a
+complete-cohort or physical-signoff comparison. Parent receipt SHA
+63d1278c39245511d136f4d6413c6eed49b2274f04325d9ec75f594cad655c66.
+
+Parent reviewed exact remaining7 adapter and repeated5testsPASS. All semantic,
+source/history/payload and fresh-auth gates passed before new exclusive claim.
+Started WindowsPID54984 at15:55:52, plan56197ceafef65e02922217cd5b0a34f263e347
+b588ad7b248ccc2eefd48f7e7b. Actual progress RUNNING_SERIAL_REMAINING7, active
+Main510B; its preflight/upload exit0 observed. Exactly Main510B plus six511
+cases; no completed-case retries. Stop-first-failure/no-autoretry and per-case
+semantic acceptance remain mandatory. New ignored execution scope:
+remote-matrix/continue-remaining7-prepared-20261025t1033/.
+
+Local adaptation9 is now sealedPASS; parent direct strict inspection accepts9
+configs with no problems/failures. Fresh worker index/analysis exit0 reports
+255PASS/180declaredRUNNING/63NOT_RUN of498. Robustness180 is active; no raw
+partial job is promoted. Adaptation classifier/role-switch interpretation is
+being audited separately because the HOG analyzer excludes this schema.
+Power has11individually adopted captures, still5completeA/B rows pending
+Main510B; strict index extension for recovered Main510A remains under review.
+
+Parent guards core39,DAC53,power33,protected539 allunchanged. No Opus, credential
+use, manuscript edits or commits. Overall matrix and manuscript re-review
+remain incomplete. Receipts:parent-continuation-20261025T1550/.
+
+
+### 2026-10-26 01:34 Taipei - adaptation interpretation adopted; robustness93 raw; Main510B transport loss
+
+Parent repeated45index+20analysis testsPASS and adopted the exact Main510A
+index extension. Eleven accepted single captures yield5completeA/Bpower rows;
+Main510A alone creates one explicit unresolved pair, not a sixth PASS. Fresh
+strict snapshot/index+analysis exit0:255PASS/180declaredRUNNING/62NOT_RUN/
+1UNRESOLVED/0FAIL of498. Parent rehashed all snapshot release members.
+Robustness has93/180raw successful simulations but remains unsealed; three
+actualsimulators advanceCPUtime, so raw93 does not promote formalrows.
+
+Independent adversarial review of adaptation9 finds no material discrepancy:
+54windows/216literal transitions/405latency distributions/three complete
+Alg2-Main1W observable pairs/104report table rows/55existingJUnit cases match.
+Parent adopted the report and preserved its reviewed original bytes/hash.
+One prose precision correction changes22numericexit0 to21toolsteps numeric0
+plus one derivedscopePASS. Numeric results, source and reporttables unchanged.
+Direct frozen-v1 audit correctly detected that reporthash change; noassertion
+was waived. Parent reran all5mutation tests against the exact archived report
+bytes:PASS. Parent asserts the current report differs only by that one sentence.
+Evidence:parent-continuation-20261026T0124/adoption.json and
+adaptation-independent-20261026t0124/RELEASE.json.
+
+Observed adaptation result:Alg2/Main1W classes react at5M versusMain10Mcycles
+after alignedroleswitches, but earlier classification does not reduce sparse
+whole-role latency here; heavymeanwait is lower and sparsemeanwait higher.
+Main settles at phaseend. No latencyrecoverybound, per-windowP99, independent
+Alg2/1Wmechanism, fullcyclecrossRTLproof or universalwinner is inferred.
+Three explorationseeds only; negative results retained.
+
+Remote exact7 stopped atMain510B:powerSSH255 ended2026-10-25 17:56:29Taipei
+after7218.474seconds, fetch255 followed. Noneofremaining6waslaunched. Actual
+remoteEDAexit remainsUNKNOWN. Currentmastercheck2026-10-26 01:24:43 exits255
+because configuredsocketmissing; noownerloginor remoteinspection attempted.
+Existingcase-only recovery is being prepared; no blind rerun, upload, signal
+or cleanup. Repeatedapproximately2htransportloss is underread-onlydiagnosis,
+notattributed toVPN orEDAwithout evidence.
+
+Core39,DAC53,power33,protected539 unchanged byparenthashguards. NoOpus,
+passwordhandling, manuscriptedits orcommits. Wholematrix/powercohort and
+post-approved-manuscript independentre-review remainincomplete.
+
+
+### 2026-10-26 05:11 Taipei - robustness114 raw; recovery12 tests; SSH master still absent
+
+Parent adopted the source-bound read-only0505 checkpoint after independently
+rehashing every released member. Strict matrix remains255PASS/180declaredRUNNING/
+62NOT_RUN/1UNRESOLVED/0FAIL of498. Robustness114/180raw successful simulations
+(+21 since0128) remains unsealed and contributes0formalPASS. Three actual
+simulators advance CPU; no new simulation or partial-cohort CI was launched.
+N8remaining30 and N16remaining29 are not started; existingN16resourcePASS retained.
+Evidence:parent-continuation-20261026T0505/worker-progress/release.json and
+parent-continuation-20261026T0508/checkpoint-adoption.json.
+
+Parent independently repeated all12 exactMain510B recovery tests:PASS, exit0,
+with exact released code/plan/test hashes recorded in0508/main510b-tests-12.json.
+Prior six-test receipt remains unchanged. Current05:07:55 mastercheck exits255:
+configured Unixcontrolsocket missing. No credential, login, upload, EDA retry,
+existingcase recovery or cleanup was performed. ActualMain510B EDA remains
+UNKNOWN; prepared recovery can inspect/fetch only the original existingcase.
+Sol/high prepares detached remaining6 transport offline; implementation and
+independent review are pending, and no remaining6 case is authorized to launch
+before actualMain510B semantic acceptance plus freshauthenticatedprobe.
+
+Parent refreshed the issue-ledger table to reflect accepted sensitivity/depth/
+adaptation and11remote captures/fivecompletepowerpairs. This changes status
+prose only, not manuscript/results. Parent currenthashguards:core39/DAC53/
+power33/protected539 allunchanged. NoOpus, manuscript edits or commit.
+Wholematrix, powercohort, finalPDFQA and post-approved-manuscript independent
+three-reviewer re-review remain incomplete.
+
+
+### 2026-10-26 05:22 Taipei - detached remaining6 offline implementation reviewed; execution gated
+
+Sol/high froze exactremaining6seed511 detached transport; codeSHA02de40a162802d04
+ad90cbbe5f3996b16adbf07bee5649c3ff3cad2bcbd2c7fb, planSHAf5d3a1f3f486e2e00e7c
+bffe952010c3695d837474ae0264029c908c67a9be78. Parent rehashed full releaseinventory,
+independently repeated15unit testsPASS and actualWSLharmlessfixturePASS:wrapper7,
+duplicate launch refused. Parent AST-checks prove copied nativefixture launch/
+pollfunctions andWORKERbytes match released source. No realEDA/network.
+Independent Sol/high reviewer repeated15isolatedtests and reports no blocking
+findings; parent adopted exactreview hashes. Evidence:parent-continuation-
+20261026T0508/detached-parent-checks.json, detached-adoption.json, and
+detached-independent-20261026t0508/RELEASE.json.
+
+The independent review's parent-native-report label user-provided describes
+its received message, not the origin of the measurement: parent tooling actually
+executed that nativefixture and retained raw outputs/exit in parentchecks.
+Frozen independentreview remains unchanged; adjacentadoption clarifies provenance.
+
+Implementation readiness is separate from execution: actualMain510B recovered
+semantic acceptance and freshstrictmasterprobe are absent. No newcase launched,
+oldclaims not restarted, no cleanup. New detachedcontract distinguishes actual
+inspectedEDA0 from SSHlaunch0 and grants no automaticstandardindex acceptance.
+Real schoolhost disconnect survival and actualdetachedresult semantic/index
+integration remain unverified. Localcorequeue continues; fullmatrix incomplete.
+NoOpus, manuscriptedit orcommit.
+
+
+### 2026-10-26 05:37 Taipei - Main510B recovered/adopted; exact6 detached execution started
+
+Owner restored authentication. Parent verified an actual strict existingmaster
+probe0/exactsentinel, then executed only frozenMain510B existing-result recovery.
+Actual compile/sim/PT/shell exits0, idle state,28download hashes and identical
+source-before/after are verified. Original power/fetch255 remain unchanged;
+no Main510B EDA rerun, upload or cleanup. Independent Sol/high semantics adopt
+the actual B case,102,400measured cycles/2,560,000ns,9011FFclocks/30112nets,
+34exactconstant annotation gaps, no check_power issues. Printed total3.466mW
+is a single TT25ns zero-delay prelayout result, not a completed-powercohort claim.
+
+Parent repeated semantic execution and full direct14test entrypoint:PASS.
+Semantic receipts differ only by checked_utc. Initial byte-level receipt check
+correctly noticed timestamps; initial unittestdiscover collected8 recoverytests
+because directentrypoint adds6frozen calibrationtests. Both procedural facts
+and the final actual14PASS are retained in0524/semantic-adoption-check-notes.json.
+Parent semantic releaseSHAa99c7cb934407753df9ed1d394b314c08d05f26c998f4d7228071c9
+b420a2f92 passes exact6 mainb_gate. Twelve singlecaptures are semantically
+accepted; strict sixthpowerpair index extension is in progress.
+
+Parent reviewed the minimal Windows-owned wrapper and independently repeated
+its4tests, including an actual harmless nativechildexit7. Freshstrictprobe and
+existing adopted exact6 implementation gates passed. At05:34:58Taipei the
+reviewed wrapper72940 launched controller36688. Firstcasefcfs-A-s511 preflight,
+upload, detachedlaunch and firstpoll all exit0; actual remotePID142335 with
+bound startticks is ACTIVE. ActualEDAexit remainsUNKNOWN_RUNNING, notPASS.
+Six exactseed511cases execute serially; no oldclaimedexecutor restarted.
+Ontransportfailure the controller stops, retaining the pendingcase for read-only
+recovery; detachedsurvival under actualschoolhostdisconnect remains untested.
+No automaticstandardforeground-contract index acceptance is granted.
+
+Evidence:parent-continuation-20261026T0524/main510b-recovery-check.json,
+main510b-semantic-adoption.json, remaining6-launch-review.json and
+remaining6-actual-launch.json; native wrapper receipts underremote-matrix/
+continue6-windows-launch-20261026t0524/job. Toolsession66779 owns the wrapper.
+Localcore robustness remains114/180raw and unsealed at0524; three simulators
+continue. Prior strictmatrix255/498 remains untilnewindexadoption. NoOpus,
+passwordhandling, manuscriptedit orcommit.
+
+
+### 2026-10-26 05:42 Taipei - Main510B exact index adopted;256/498 formalPASS
+
+Parent adopted the exact Main510B-only index extension and new cumulative12case
+manifest. Author49index+20analysis PASS; parent independently repeated49index
+PASS; independent Sol/high reviewer49PASS with no concrete findings. Parent
+rehashes final source/artifact inventory and independentrelease; sources remain
+frozen during checks. Actual12captures/6completeA/Bpowerpairs are strictly
+accepted. Snapshot256PASS/180declaredRUNNING/62NOT_RUN/0UNRESOLVED/0FAIL of498.
+Main510A/B pair now completes one additional row; no unsealedrobustness, seed511
+or runningdetachedcase is promoted. Historical snapshots and original255 stay.
+
+Evidence:power-index/main510b-index-20261026T0534/release.json SHA710c64eacc6ac611
+d08d6f53899d6828a0270c8dee1b4682c350948924fd3263 and parent-continuation-
+20261026T0524/index-main510b-adoption.json. Parentreviewed wrappers and actual
+Main510B receipt are pinned, not generic recovered-case approvals.
+
+Exact6seed511 serialqueue remains on firstFCFSA with realremoteACTIVE polls.
+Frozencontroller/wrapper unchanged. Necessary detached-result semanticcaller
+is assigned toSol/high in a separate ignoredscope; it must use explicit actual
+poll/inspection evidence and preserve calibrated raw checks, never fabricate a
+foregroundpower receipt. Actual511semantic/index acceptance remains pending.
+No additional EDA/PPAclaim, manuscriptedit, Opus orcommit.
+
+### 2026-10-26 06:18 Taipei - Core120 raw; first detached511 result returned
+
+Parent continued the existing queues without duplicate simulation or remote EDA.
+Read-only worker checkpoint confirms120/180 robustness raw results PASS
+(FCFS/Main/RR1/RR10 thirty each), zero recorded failures/errors/skips; three
+ALG2 simulators advance CPU. The group remains unsealed and contributes no
+new strict rows. Formal matrix remains256PASS/180declaredRUNNING/62NOT_RUN.
+
+Detached FCFS511A returned actual wrapper/compile/sim/PT/shell exits0 and28
+hashed files. Queue automatically advanced to FCFS511B. Semantic/index adoption
+is pending. Parent's first actual semantic review stopped on upload command
+reconstruction mismatch; required-member set literal order is under targeted
+review, not waived. A separate unit test also incorrectly assumed the live
+case was still pending after it completed; test fixture repair is assigned.
+These are review-tool issues under investigation, not established EDA defects.
+Failed receipt remains in detached-semantic-20261026t0540/parent-fcfs-A-s511-0619.
+
+Parent source check confirms core39, DAC53, power33 and protected539 files
+unchanged. Evidence: parent-continuation-20261026T0618/worker-progress and
+parent-source-check/source-guard.json. No manuscript edit, commit, Opus call,
+password use or additional experiment was performed.
+
+### 2026-10-26 06:23 Taipei - First detached511 capture independently adopted
+
+Root cause of the upload comparison failure was confirmed: the frozen upload
+helper renders an unordered Python string set in process-dependent order.
+The local reviewer now canonicalizes only string-literal set order inside the
+upload command. All other Python source bytes, SSH argv, payload hashes and
+trust/transport checks remain exact. Changed members, code, hash, limits and
+options are rejected. Two different PYTHONHASHSEED processes reproduce the
+original mismatch. The stale pending test now uses synthetic pending evidence.
+Old blocked reviews and original release are retained; no raw evidence changed.
+
+Author10tests, parent10tests and independent10tests PASS. Actual independent
+and parent FCFS511A semantic receipts agree except checked_utc. Parent rehashed
+all bound rawtransport and launchcontext files before adopting the exact case:
+parent-continuation-20261026T0618/parent-fcfs511a-semantic.json SHA
+b401165cc68e36c0cf29601f95de4ae6bfa9218f4af6cfb7903415edaff7c89f.
+8856 FFclocks and complete27689 net annotation are checked; printed total
+3.356mW retains exact prior static-pin range warnings. Actual wrapper and all
+EDA exits0 are separately evidenced; no foregroundpower exit file is invented.
+
+This is one accepted capture, not an A/B matrix row. Strict detached index
+integration is assigned to Sol/high; previous256 formalPASS remains pending
+its review. Serial queue continues FCFS511B. No simulation/EDA rerun, manuscript
+edit, Opus invocation or credential handling.
+
+### 2026-10-26 06:31 Taipei - Detached index extension adopted;13 captures/six pairs
+
+Parent reviewed the final three-file index change, rehashed the complete writer
+release/artifact inventory, directly inspected actual FCFS511A through the new
+index path, and independently repeated55 index plus20 analysis tests:PASS.
+Independent Sol/high reviewer55PASS, all49 legacy test functions unchanged,
+all13 actual cases PASS and prior12 case objects/records unchanged, no concrete
+findings. The index only loads the pinned read-only detached validator; it never
+calls its output-producing reviewer, controller or SSH. Fake foreground receipts,
+unapproved cases, changed proofs and unpinned semantic releases are rejected.
+
+Parent acceptance: parent-continuation-20261026T0618/index-detached-adoption.json
+SHA33cca816ef03da81af2f9c047ae68e8c63a1fe3656b2d58302a37c6209cc991a.
+Writer release power-index/index-detached-20261026t0623/release.json SHA
+27ca17c1349b553e6ffe16a56a63569d12c3e1b750b89b120a57b7494f805c9f;
+its snapshot/index and snapshot/analysis preserve complete prior cohorts.
+Current matrix256PASS/180declaredRUNNING/61NOT_RUN/1UNRESOLVED/0FAIL of498.
+The unresolved row is accepted FCFS511A awaiting B; not a hardware failure.
+No formalPASS gain, incomplete-cohort CI or unsealed robustness promotion.
+Serial remote queue remains FCFS511B active; local core queue remains active.
+No new simulation/EDA, manuscript edit, Opus or credential use.
+
+### 2026-10-26 06:39 Taipei - FCFS511 pair closed;257/498 formalPASS
+
+Latest observation supersedes the earlier B-active checkpoint: FCFS511B also
+returned and the serial queue advanced to RR511A. Unchanged reviewer4d04...
+independent and parent actual B reviews agree except checked_utc. Exact28hashes,
+actual wrapper/EDA0,8856 FFclocks,102,400 measured cycles/2,560,000ns/TC204799,
+source and static-pin range qualification are checked. Printed total3.357mW is
+qualified prelayout evidence. No full reviewer unit rerun was needed for the
+unchanged source. Parent B release SHA2b6888ef0c6a3a87ba3c05b069514e5e30a860af708
+2e41050aa8e7344df280f is separately pinned.
+
+The minimal existing detached index branch now accepts only the two adopted
+FCFS511 arms. Author56 index tests and parent independent56 PASS, including
+complete-pair/duplicate rejection; analysis20 regression is reused from the
+unchanged earlier release, while the new actual index and analysis CLI both
+execute exit0. Independent final review reports no concrete findings and
+confirms14 actual cases/seven pairs, unchanged prior13 records and raw B
+qualification. Parent rehashes both releases/artifacts, directly inspects B
+through the final index and adopts the exact final files.
+
+Current strict matrix257PASS/180declaredRUNNING/61NOT_RUN/0UNRESOLVED/0FAIL.
+This closes one power row, not the remaining study. Final acceptance:
+parent-continuation-20261026T0618/index-detached-pair-adoption.json SHA
+062997432cead942458dc1b02a270cf8b52976a1e0001fb665ff793f4280ba03.
+Writer release:power-index/index-detached-pair-20261026t0636/release.json SHA
+3c6a6a334bd965ac49656997b661d23a4ff4b71c3e848e341d6f42084fa3dd32.
+
+Local read-only inspector validates123/180 raw robustness PASS, zero failures,
+errors or skips; three actual simulators advance CPU and summary remains
+RUNNING/unsealed. Evidence:final-local-check/checkpoint.json. Parent final
+source-guard-final.json confirms39/53/33/protected539 unchanged. No duplicated
+simulation, extra EDA launch, password handling, manuscript edit, Opus or commit.
+
+### 2026-10-26 09:10 Taipei - All remote power commands finished; final four semantics adopted
+
+The detached six-case controller completed with actual Windows child exit0 at
+08:26:26 Taipei. All six returned result manifests match their observed hashes;
+no remote process or simulation was restarted. This supersedes the earlier
+RR511A-active checkpoint. Parent and independent Sol/high actual semantic calls
+for RR511A/B and Main511A/B match except checked_utc. All exact28 returned hashes,
+launch/inspection proofs, source bindings, actual EDA exits0 and policy-specific
+annotation/clock/constant-path checks passed. RR retains the exact three prior
+static-pin table-range qualifications; Main has no table issues. Parent adopted
+the exact four cases in parent-continuation-20261026T0906/final4-adoption.json.
+This brings semantic acceptance to18/18 captures; final index integration and
+nine-pair descriptive reporting are in progress, not yet strict matrix promotion.
+
+Fresh read-only inspect_partial validates138/180 core robustness raw runs, zero
+errors/failures/skips. Three live simulator processes advance CPU; the group is
+still RUNNING and unsealed, contribution0. N8/remainingN16 groups have not started.
+Evidence:checkpoint-20261026-current/checkpoint.json. Parent source-guard.json
+confirms core39/DAC53/power33/protected539 unchanged. Existing strict snapshot
+remains257PASS/180declaredRUNNING/61NOT_RUN of498 until new index acceptance.
+No SSH/EDA rerun, new Opus call, password handling, manuscript edit or commit.
+
+### 2026-10-26 09:15 Taipei - Matched trained power fully indexed:18 captures/nine pairs
+
+Parent adopted the final three-file index release after rehashing all three
+sources and20 writer artifacts, independently repeating57 index tests (16.350s,
+exit0), directly inspecting the last four actual cases through the final common
+index path, and checking the independent no-findings release/artifacts. The
+previous14 manifest objects remain byte-equivalent as parsed objects; exact
+RR/Main511 releases are pinned. Sixteen independent changed-proof/identity
+mutations fail closed. No foreground power exit receipt is fabricated.
+
+Acceptance:parent-continuation-20261026T0906/index-final18-adoption.json.
+Writer:power-index/index-detached-final4-20261026t0912/release.json SHA
+ d8ac633b07b71af588a8a4c3a79fc877416651510ffe7a52739c3a14864401e7.
+Independent:final18-index-independent-20261026/RELEASE.json SHA
+ f6f456b2920b698366149683ed5e004da8050c361f53f6826600d906a7ac8eed.
+The strict snapshot and analysis both exited0:259PASS/180declaredRUNNING/
+59NOT_RUN/0FAIL/0UNRESOLVED of498. All18 matched trained captures/nine A/B
+rows are accepted; historical cold/boundary power stays separate. Static-pin
+range qualifications, disconnected-X/constant-path proofs and prelayout limits
+remain. No full-study completion, physical signoff or manuscript fix is implied.
+The descriptive three-seed power report is being finalized. No extra simulation,
+remote call, Opus invocation or commit was needed for this index adoption.
+
+### 2026-10-26 09:23 Taipei - Trained-power descriptive report accepted
+
+TRAINED_POWER_RESULTS.md is generated and accepted for exact18 captures/nine
+pairs. Report SHA d1fa1aa3f624b22cc5d04f32c09988e29129cb8ac1c38575bfaf9c4de0311aad.
+The reproducible standard-library analysis records printed internal/switching/
+leakage/total W values, six policy/arm summaries across exploratory seeds509-511,
+observed ranges, matched trace/profile/window checks and policy-specific static
+qualifications. Four author selfchecks pass. Parent independently checks18 row
+identities,24 component mean/range statistics and six matched trace groups;
+independent Sol/high report review reports no findings. No confirmation CI or
+causal/physical/general power claim is added. Mean total mW A/B:FCFS3.356/3.356,
+RR10 2.5596667/2.560,Main3.4666667/3.466; extra mean digits are arithmetic only.
+
+First analysis rejected an incorrect assumption that B warmup equalled its10M
+training. Exact per-arm expectations were corrected (B warmup10,101,024,
+measured102,400,total10,203,424); failed log retained and final18 analysis passed.
+A later introductory prose clarification changes no numeric code/results;
+original generating source bytes/hash are archived rather than silently rebound.
+Writer release SHA de013ee77aad3ede0fa2505c32d554d38cd6b158249c401c7525cfe635913b0e.
+Independent report release SHA921f85f1a92ccd5a9cb462d74c13668c4637798a132e94877f47d2da9d3fe349.
+Parent acceptance:parent-continuation-20261026T0906/power-report-adoption.json.
+F12 matched trained activity evidence is complete; manuscript wording/PDF QA
+and physical signoff remain outside this acceptance. Core robustness is still
+unsealed; strict matrix remains259PASS/180RUNNING/59NOT_RUN of498. No extra
+simulation/remote EDA, Opus, password handling, manuscript edit or commit.
+
+
+## 2026-10-26 15:29 Taipei - robustness180 strict acceptance
+
+Parent adopted the sealed180-run trained-robustness bundle after independent
+strict bundle inspection and rehashing all19 artifacts of the Sol/high index
+release. The canonical39-source closure and DAC53/power33/protected539 guards
+remain unchanged. Acceptance receipt:
+`.setup-logs/implementation/revision-20261024/parent-continuation-20261026T1518/robustness-index-adoption.json`.
+
+The accepted snapshot is
+`power-index/robustness-sealed-20261026t1518/snapshot` under the ignored
+revision-20261024 evidence root:439PASS/30declaredRUNNING/29NOT_RUN of498,
+zeroFAIL/UNRESOLVED. Robustness contributes180 exact valid jobs,364PASS steps
+(363 numeric tool exits0 plus one derived scope) and226 retained tests, zero
+fail/errors/skips. No tests or simulations were rerun for this adoption.
+
+Parent independently matched ten DAC2/Main backpressure runs by seed, exact
+configuration and arrival trace, recomputed20 profile P99 endpoints, checked
+phase cycles/ready counts, zero avoidable bubbles and drained outstanding/backlog.
+Mean DAC2-minus-Main run-P99 deltas are -12.2/-12.2 cycles for Bernoulli0.75 A/B
+and -9/-7 for periodic48/64 A/B; every group improves for5/5 exploration seeds.
+The maximum decrease in heavy phase fire fraction is0.006521880910454575
+percentage points. These are descriptive509-513 comparisons without CI.
+The unfavorable Main burst32 B result is retained:88.8 versus RR10 74.4 cycles.
+This evidence does not establish a universal ranking or full demand estimation.
+
+At15:26, supervisor288 and N8 group3655652 were live with three simulators
+3657370/3657386/3657402 at99.9%CPU. Thirty declared N8 rows are active;29 N16
+rows follow. Unsealed N8 results are not PASS. The robustness narrative report
+and independent narrative review remain pending separate adoption. Parent
+updated current ledger/confirmation/analysis status; historical checkpoints,
+manuscript and frozen simulation inputs were preserved. No SSH was needed.
+
+
+### 2026-10-26 15:31 Taipei - independent robustness evidence review adopted
+
+Sol/high independent reviewer found no concrete issue in the sealed180-run
+group or strict439-row accepted snapshot. It independently checked39 source
+files/archive,183 JUnit files/226 tests,30 matched trace groups,8,100
+histogram/conservation checks,24 core comparisons and20 DAC/Main endpoints.
+Parent rehashed the release and all8 bound artifacts before adopting it:
+`parent-continuation-20261026T1518/robustness-independent-adoption.json`.
+Independent release SHA256:
+`6618a75740ec5d4136806ae7eb8fcf80d5f6441443a8add5a14269433c5abd07`.
+The robustness narrative report remains pending and was explicitly excluded
+from this adoption. No new simulation, unchanged test rerun or SSH occurred.
+
+
+## 2026-10-26 16:07 Taipei - robustness narrative adopted; N8 progressing
+
+The Sol/high robustness writer froze `ROBUSTNESS_RESULTS.md` and its analysis;
+parent verified8 released artifact hashes and205 bound input hashes, plus20
+service pairs with exact integer Fraction arithmetic. The independent Sol/high
+review verified72 summaries,24 core plus4 DAC comparisons and20 service rows,
+with no concrete findings. Parent accepted the report only after rehashing
+that independent release and all writer/report bindings:
+`.setup-logs/implementation/revision-20261024/parent-continuation-20261026T1600/robustness-report-adoption.json`.
+Report SHA256: `9493e7c765f94fb078ce1a1013077f4c93a3c669ea45189f2b53d7982c0d8a48`.
+Independent narrative release SHA256:
+`99ec78ae039d46d521500c629969554aa9df26cb2d8339bee57ffb64f62074da`.
+The frozen report's initial pending-review statement is superseded by the
+adjacent parent adoption receipt, preserving its generating bytes.
+
+The report retains the unfavorable Main burst32 B comparison, distinct
+phase-service/generation-cohort denominators, exploration-only509-513 scope
+without CI, and DAC coverage limited to two readiness perturbations. Parent
+also checked concrete seed509 Main A heavy-rate examples: heavy050 retains
+at least187450 producer requests and heavy090 at least227355 during the phase.
+Both have100000 phase fires. Thus these lower-arrival-rate measurements are
+not unsaturated low-load experiments. Evidence:
+`parent-continuation-20261026T1600/load-interpretation-check.json`.
+
+Prepared N8/16 analysis reuses exactly60 existing identities, including the
+already accepted N16 resource case once and59 queued cases. Parent identified
+a provenance field named canonical_source_sha256 that held the matrix-script
+hash rather than the core39 closure. The ignored readiness writer preserved
+all original bytes, renamed it matrix_script_sha256 and added core_source_sha256;
+parent verified the corrected release and60 unique IDs. This was a preparation
+metadata naming repair, not an RTL/evidence defect; no prepared commands ran.
+Corrected readiness release SHA256:
+`38088bb6bb7f5b205eb2acac12e0e329a7579119ef83a2d263da03e59bd7a62d`.
+
+At16:06, N8 has6 successful raw cocotb steps of30, no failed recorded step,
+and three live simulators at99.7%CPU. The group is unsealed and contributes
+no new accepted rows:439PASS/30declaredRUNNING/29NOT_RUN of498. After N8,
+remaining N16 cases are25 plus4, preserving resource1 separately. Current
+source guards again match core39, DAC53, power33 and protected539. Receipt:
+`parent-continuation-20261026T1600/current-checkpoint.json`.
+No new simulations, SSH, unchanged suite reruns or manuscript edits occurred
+in this reporting/adoption work. Final498 closure, paper revision approval,
+PDF QA and independent post-revision three-seat review remain outstanding.
+
+
+## 2026-10-27 02:09 Taipei - N8 sealed30 independently adopted
+
+The existing core queue completed ordinal7 with exit0 and moved to ordinal8.
+N8 has30 exact valid jobs,64PASS steps and76 retained JUnit testcases, zero
+fail/errors/skips/notrun. Thirty lint,30 cocotb and3 Python tool steps have
+numeric exits0; one derived scope step has no process exit. Parent independently
+strict-inspected the bundle, recomputed60 sparse generation-cohort histogram
+endpoints, verified five same-seed traces across all six policies, zero drain
+outstanding/backlog and zero avoidable bubbles. No runs or unchanged suites
+were rerun.
+
+The new strict index/analysis exited0, preserving all prior439 accepted records
+and all18 matched-power captures/nine pairs. Parent rehashed16 writer artifacts,
+compared12 cohort summaries to independent arithmetic, then adopted after the
+Sol/high independent audit found no concrete findings. New current matrix:
+469PASS/25declaredRUNNING/4NOT_RUN of498, zeroFAIL/UNRESOLVED. Adoption:
+`.setup-logs/implementation/revision-20261024/parent-continuation-20261027T0202/n8-adoption.json`.
+Writer release SHA256:
+`da7dbdfb2b21172aa90c2e20b6f1b9eee9328d17e727078d68fa1e8717335ff6`.
+Independent release SHA256:
+`5c7b8a3bd1f97e37fe06ea0addad8ae487f27d3ab38e6cb2748516531c6a49cb`.
+SourceZIP SHA256:
+`49790bc5af693f4c84d97fd543ffbdc92062f7e28c26f54b06d18446e4cae94b`.
+EvidenceZIP SHA256:
+`dbe63d50b69b9db655c2c5e1e0de1518b56c3f369a68a93937ac4bae767fd5d3`.
+
+N8 mean run-P99 A/B cycles (five exploratory seeds509-513): FCFS20/37.6,
+RR1 2/20.2, RR10 12/21, Main10/27.6, Algorithm-2 10/28.2, BLISS2/37.
+Main beats FCFS by10cycles in both profiles, beats RR10 by2 in A and loses
+by6.6 in B. These are descriptive same-N comparisons without CI or an overall
+winner. N8 has seven sparse sources, expected aggregate7/128 requests/cycle
+and128 FIFO slots; cross-N load/storage changes prohibit a fixed-demand causal
+interpretation or equal trace pairing across N.
+
+An ignored Sol/high preparation additionally checked N8 service denominators
+and exact60 inventory (including the prior N16 resource case once), with a
+full60 missing-adoption guard that correctly rejects incomplete evidence.
+Parent verified all8 prepared artifacts; no full60 summary or tracked N report
+was produced. The independent auditor initially assumed29 running N16 rows;
+it corrected its own expectation to25 active plus4 notyetstarted, preserving
+failed audit bytes. This was an audit assumption error, not an index defect.
+
+At02:08:51, ordinal8 has24/25 successful raw cocotb steps, one actual N16
+simulator1101166 at99.7%CPU, and no final scope/archive seal. Ordinal9 four
+remaining FCFS cases are not started. Raw outputs contribute no new PASS.
+The accepted N expansion count is31/60 (N8 thirty plus N16 resource one).
+Core39/DAC53/power33/protected539 remain unchanged. Parent updated current
+ledger/confirmation/analysis pointers, preserving manuscript and historical
+checkpoints. Full498 closure, full N report/review, separately approved paper
+revision, final PDF QA and post-revision independent three-seat review remain
+pending. This adoption used no SSH or new simulations.
+
+
+## 2026-10-27 02:55 Taipei - N16 non-FCFS25 independently adopted
+
+The core queue completed ordinal8 with exit0. This exact25-run N16 group
+covers RR1/RR10/Main/Algorithm-2/BLISS, five exploration seeds509-513 each;
+it has54PASS steps and71 retained JUnit tests, zero fail/errors/skips/notrun.
+Step accounting is25lint+25cocotb+3Python numeric-exit0 tools plus one derived
+scope without process exit. Parent independently strict-inspected its source
+and evidence archives, recomputed50 pooled-sparse histogram endpoints from
+per-source populations, and checked exact seed traces, drain zero and bubbles
+zero. Sources remain frozen core39/DAC53/power33/protected539.
+
+Strict index and analysis exited0. Parent rehashed all19 release artifacts,
+confirmed all460 prior performance records and the full18-capture/nine-pair
+power block unchanged, and matched all10 non-FCFS N16 cohort summaries to
+independent arithmetic. The independent Sol/high review found no findings:
+25 identities,39 sources/archive,71 tests and3,825 histogram/conservation checks
+passed. Parent adopted only these25 sealed jobs:
+`.setup-logs/implementation/revision-20261024/parent-continuation-20261027T0248/n16-25-adoption.json`.
+Current accepted matrix is494PASS/4declaredRUNNING/0NOT_RUN of498, zeroFAIL
+orUNRESOLVED. N expansion is56/60 accepted:30 N8 plus26 N16 including the
+previous FCFS seed509 resource case once.
+
+Writer release SHA256:
+`28e93e36aaf78ff0ae2bc690c043905b9be1a0edb9790bb29547eb61cb0aaad2`.
+Independent release SHA256:
+`d0998809fbfd43fb335bc84af52b7c04f120db9cf96d25e254de34f04fc8deb4`.
+SourceZIP SHA256:
+`532e0815544e12a9bf09de1dd542a7e89506560728006839dab78fa41f82c6ad`.
+EvidenceZIP SHA256:
+`8764bc062fd9687ce757a00a99441c6f7f6406b5e6311f0b0c6b86f47a118c4c`.
+
+Descriptive N16 Main meanrun-P99 A/B is10/34.8 cycles versus RR10 13/24.4.
+Main improves A by3 but regresses B by10.4; every B seed regresses, and this
+negative result remains explicit. Algorithm-2 A/B is10/35.2, RR1 3/23.4,
+BLISS2/41.6. No CI on five exploratory seeds. Only the two Main/RR10 N16
+comparisons are complete; no five-seed FCFS mean or complete FCFS pairing is
+invented. N16 has15 sparse sources, expected sparse aggregate15/128 and256
+localFIFOslots; it is not a fixed-load cross-N experiment.
+
+At02:54:15 the final ordinal9 four FCFS/N16 cases are active, with zero
+completed raw cocotb steps yet, three live simulators1234852/1234868/1234884
+at99.9%CPU, no scope seal and zero failed recorded steps. Four declared rows
+do not mean four concurrent workers. They are not promoted. Full60 report and
+full498 closure remain gated on final seal, source/evidence checks and parent
+independent adoption. Parent updated current ledger/confirmation/analysis;
+no simulation was restarted, unchanged suite rerun, SSH used, or manuscript
+modified for this adoption. Separate paper revision approval, final PDF QA and
+independent post-revision Devil's Advocate/Methodology/Domain review remain
+pending.
+
+
+## Final498 experiment acceptance2026-10-27
+
+All498 declared rows are sealed and accepted after independent review:
+468 unconditional plus30 DAC insight rows; zero RUNNING/NOT_RUN/FAIL/UNRESOLVED.
+The exact498 matrix IDs retain the prior494 rows,485 prior performance records,
+and all18 power captures/nine complete pairs without change. N expansion60
+counts the earlier FCFS/N16/seed509 resource case once. Final four FCFS/N16
+runs pass12 steps/50 tests, zero failures/errors/skips. Core lane ordinals0-9
+all exited0 and active is null. No simulation was restarted for this adoption.
+
+Strict snapshot: power-index/final498-20261027/snapshot under ignored
+revision-20261024 evidence. Writer release SHA256:
+75399940a90fa0973552e78ee1c64341b47b6b0873fa96dc3e29ac4bfa113771.
+Independent release SHA256:
+d2f0b08e211a2b9822709641aa8499d2c3aa6918a516ac79f27a59b8600bf2cc.
+Parent adoption: parent-continuation-20261027T0325/final498-adoption.json.
+Parent separately rehashed15 release artifacts, re-inspected the final bundle,
+recomputed all8 sparse P99 endpoints and checked drain/bubbles; an initial
+diagnostic field-name mistake was corrected without modifying evidence.
+Core39/DAC53/power33/protected539 files remain unchanged.
+
+Full60 descriptive analysis/report is authorized from this exact accepted
+index; narrative adoption remains pending. MANUSCRIPT_REVISION_PACKET.md
+contains proposed F1-F16 edits only. The main.tex original body already uses
+the correct Main-over-RR denominator; the reviewed v3 is a separate proposed
+revision target, not an owner-selected replacement entry. No manuscript, PDF,
+SSH or unchanged test suite was modified/run for this checkpoint. Separate
+manuscript approval, final PDF QA and independent post-revision three-seat
+review remain pending. Matrix PASS is not automatic closure of paper claims.
+
+
+## Full60 N expansion report adoption2026-10-27
+
+N_EXPANSION_RESULTS.md is independently reviewed and parent-accepted, SHA256
+e64149b686c8b326f6baa4881108c2d9abff59ddc8e8c07bf74f03c383dc0e7c.
+The frozen full60 analysis covers120 A/B endpoints,24 five-seed cohorts and8
+same-N pairs; all78 input hashes and24 means/8 comparisons match the parent
+independent raw-histogram/service checks. Writer release:
+c6255e142c21750d2ed6c4c19ad3b561ff342116f38666772c260c984a5689e7.
+Independent report release:
+8e3c216b5092f5764f1a2837f9ee8ffc08adcc29992d94e81ce88059d8545f23.
+Parent receipt: parent-continuation-20261027T0325/n60-report-adoption.json.
+
+N16 FCFS mean run-P99 A/B is22/41.8, Main10/34.8 and RR10 13/24.4.
+Main beats FCFS in each seed/arm but loses B to RR10 by10.4cycles; N8 B
+regression is6.6cycles. Allfive B seeds regress at eachN. Exploration results
+have no CI. Aggregate sparse demand7/128 versus15/128 and storage128 versus256
+slots change withN; no isolated scaling causality, DAC N8/16 benefit or general
+throughput improvement is inferred. All measured A/B eligible-ready opportunities
+are served, while overloaded producer backlog remains distinct from localFIFO
+occupancy and drains at experiment end.
+
+This closes the planned N expansion experiment/report gap, not manuscript
+revision, final evidence-manifest/PDF QA or independent post-revision paper
+review. EXPERIMENT_COMPLETION.md records all498 accepted matrix rows and exact
+receipts. No new simulation, SSH, source change or unchanged test-suite rerun
+was needed for the analysis/report adoption.
+
+
+## Revision packet ready for owner approval2026-10-27
+
+The revision3 MANUSCRIPT_REVISION_PACKET.md is parent-reviewed after independent
+delta review without findings. Packet SHA256:
+aa95572ad11f1f8f64093baa50339c44599d0fcbd9d394123d90b1e8041b2081.
+Independent release SHA256:
+c51f9b566d5410e18b74751eec843a4beedba9601d725c1265777c31d1050f35.
+The addendum supersedes historical494/56-of60 pending-N statements with the
+adopted498/all60 results while preserving archived revision2 bytes. Proposed
+main-v3 target remains conditional; main.tex historical body is preserved.
+Parent readiness receipt: parent-continuation-20261027T0325/packet-readiness.json.
+No manuscript revision authorization is inferred. Next owner decision is the
+revision target and approval of concrete F1-F16 replacements; PDF QA and
+independent three-seat post-revision review follow only after approved edits.
+## 2026-10-27 approved manuscript revision started
+
+The owner explicitly approved revising `docs/final-report/main-v3.tex` and its included
+`sections/hotnets-body-v3.tex`, coupled generated presentation data, PDF QA and independent
+Devil's Advocate/Methodology/Domain re-review. The revision3 packet's earlier approval-pending
+language is superseded by that approval, while historical manuscripts, release receipts and
+failed attempts remain preserved. Entry bytes and approval are archived under
+`.setup-logs/implementation/revision-20261024/manuscript-revision-20261027/`.
+
+The completed experiment matrix remains498/498 PASS; this manuscript task launches no new
+simulation or remote EDA. Sol/high authors have disjoint scopes for the v3 body and new v3
+numeric generator/manifest; the parent owns the driver, build, visual QA and integration.
+Three reviewers are separated from manuscript authorship. This is a local advisory re-review,
+not a journal decision, independent model-error guarantee or submission certification.
+Historical native Claude contributions remain credited; no new Opus invocation is made.
+The parent verified core39, DAC53 and power33 sources unchanged at revision entry; only
+explicitly approved paper files may differ from the former539-file manuscript guard.
+The first build and post-revision findings are pending and are not marked PASS here.
+
+
+## 2026-10-27 v3 revision, final PDF QA and scoped re-review complete
+
+The owner explicitly approved the v3 manuscript revision. This supersedes earlier
+approval-pending/manuscript-pending notes without changing their historical receipts.
+All498 experiment rows remain accepted PASS; no experiment, SSH, EDA or Opus was
+launched for this revision. The historical main.tex/body and frozen core39/DAC53/power33
+inputs remain preserved. Sol/high handled bounded author/data/reviewer tasks; the
+parent integrated the driver, corrections, build and visual QA.
+
+Round1 found one Major release-evidence gap and three Minor reporting issues:
+missing exact bridge/replay/leaf-audit/screen bindings; N-expansion table locator;
+DAC reset/mid-round credit contract; numerical disjoint-area presentation. The
+repair binds588 existing records, adds the N4 category-area subset table and exact
+state/locator wording, and separates performance-index scope from supplemental
+proof/diagnostic records. No new experiments were requested or used to close these.
+The historical initial findings and pre-repair freezes remain unchanged.
+
+The parent independently repeated allfour final generator tests PASS, rehashed
+all18 repaired-data release artifacts, compiled twice with exits0, and visually
+inspected allnine rendered pages plus contact sheet. Final log: zero overfull or
+undefined references/citations;29 underfull hboxes and the MiKTeX update-check notice
+are retained. Final PDF output/pdf/cxl-scheduler-v3-revised-20261027.pdf SHA256:
+892abcf3102c17bb75a5825ded5628368cf86a1c8397a727819136cb7a776400.
+
+Devil's Advocate DA-R1, Methodology M-R1-01 and Domain W1/W2/U1/U2 are closed in
+scoped round2 with no open scoped findings. Parent checked actual release/child
+report hashes before adoption. See PAPER_REREVIEW.md and V3_REVISION_QA.md for
+exact role releases, findings, F1-F16 dispositions, prioritized completed roadmap
+and limits. Parent receipt: manuscript-revision-20261027/parent-round2-adoption.json
+under .setup-logs/implementation/revision-20261024/.
+
+Final reviewable bundle: output/pdf/cxl-scheduler-v3-release-20261027.zip; exact
+archive/manifest hashes are recorded separately under the same manuscript scope's
+final-release/archive-receipt.json. The bundle contains paper, presentation data,
+review records and hash locators, not all raw experiments or proprietary inputs.
+This is local uncalibrated advisory review, not external peer-review acceptance,
+independent model-error assurance, physical signoff or full-system CXL validation.
+No commit or publication was requested or performed.
+
+
+## 2026-10-27 圖形版完成
+
+使用同一 498/498 PASS 證據補入六張向量圖：確認集、配對 CI、敏感度、robustness／背壓、N 擴展、面積／功耗。最新 PDF `output/pdf/cxl-scheduler-v3-graphical-20261027.pdf`，12 頁，SHA256 `98ad620446224cb2eacf76abb5c7cb3761d7b21c0a6cfdd3971baf1ede3f6bcb`。六項資料／圖表測試與兩次編譯通過，零超欄及未解析引用；12 頁 contact sheet 與六個含圖頁完成視覺檢查。Sol/high 獨立複核的兩項 P3 排版問題已修復結案；無新實驗需求。Core39/DAC53/power33 全數未變，原 PDF/ZIP 保留。精確圖表數據、SVG/PDF/PNG、manifest 與 QA 見 `docs/final-report/generated/figures/`、`GRAPHICAL_EDITION_QA.md`。未重跑 simulation/SSH/EDA，也未 commit。
+
+
+## 2026-10-27 FAI-inspired/CGOF measurement diagnosis
+
+Implemented a separate MODEL_ONLY diagnosis harness without changing the
+accepted 498-row experiment matrix. Public method names are CGOF
+(Credit-Gated Oldest-First), with `CGOF (1:1)` and `CGOF (2:1)` settings;
+the baseline is FAI-inspired. Immutable evidence keys containing old internal
+identifiers remain unchanged.
+
+`refc/cxl_model/diagnosis.py` adds the paired finite-Heavy scenario, WRR/IWRR
+and eligible-RR controls, per-source latency histograms, demand-referenced
+fairness, quota error, completion/span/throughput ratios, service gaps,
+conservation and censoring checks. `scripts/run_diagnosis.py` freezes a
+tamper-evident manifest before execution, requires a new output directory,
+preserves failed jobs, forbids W256 inference, requires
+`--production-reviewed` for W5M, and performs 10,000 paired seed/run
+bootstraps only for a complete declared non-smoke cohort.
+
+Tests: `270 passed` in `refc/tests`; the targeted diagnosis runner/model suite
+also passed `18` tests before the full run. The final W256 smoke
+`artifacts/implementation/diagnosis-20261027/w256-smoke-20261027T091556Z`
+passed 27/27 jobs with source stability, manifest digest
+`5b25f6bca497165e497d58a8e667230081ae0b726c788dcd5240a0ee23304781`
+and summary digest
+`5a70ab871ae64d5481aa95697e288a5021eee248e9b746696fbc0fdf3a848627`.
+All 18 smoke comparison records are NOT_RUN by design. `--verify-manifest`
+returned PASS.
+
+The first W256 smoke at `w256-smoke-20261027T171246Z` is retained as a
+superseded checkpoint; later source changes make it stale. No W5M,
+exploration, confirmation, RTL control, system or application experiment was
+run. Scheduler fire is not memory bandwidth, and generation-to-fire is not
+memory-response latency.
+
+The report was regenerated from the same hash-pinned evidence. Six figures
+were rebuilt; Figure 1's `FAI-inspired` tick label was wrapped after visual
+inspection found overlap. Final PDF
+`output/pdf/cxl-scheduler-v3-cgof-diagnosis-final-20261027T092103Z.pdf`
+is 12 pages with SHA256
+`E277786796638EE3F1DDCABF0CFE87BBF79AC67CDBB3EDC988614FF33C233FCD`.
+Two compiles exited 0; no overfull, undefined-reference, or LaTeX/package warning
+remained, and all 12 pages were inspected. Report tests passed 8/8. The 27
+underfull horizontal-box notices and MiKTeX update notice remain environment/
+typesetting diagnostics, not measured-result failures.
+
+Evidence and limits: `docs/experiments/diagnosis-20261027/README.md`,
+`docs/experiments/diagnosis-20261027/LITERATURE.md`,
+`docs/MEASUREMENT_DIAGNOSIS_PLAN.md`, and `docs/final-report/CGOF_DIAGNOSIS_QA.md`.
+No simulation, SSH, EDA, commit, or publication was performed for this
+documentation/QA step.
+
+## 2026-10-28 CGOF complete correctness and matched N4 synthesis/STA
+
+The owner authorized the full correctness matrix followed by one matched N4
+run. Codex rechecked the completed matrix
+`artifacts/implementation/revision-cgof/20261027T222326Z_1164`: 152 steps
+(145 PASS, seven expected rejections), 463 tests, zero failures/errors/skips,
+model unit tests 17/17, `complete_matrix=true`, `stable=true`, both exits 0.
+Source hashes and archive
+`c202a407c50d3bbb0f7dd0daaf3d6618b623ce70ea065e95ca49ec5e8702353f`
+were reverified. Earlier environment failures remain preserved.
+
+After owner-authorized SSH authentication, Codex staged the previously
+reviewed payload and ran DC/PT, reviewed reports, then ran the separate
+Formality wrapper. No RTL, model or global service configuration changed.
+Credentials were not written to project files. Payload SHA-256 is
+`d1aee52ed4daa0d55c0c2f074e854819e617fa07fe0229f89d1ac284f5fcbeed`;
+manifest SHA-256 is
+`2c042f78b04acbb1245c8147643f27b8dd529f31fc06f96fae2a9060d444107e`.
+All 62 preparation inputs remained unchanged. The original preparation
+manifest is preserved rather than rewritten as an execution result.
+
+CGOF (2:1), N4/D16/M1/W5M, uses the unchanged TT25ns cap075-v2 profile,
+SAED32 RVT library and W-2024.09 tools. DC, PT and Formality exited 0.
+Total cell area is 109794.784709; sequential cells are 9014. Worst reported
+setup/hold slack is +10.398800/+0.038578 ns, with zero reported constraint
+violations. All 68 untested checks are constant-disabled arcs, not user
+timing exceptions. Formality returned `verify_return=1`: 9126 passing
+points (112 outputs, 9014 registers), zero failing/aborted/unverified/
+unmatched points, zero active blackboxes/post-match undriven nets, and no
+user constants/exclusions. Twelve uniquify guidance rejections, 40
+pre-match implementation undriven nets and library power-metadata warnings
+are retained and disclosed alongside the successful full proof.
+
+Raw results: `artifacts/fastx/cgof-ppa-dcpt-20261028T0723/` and
+`artifacts/fastx/cgof-ppa-formal-20261028T0727/`. Remote commands/exits,
+final source/handoff hash checks and safe report downloads are preserved
+under `.setup-logs/fastx-20261020/`. Parent JSON audits are in the raw
+result directories. No proprietary library/license/executable was copied.
+
+Public results and limits:
+`docs/experiments/diagnosis-20261027/CGOF_RTL_PPA.md` and
+`DIAGNOSIS_SUMMARY.md` in that directory. CGOF (1:1), N8/N16 synthesis,
+workload power, APR and physical signoff were not run in this step.
+`REAL_CXL/APPLICATION` remains `NOT_RUN`; synthesis/STA does not measure
+completed memory bandwidth, CXL response latency or application slowdown.
+
+A separate read-only Codex subagent (Hooke,
+`01a17fad-a188-7833-9a8f-fd36b0b2ce85`, inherited model with actual runtime
+model/effort unavailable) accepted pre-layout comparative area/STA with
+caveats. Its independently expanded 29255 leaf cells sum to 109794.784711,
+within 0.000002 of the report. All 9014 registers reconcile by function.
+The clean archived FAI-inspired N4 comparator has cell area 110089.845892,
+9011 registers, and setup/hold slack +10.496409/+0.039940 ns.
+Profile JSON and applied-profile reports match byte-for-byte. The observed
+CGOF cell-area delta is -295.061183 (-0.268019%), while setup slack decreases
+0.097609 ns. Top-level glue differs by four AND2 gates (8.132608 area);
+the full difference is not isolated policy overhead. Both report-cell
+counts exceed leaf counts by 90; after 27 nonleaf occurrences, 63 remain
+unresolved under that count interpretation. TIM-134 high-fanout estimation
+and 68 untested timing checks prevent physical/timing-signoff claims.
+The review did not exhaustively enumerate each displayed slack line or
+each comparator disabled-check reason. These limitations are retained in
+`independent-area-sta-review.json` beside the DC/PT raw results. No new
+experiment or file edit was performed by the reviewer.
+
+## Report improvement plan and experiment handoff - 2026-10-28
+
+The owner requested an ARS-Codex report-improvement plan grounded in the local
+literature and latest results, with unsupported explanations recorded separately
+as testable hypotheses. Codex (GPT-6 parent session; no delegated model run)
+created `docs/final-report/improvement-20261028/IMPROVEMENT_PLAN.md`,
+`HYPOTHESES_AND_EXPERIMENTS.md`, and `agent-handoff.json`. The report README
+links this handoff, and AGENTS.md directs subsequent writing agents to load it.
+
+The plan follows pooling contention, FAI/Buffer, executable RTL, common
+measurement, and results/implications. Local Pond, CXL introduction, FAI-CXL,
+BLISS, STFM, Gupta/McKeown, and Mandal WRR texts informed the structure.
+Existing N4 confirmation and power results are combined with the October 28
+model diagnosis, single-seed production RTL, and six CGOF area/STA summaries.
+Source hashes bind the evidence snapshot. Raw common-demand RTL traces confirm
+the first closing classes are B_H/B_H/B_H/H: all remain effective High.
+This distinction is retained when explaining equal results for the two weights.
+
+The five proposed hypothesis groups cover Buffer adaptation, allocation versus
+ordering, multi-window Heavy/Sparse replication, admission waiting, and eventual
+system-level translation. Each has controls, metrics, contrary outcomes and
+integration conditions; all new experiment tasks remain PLANNED. This task
+does not change RTL, rerun simulations/EDA, or rewrite/compile the manuscript.
+
+Planning-artifact validation checked the seven-policy confirmation table against
+existing plot data, all 580 model job counts against raw summaries, all six CGOF
+area/setup/hold values against downloaded reports, and both raw common-demand
+classifier traces. The handoff hashes 52 source files; this is a local evidence
+cross-check, not a fresh simulation or EDA run.
+
+
+## Applied report improvement and acceptance — 2026-10-28
+
+The owner authorized executing the report plan with GPT-6.1 Sol/high as primary author and figure agent, agy Gemini 3.8 Flash/high for language review, and Codex as orchestrator/acceptance reviewer. Parallel agents produced the manuscript, five evidence-bound vector figures and an independent raw-evidence audit. The exact identities and invocation receipts are in `docs/final-report/improvement-20261028/REVISION_QA.md`; ignored raw prompts/streams are under `.setup-logs/report-improvement-20261028/`.
+
+The accepted main-v3 report has five sections in the prescribed sequence, seven figures, six tables and nineteen citations. It includes the twenty-seed N4 RTL confirmation, older sensitivity and qualified power, 580 completed diagnosis model jobs, separate single-seed production RTL, and six CGOF full-design area/STA mappings. Five new figures cover the pooled-memory path, Main Buffer transitions, source allocation, Heavy/Sparse tradeoff and CGOF hardware cost. Generated products bind 471 evidence inputs; numerical values are derived from raw phase counts, histograms and timing/area reports.
+
+The independent audit corrected crucial interpretation boundaries: W5M configured is not a closed window in the short model runs; B_H remains effectively High; common-demand RTL producers throttle at 256 pending unaccepted requests; model overload and RTL near-load are separate populations; old CGOF behavioral confirmation is N4; and inter-service gap estimators differ across cohorts. Known fixed-horizon rate fields mixing drain numerators with active denominators were excluded and recorded for later repair. No model/RTL code was changed in this report task.
+
+Gemini's complete isolated rewrite finished successfully (model `gemini-3.8-flash-high`, effort high, conversation `1ccd2d69-42d5-44b6-94b7-18ed29cba063`, exit 0, 722.66 s). Parent review accepted useful sentence-level edits and rejected changed KEEP/generation/refill/utilization/power semantics and stronger unsupported claims. The complete editorial rewrite was not adopted wholesale. Final text defines PPA and P99, explains the original FAI interpretations, motivates CXL without overstating differences from packet switching, and presents conditions as part of the measured argument.
+
+Final checks: table/report tests10/10 (31.963 s), figure tests5/5 (13.937 s), two PDFLaTeX passes with exit0 and no overfull/undefined/LaTeX/package warnings, resolved nineteen citation keys and twenty-two labels, and visual review of all eleven rendered Letter pages. Zero extracted text boxes lie off-page. The initial native-command option error was repaired; no failed check was waived. Existing local `balance` supports reference-column layout; no dependency installation occurred.
+
+Deliverables: `output/pdf/cxl-scheduler-revised-20261028.pdf`, editable `docs/final-report/main-v3.tex` plus its body, improvement figures, acceptance record and `revision-release.json`. Original planning files/hashes remain immutable because the generators depend on them; release metadata describes the applied version. H1–H5 retain PLANNED experiment status. No new simulation, synthesis, STA, power or system/application experiment was launched.
+
+## Resource-limited finite-Heavy RTL confirmation - 2026-10-29
+
+The owner authorized resuming the paused measurements. Codex checked the
+completed aggregate at
+`artifacts/implementation/cgof-rtl-diagnosis/aggregate-current-20261029.json`:
+60 performance cohort endpoints and ten finite-Heavy exploration pairs are
+already accepted. The current diagnosis runner's source hashes match the
+completed seed-509 production scope exactly. Existing results are preserved.
+
+The next batch is recorded in
+`artifacts/implementation/cgof-rtl-diagnosis/confirmation-finite-heavy-20261029/manifest.json`
+(SHA-256
+`e050023c4790c3ad8556382406882d22d754200af589777395f0046b3c9158b7`).
+It fixes held-out seeds 529-548, N4/D16/W5M, one window, 5,000,000 Heavy
+requests, the near-load profile, both CGOF quota settings, and mixed/isolated
+lanes: 80 planned simulations and 40 completion pairs. This is single-window
+confirmation; it does not cover multi-window finite-Heavy stress.
+
+The existing runner is invoked with `--production-reviewed --mode finite-heavy
+--policy both --window 5000000 --windows 1 --heavy-work 5000000 --profile near
+--jobs 2 --make-jobs 1` and each manifest seed. The batch inherits Linux
+CPU affinity 14,15, nice 10 and best-effort I/O priority 7. Only one seed is
+active at a time. A batch lock prevents duplicate invocation, source hashes
+are checked before each seed, and each completed seed must have four passing
+results, two pairs, stable sources and zero failures/errors/skips. Failures
+stop the batch without automatic retry. A `STOP_AFTER_SEED` marker allows
+the queue to stop between seeds. Completed evidence is never deleted.
+
+The initial detached launcher exited before starting the batch; no experiment
+result was produced by that attempt. The foreground persistent execution
+started successfully (session 56938, Linux batch PID 267402). Its first
+run is `20261028T202434Z_267411` (UTC run ID; October 29 locally).
+Both lint configurations and all four traffic tests passed at startup. The two
+isolated lanes and all top-level RTL checks passed. Both mixed lanes then failed
+at the finite-Heavy cut with one Sparse request counted as generated but not as
+completed (`124545` versus `124544`). The failure is deterministic across both
+quota settings and preserves `generated = accepted = fired`; it is therefore a
+diagnosis-cohort attribution defect, not evidence of an RTL request loss. The
+cohort lookup uses the current `drain_started` phase even when classifying a
+request by its generation cycle, so work generated on the final active edge can
+be omitted from the finite-Heavy completed cohort. No automatic retry was
+performed. The batch stopped with exit code 1 under
+`confirmation-finite-heavy-20261029`, which contains the manifest, logs,
+seven complete steps, two explicit mixed failure records, and no accepted
+confirmation seed.
+
+Bash syntax validation and the existing aggregation self-check passed. No RTL,
+classifier, model, measurement collector or diagnosis source was changed; no
+RTL implementation agent was invoked. The orchestrator's exact model/effort
+fields are not exposed by this runtime. Repair and a fresh confirmation batch
+require owner authorization after the failure.
+
+The owner authorized repair and rerun. The diagnosis traffic now assigns a
+request to the finite-Heavy cohort by its generation cycle, retaining the
+closing active cycle after the Heavy cut and excluding only later drain
+generations. A regression assertion covers that boundary. The targeted traffic
+suite passed 4/4, and a new W256 RTL smoke run
+`20261028T214920Z_2654` passed both quotas in mixed and isolated lanes (four
+simulations, two pairs, stable sources).
+
+The repaired production confirmation is a new, non-overwriting batch at
+`artifacts/implementation/cgof-rtl-diagnosis/confirmation-finite-heavy-fixed-20261029`
+(manifest SHA-256
+`2ac939b662c0f3bf970f4861cf01e6dbcb3967b01573c5ac27b8d8371f846407`;
+diagnosis-traffic source SHA-256
+`de773579475a0e3b15ed488045801d16a6b16849d9b38c9bdab4e2a3ffe29498`).
+It keeps the same 20 held-out seeds and 80-run matrix, binds the prior failed
+batch and smoke evidence, and uses the same two-core/low-priority resource
+limit. Session 27469 completed seed 529 with all four lanes passing, two pairs,
+stable sources and zero failures/errors/skips
+(`20261028T215003Z_4833`); seed 530 is running. The previous failed batch
+remains intact as negative evidence.
+
+The repaired batch then completed all 20 held-out seeds (529-548): 80 RTL
+results, 40 mixed/isolated pairs, one stable source variant, conservation and
+Heavy completion checked, and every scope PASS. The final 12 simulations ran
+as six seeds with two workers each under the owner-approved higher-resource
+limit. The batch wrapper exited 1 only after simulation completion because the
+aggregator correctly refused to combine the repaired confirmation source with
+the older exploration source in one aggregate. No RTL job failed and no
+experiment was rerun.
+
+The aggregator now permits either a complete exploration stage or a complete
+confirmation stage, while still rejecting partial seed sets and unexpected
+seeds. Its self-check covers both stage-only cases. The new non-overwriting
+confirmation aggregate is
+`artifacts/implementation/cgof-rtl-diagnosis/confirmation-finite-heavy-fixed-20261029/aggregate.json`
+with SHA-256
+`0f39a3c5e8342c44d6d05bcfd46cfd249f69f1e7ef5ef15615b63a95aa98226d`.
+It uses 10,000 paired bootstrap resamples. CGOF (1:1) and CGOF (2:1) both
+complete Heavy work (mixed/isolated active-cycle ratios `1.000000488` and
+`1.000000480`), with Sparse P99 `3` and `4` cycles and maximum Heavy gaps
+`9.45` and `10.85` cycles respectively. Sparse-only Jain is `0.999993735`
+for both settings; raw Jain remains dominated by the intentional Heavy share.
+
+`DIAGNOSIS_SUMMARY.md` records the held-out result and keeps it explicitly
+single-window. Multi-window finite-Heavy stress, backpressure, role switching,
+real completed memory bandwidth, CXL response latency, application slowdown,
+calibrated system validation and physical signoff remain NOT_RUN.
+
+## 2026-10-29 — latest-result manuscript, figures and theory acceptance
+
+The owner requested the latest completed experiments to be incorporated into report figures, data and theory. Codex coordinated three parallel GPT-6.1 Sol/high agents: author `01a18625-2ccc-7561-a331-7d1e694ba514`, figure/data `01a18625-2915-7f12-a7d3-e09d307be97a`, and independent evidence reviewer `01a18625-2637-7070-98e9-c4805ad5c8e9`. agy `gemini-3.8-flash-high` with high effort reviewed changed prose (exit 0, 290.34 s); the parent selectively accepted edits and corrected the replay attribution. Roles, model receipts and editorial dispositions are in `docs/final-report/update-20261029/REVISION_QA.md` and local `.setup-logs/report-update-20261029/`.
+
+The repaired finite-Heavy confirmation aggregate `0f39a3c5e8342c44d6d05bcfd46cfd249f69f1e7ef5ef15615b63a95aa98226d` and current-source performance aggregate `da0a2fd16a40f2eea871be967a6f7e93fa454544bdd19f015856199508904097` supply the update. The new versioned generator recomputes raw metrics and saved bootstrap intervals from 241 bound inputs: 80 finite jobs/40 pairs across 20 seeds and 30 replay runs/60 endpoints. Its five tests pass, including missing/duplicate input rejection and histogram mismatches. Final regeneration records the documentation-only AGENTS change; executable evidence sources remain consistent. The old generator pins and 19 historical generated products remain unchanged.
+
+Two new SVG/PDF/PNG figures show paired finite-work seed values and readiness confirmation/exploration, with corresponding generated tables. In near-load RTL, 1:1/2:1 yields Sparse run-P99 3/4, mean run-maximum Heavy gap 9.45/10.85, and mean mixed-minus-isolated completion 3.05/3.00 cycles. Every job crosses one W5M boundary and remains effective High. The manuscript therefore distinguishes absolute credit budgets from normalized entitlements, and the near-load quota comparison from the older overload Main-to-CGOF result. The current CGOF-only replay reproduces 1.10/12.35 on the same A/B seeds; it does not create new Main samples. Readiness exploration compares nominal, not exactly realized, 75% availability.
+
+Independent review also distinguished generation-cohort latency from active-count fairness, excluded the failed unrepaired batch, documented the completed-scope evidence despite stale launcher status, and corrected three public-summary transcription/interpretation errors (B_H effective class, fixed-class share rounding, Sparse Jain). The model candidate screen and its non-improving age-rescue settings remain exploratory context in the audit. `THEORY_AND_EVIDENCE.md`, `hypothesis-status.json` and `FOLLOWUP_EXPERIMENTS.md` provide supported statements and falsifiable refill/phase/capacity experiments. H3 advances to partial multi-seed single-boundary support; broader adaptation and system effects remain unrun.
+
+The final PDF is `output/pdf/cxl-scheduler-revised-20261029.pdf`, 13 pages, 9 figures, 7 tables and 19 references, SHA-256 `3cf656cedf4a245b8f48c3198cb3106636ae6bb116c1323d2cd46156e2e07782`. Two final PDFLaTeX passes exited 0; all 13 rendered pages and new figures were visually checked. One harmless 1.7849 pt page-balancing vertical-box diagnostic is explicitly recorded; no clipping, overlapping content or unresolved references remains. The new source/release navigation supersedes dated checkpoints without rewriting their history. This report task launched no simulation or EDA work. Final output/source hashes and read order are in `docs/final-report/update-20261029/revision-release.json`.
+
+## Dynamic finite-Heavy screen and production probe - 2026-10-30
+
+The owner authorized the remaining dynamic scope: multi-window finite-Heavy,
+physical role switching, a minimal ready-backpressure comparison, and D8/D32
+depth sensitivity. No scheduler RTL was changed. The existing diagnosis model,
+traffic collector, runner and analyzer were extended to preserve
+generation-time roles through classifier changes and drain.
+
+The frozen model screen completed all 90 mixed/isolated pairs at W256, four
+nominal windows, Heavy work `3.5W`, exploration seeds `6101-6105`, and both
+CGOF quota settings. Every case crossed four active classifier boundaries.
+Mean Sparse generation-to-fire P99 for FAI-inspired / CGOF (1:1) /
+CGOF (2:1) was `12.6/4.0/4.2` cycles for multi-window, `14.8/5.4/6.6` for
+role switching, `11.8/2.6/3.2` for spread readiness, and `18.0/11.2/11.0`
+for bursty readiness. Mean maximum Heavy gaps were `6.2/4.2/5.2`,
+`6.6/4.2/5.6`, `5.2/3.6/4.0`, and `11.6/11.2/11.4` cycles respectively.
+These are exploratory model results, not production or held-out confirmation.
+
+The D8/D32 rule required at least a one-cycle Sparse-P99 or maximum-Heavy-gap
+change in three of five paired seeds. Neither depth met that primary rule.
+D8 nevertheless moved Heavy admission wait outside the FIFO while leaving
+total generation-to-fire latency unchanged, so one D8 production case was
+selected to validate the measurement boundary. D32 was not selected for RTL.
+
+The non-overwriting production batch is
+`artifacts/implementation/cgof-dynamic-20261030` (manifest SHA-256
+`527a9206c16e0198f6ae6067f37b6652d72009eb956acfbdffa9cb85a529a03a`).
+It uses one fresh seed `7291`, N4/W5M, four nominal windows, `17.5M` finite
+Heavy requests, near load, and five cases: multi-window, role switch, spread,
+bursty and D8 bursty. Each case has both quota settings and paired
+mixed/isolated lanes, for 20 simulations and 10 pairs. A W256 RTL smoke
+matched a separate model execution exactly for active horizon and
+generation-role counts, bursts, latency histograms, gaps and fairness.
+
+The batch completed with status `PASS` and exit code 0 under the authorized
+ten-simulation limit, with affinity restricted to the host's 16 logical
+processors, low CPU and I/O priority, and no automatic retry. All ten lint
+gates, all five traffic-test suites, 20 RTL results and 10 mixed/isolated
+pairs passed. Every result crossed four actual active W5M classifier
+boundaries and completed all `17.5M` Heavy requests. Generation-role and
+physical-source conservation passed, with no Sparse generation-cohort
+requests censored at active cutoff.
+
+The five case/run bindings are:
+
+| Case | Run under `artifacts/implementation/cgof-rtl-diagnosis/` |
+| --- | --- |
+| Multi-window | `20261029T182230Z_52851` |
+| Role switch | `20261029T182230Z_52853` |
+| Ready spread | `20261029T182230Z_52850` |
+| Ready bursty | `20261029T182230Z_52849` |
+| D8 bursty | `20261029T182230Z_52852` |
+
+The final aggregate is
+`artifacts/implementation/cgof-dynamic-20261030/aggregate.json`, SHA-256
+`e8a398b18348a99a3a20fc89e1d0086b5c75b31db093b9e1e9ebecbd76d649e8`.
+Codex independently reconstructed all ten rows from the five scopes using
+`scripts/analyze_cgof_dynamic.py:validate_run`, exactly matching the saved
+rows and all 30 result/scope/summary bindings. Archived and current
+executable source hashes match one stable variant. The analyzer digest and
+all three protected-document hashes match the frozen manifest. The W256
+screen and depth-observability receipts retain SHA-256
+`b89a5b0b6543840b83916550590e446e5cf03a0a5335c3d5f26d7ff6b364b2e3`
+and `38d97ce240618b21b485149c1f30068ea4c99e21b1705331d273cfb43f1bfb33`.
+The independent W256 smoke receipt is
+`artifacts/implementation/cgof-dynamic-20261030/smoke-independent-check.json`.
+No scheduler RTL or historical release snapshot changed during acceptance.
+
+Production observations follow; gaps are P99 / maximum, in the named clock
+boundary. Completion ratio is mixed/isolated active cycles.
+
+| Case | Policy | Sparse generation-to-fire P99 | Heavy wall gap P99 / max | Heavy ready-opportunity gap P99 / max | Completion ratio |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Multi-window, D16 | CGOF (1:1) | 3 | 3 / 10 | 2 / 4 | 1.0000002286 |
+| Multi-window, D16 | CGOF (2:1) | 4 | 3 / 11 | 2 / 7 | 1.0000002286 |
+| Role switch, D16 | CGOF (1:1) | 3 | 3 / 9 | 2 / 4 | 1.0000002743 |
+| Role switch, D16 | CGOF (2:1) | 4 | 3 / 11 | 2 / 7 | 1.0000002743 |
+| Ready spread, D16 | CGOF (1:1) | 3 | 3 / 5 | 2 / 4 | 1.0000001828 |
+| Ready spread, D16 | CGOF (2:1) | 3 | 3 / 8 | 2 / 7 | 1.0000001828 |
+| Ready bursty, D16 | CGOF (1:1) | 11 | 11 / 14 | 2 / 4 | 1.0000002286 |
+| Ready bursty, D16 | CGOF (2:1) | 11 | 11 / 17 | 2 / 7 | 1.0000002286 |
+| Ready bursty, D8 | CGOF (1:1) | 11 | 11 / 14 | 2 / 4 | 1.0000002286 |
+| Ready bursty, D8 | CGOF (2:1) | 11 | 11 / 17 | 2 / 7 | 1.0000002286 |
+
+Mixed completion takes four extra cycles for spread readiness, five for
+multi-window/bursty/D8 and six for role switching. These observed differences
+have no predeclared equivalence margin. Equal nominal 90% readiness is
+realized as `0.8999999863` for spread and `0.9000001143` for bursty. The
+bursty trace raises Sparse P99 and Heavy wall-gap P99 from 3 to 11 cycles,
+while Heavy ready-opportunity gap P99 stays 2. This isolates a diagnostic
+distinction between stall arrangement and available service opportunities.
+
+All static-role cases show one effective source-class change:
+`[B_H,H,H,H] -> [L,H,H,H]`, then retain that map. The physical Heavy
+schedule `[0,0,1,1]` instead gives
+`[B_H,H,H,H] -> [L,H,H,H] -> [B_L,B_H,H,H] -> [H,L,H,H]`,
+three effective source-class changes across the four actual boundaries.
+The generation-time role collector preserves old Heavy and Sparse cohorts
+after the physical source changes roles; Buffer states retain the prior
+effective class.
+
+All mixed rows have demand-share L1 zero and Sparse demand-normalized Jain 1.
+Static-role Sparse raw Jain is approximately `0.999997`; role-switch Sparse
+raw Jain is `0.898643` and all-source raw Jain is `0.545057`. Role exposure
+times differ, so raw shares alone are not a fairness verdict. These
+active-count measures have all Sparse work completed at cutoff and do not
+establish transient quota compliance.
+
+Sparse generation-to-acceptance P99 is zero throughout; its
+acceptance-to-fire P99 equals the total values above. Under bursty readiness,
+both quota settings have Heavy generation-to-acceptance /
+acceptance-to-fire / generation-to-fire P99 of `2/18/20` at D16 and
+`11/16/20` at D8. Sparse total P99 stays 11. Component percentiles are not
+additive. The D8 result confirms that smaller FIFOs can move waiting before
+admission without changing total waiting in this trace; the negative D32
+screen is retained, with no D32 production claim.
+
+Final local acceptance used the existing WSL environment:
+`PYTHONPATH=. python3 -B scripts/analyze_cgof_dynamic.py --self-check
+artifacts/implementation/cgof-rtl-diagnosis/20261029T181127Z_23048`
+passed. The targeted command
+`PYTHONPATH=. python3 -B -m pytest -q refc/tests/test_diagnosis.py
+sim/experimental/test_cgof_diagnosis_traffic.py scripts/test_run_diagnosis.py
+scripts/test_run_rtl_diagnosis.py scripts/test_analyze_rtl_diagnosis.py`
+passed 40 tests and 18 subtests in 3.01 seconds. The scheduled task is Ready
+and no CGOF simulation process remains active.
+
+ARS-Codex experiment validation informed the acceptance. The eleven
+interpretation-fallacy checks were reviewed: cases, roles and quota settings
+remain separate; requests are not independent seed replicates; completed and
+censored work is accounted for; the D8 diagnostic selection and negative D32
+screen are disclosed; and no general causal, equivalence, significance or
+system-performance claim is inferred. The saved aggregate has
+`confidence_intervals: null` because this is one fresh seed. The dynamic RTL
+batch contains CGOF only; FAI-inspired comparisons remain exploratory W256
+model evidence. This advances the multi-window and admission-boundary
+diagnosis, not the older held-out single-window sample size.
+
+`DIAGNOSIS_SUMMARY.md` now records `SCHEDULER_RTL PASS (single-seed)`.
+Multi-seed dynamic confirmation, a broad backpressure/load sweep, D32 RTL,
+real CXL completed bandwidth, response latency, application slowdown,
+calibrated system validation and APR/signoff remain `NOT_RUN`.
+
+## 2026-11-01：證據審查後的 Buffer transition screening
+
+在既有 P0–P4 實驗契約／觀測器修正後，依 owner「繼續推進」建立
+獨立 MODEL_ONLY Buffer screening。原計畫與歷史結果不改寫。實際委派
+`gpt-6-astra`、reasoning=`high`（agent
+`01a1944e-433b-7da2-9347-7625fcb50ccf`）撰寫驗收計畫並獨立複審；
+`auto/deepseek-v4.1-flash`（agent
+`01a1944e-c43f-7d52-b32d-9ead1539a500`）實作測試。監督者完成 runner、
+修正測試 oracle、執行驗收與封存。上述為請求參數；工具沒有回傳 effective
+model，manifest 明確記 UNKNOWN，不宣稱已驗證 routing 後端。
+
+實際新增／修改：`scripts/run_buffer_transition_screen.py`、
+`scripts/test_run_buffer_transition_screen.py`、
+`docs/reviews/buffer-transition-acceptance-20261101.md` 及
+`docs/reviews/evidence-review-followup-20261101.md`。重用既有 threshold、
+Main／Main-1W／Algorithm-2 tables/maps，沒有修改 shared model、RTL、
+accepted spec、主論文或歷史 artifacts。新 schema
+`cxl-buffer-transition-screen-v2` 取代本次未驗收的 evidence-only draft，
+不會將其結果與舊 schema 合併。
+
+每 W 有 24 組共同外生 B/S 輸入（phase0/W4/W-1、兩方向、noise
+W/2/W/3W/2 或 persistent>=4W），另加 DOWN→KEEP／S0 兩組控制；
+三 variants 共 78 replay。W256／W64 各 78 replay 與 input pairing
+PASS，20 COMPLETE、58 INCOMPLETE。INCOMPLETE 是角色區間內 target
+stable suffix 觀測不足 W 或未達，不代表 runner failure。固定 slots
+沒有隨機 seed replicates，不能作統計確認。
+
+修掉 draft 的假尾窗及首次 stable hit 誤作 settle：實際終點只用
+`T=len(counts)*W`，close 與下一 cycle visible 分開；角色 event 用半開
+區間，不能借下一角色的觀測時間；visible=T 明列零觀測，也不抹除終點
+以前實測 stable suffix。Alg2 target-effective 與 stable-state 分開。
+原始 counts、每個 close 的四來源轉移、slot 排序與 hash 均可核對。
+
+實際驗證環境 WSL project venv，Python3.12.3／pytest9.1.1：
+`python -B -m pytest -q scripts/test_run_buffer_transition_screen.py
+refc/tests/test_fai_main_model.py refc/tests/test_fai_alg2_model.py
+sim/experimental/test_baseline_models.py`，結果 **180 passed、
+115 subtests passed in18.51s**，exit0。初次整合有8個失敗（含
+subtests）：補 metadata validation，修正兩處測試錯誤期待及邊界回歸後
+全過；一次探索命令指定不存在的 baseline test path，no tests ran，
+已改成上述真實路徑，未將失敗列 PASS。Astra 最終獨立五個定向 probes
+通過，無剩餘 finding。
+
+W256 persistent 的 Main source0 effective delay 為448–704cycles，
+1W／Alg2為192–448cycles；Alg2 stable delay與Main一致。這些是
+synthetic service-role classifier timing，不是需求到達或 queueing
+latency recovery。phase0、長 W 的 down/up-return noise 中 source0
+effective flips 為Main0、1W2、Alg2為2，不能據此宣稱延遲收益。
+
+原始證據、來源 snapshot、重跑命令、實際 provenance 與 source/current
+hash 核對：
+`artifacts/implementation/buffer-transition-screen/20261031T234344Z/manifest.json`，
+raw SHA256
+`66bb7863873e584ddca31b9c2882c46a30b041c1a6759fe3e359f4399e86441d`。
+本地過程與失敗 logs 在
+`.setup-logs/implementation/buffer-transition-20261031T233258Z/`；
+持久摘要與完整表在
+`docs/reviews/evidence-review-followup-20261101.md`。
+
+仍為 NOT_RUN：closed-loop CGOF2 live／1W／frozen 及CGOF1負控制、
+新 Buffer RTL、W5M production／20-seed confirmation、新 EDA/PPA、
+CXL/application。先前較廣 Python 回歸的14個 power-vector errors
+仍保留為既有未解問題，本輪沒有重跑或宣稱全域綠燈。未 commit。
+
+## 2026-11-01：Buffer closed-loop MODEL_ONLY screening
+
+接續 transition-only screening，按 owner「繼續推進」完成獨立
+closed-loop runner/test。指定 GPT6Astra(high) 的 spawn 回傳
+`Unknown model`；本輪規劃／唯讀複審改用 owner-approved
+`group/gpt-6.1-sol`、high，agent
+`01a1949c-5d71-70d1-b0d9-cd5aa5829868`，計畫為
+`docs/reviews/buffer-closed-loop-plan-20261101.md`。
+`auto/deepseek-v4.1-flash`、agent
+`01a1949e-95ff-7a72-84c6-5778ad14fdb8` 交付測試；監督者完成
+runner、整合／補強測試、實際執行及 evidence acceptance。所有
+backend effective model 均因工具未回傳欄位而記 `UNKNOWN`，
+不把 fallback routing 冒充 Astra 或後端驗證。
+
+本輪程式範圍：新增 `scripts/run_buffer_closed_loop.py` 與
+`scripts/test_run_buffer_closed_loop.py`，在 experimental model
+新增 optional classifier（預設 live），沿用既有 Main／Main-1W
+tables 及 common FIFO/hold/credit/oldest-first 路徑。frozen 從
+reset 到 drain 每 cycle 都驗 all H。既有 default callers 的
+differential tests 仍通過。沒有修改 frozen spec、RTL、主論文、
+歷史 manifest 或 transition runner。
+
+固定 N4/D16/W256、over（熱來源 p1、其他各 p.05、ready p.9）；
+3W baseline，phase0/64/255，noise duration128/256/384 與
+persistent4W；return tail4W；所有 variants 在共同 H 停止生成。
+down/up 分別是 R0→R3／R3→R0，觀察新熱來源 Low target；
+不把 up 字面當 High target。Drain 沿用同一 ready，最多4W，
+未完成保留 right-censor。角色 ID 在 generation 固定，跨角色與
+drain 完成仍計原 cohort。每 role/source 的 G→A/A→F/G→F
+採 nearest-rank，no-demand／未完成不填零。FIFO/backlog
+histograms 與 wall/ready gaps 分開；重用 followup.Gaps 與
+diagnosis.jsonable，未重寫 selector。
+
+本輪新 schema `cxl-buffer-closed-loop-screen-v1`，manifest
+`cxl-buffer-closed-loop-manifest-v1`。W64/W256 self-check各12
+variants、W256 seed6101 smoke144 variants 全過；其後
+6101–6105 exploration 共120共同情境、720 variants，status
+PASS。Smoke 的6101重用於 exploration，不增加獨立 seed 數。
+120/120 組 inputs pairing 與 CGOF1 三 modes 的 action、
+counts、cohort latency、gaps、FIFO/backlog 完全一致負控制
+PASS；CGOF2 在120組皆有 descriptive action 差異，不作
+ranking、CI、p-value 或一般優勢宣稱。
+
+Exploration 的 measured events 為480 COMPLETE／780
+INCOMPLETE；INCOMPLETE 分為live未達Low180、1W未達Low80／
+post-settle不足W100、frozen固定High420。這是觀測狀態而非
+execution failure。跨 variants generated=fired=1,735,614，
+final censored=0，最大 drain726cycles（上限1024）；共同
+inputs 內實際生成289,269 events，六次重播不是獨立樣本。
+刻意全ready0測試則保留未完成 population與null GF，正確標記
+`RIGHT_CENSORED_AT_DRAIN_BUDGET`。
+
+CGOF2 persistent 每mode30events：live/1W各30COMPLETE，
+hot-source stable delay448–513／192–257cycles；frozen不達Low。
+seed6101/phase0/R0→R3的R3 cohort，live/1W/frozen之hot GF P99
+皆529、sparse GF P99為657/574/496。這只是該fixture分布，
+不能據此推論 frozen 的適應收益或一般 mode 排序。
+`latency_recovery=NOT_DEFINED_THIS_ROUND` 全程保留；
+class settle 沒有升格為 latency recovery。
+
+最終實際命令（先 source scripts/wsl_env.sh）：
+`python -B -m pytest -q scripts/test_run_buffer_closed_loop.py
+refc/tests/test_experimental.py refc/tests/test_diagnosis.py
+scripts/test_run_buffer_transition_screen.py refc/tests/test_fai_main_model.py
+refc/tests/test_fai_alg2_model.py sim/experimental/test_baseline_models.py`，
+WSL Python3.12.3／pytest9.1.1，**245 passed、224 subtests
+passed in23.73s**，exit0。單獨 closed-loop＋experimental／
+diagnosis 為65passed、109subtests。新增完整1W table、frozen、
+跨角色、drain、空cohort、terminal/suffix、input/source mismatch、
+CGOF1 leakage、exclusive-output反例。
+
+DeepSeek交接時runner未完成，測試有3failures/5errors；
+整合01先遇 followup 的 traffic_trace import path缺失，
+整合02遇 weak recursive test與integer histogram keys的
+JSON round-trip hash差異，均修正並保留原logs。原對話
+read_thread tool讀取失敗，沿用已保存的本地計畫與證據紀錄，
+沒有據此新增未取得來源的claim。
+
+新證據目錄：
+`artifacts/implementation/buffer-closed-loop/20261101T015630Z/`。
+包含source snapshots、Git HEAD/dirty diff、Python/pytest版本、
+每命令argv/exit/status/stdout/stderr、完整raw輸出與hash、
+before-after source stability。Manifest raw SHA256：
+`d95bcdd4a38adddaa44a53be39fad3fc8d21007d63d0251d98d7c84bfd3a984a`；
+exploration raw SHA256：
+`f9a769b87e77334c9e4b5e03e5f7e16d2d07807460153392bd9b5e60095f53b4`。
+完整配置／event計數／限制／重跑命令見
+`docs/reviews/evidence-review-followup-20261101.md`。原transition
+manifest仍為66bb7863…86441d，計畫仍為3b9cf636…04860fe；
+October29 manuscript driver/body仍符合原release記錄。
+Sol/high另做W64邊界／drain／cohort／CGOF1／persistent probes；
+新熱來源target與獨立manifest的兩項初始疑慮經核對後撤回，
+reviewed scope無剩餘material finding。Reviewer未重跑W256矩陣；
+監督者另驗raw/canonical hash、全部control metrics與source snapshots，
+驗收及裁定存於同目錄`acceptance.json`。
+
+仍未執行：W5M production／20-seed confirmation、新Buffer RTL／
+formal／CDC／PPA／EDA、latency recovery threshold、CXL response
+或application量測。先前較廣回歸的14個power-vector errors
+未在本輪修復或重跑；本輪PASS不表示全域回歸全綠。未commit。
+
+## 2026-11-01：H2 quota × ordering RTL 修正版五個 seed exploration
+
+依owner「繼續推進」延續既有H2 ordering問題，未修改RTL/model。
+Planner/reviewer指定GPT6Astra(high)回報`Unknown model`，
+使用已核准`group/gpt-6.1-sol` high fallback，agent
+`01a194fd-9121-76b3-842c-50384ba7dd6a`。Executor為
+`auto/deepseek-v4.1-flash`，agent
+`01a19500-b3d5-79c3-a045-d0879c4683a0`；監督者建立獨立輸入
+重播、來源／JUnit／raw-result核對及campaign analysis。
+Backend effective model皆為`UNKNOWN`；未宣稱成功啟動Astra。
+Git HEAD仍為`99400ded42cc63c3b206bd5d13f51d36344b2689`、
+branch `experiment/main-sq`，原dirty worktree完整保留，未commit。
+
+先凍結`docs/reviews/ordering-rtl-exploration-plan-20261101.md`，
+Heavy work1024、fresh seeds6301–6305。第一個6301 run
+`20261101T024757Z_2732`執行13/13steps PASS，但close255為B_H、
+close511轉L，固定effective High control不成立。已停止6302–6305；
+不分析該run的quota/ordering endpoints，不刪除失敗設計。
+原summary SHA256
+`4e87dd9ed18794d160df26fe7e7076b9d638a799f3b6a5562a165b0b3d933b1d`
+與scope SHA256
+`c386ad2fa3e0e62a734b7a03392728f9a99bef5cf8ee25fbce703467ba4d46a0`
+在最終audit仍相同。
+
+其後另凍結correction plan
+`docs/reviews/ordering-rtl-exploration-correction-20261101.md`
+（SHA256 `955ac86ae7cc6785f298ceaf58a78027eedf8e89034e9476969ffaeabc18a7d6`），
+改為Heavy work256及fresh seeds6401–6405；其餘固定N4/D16/W256、
+near（Heavy p.8、Sparse各p.02）、bursty ready p.9/period100、
+source0、Q1/Q2 × oldest-first/eligible-RR × mixed/isolated。
+每seed後先驗control再執行下一seed，不依結果增刪seed或設定。
+
+修正版run IDs依序為`20261101T025305Z_3219`、
+`20261101T025436Z_7803`、`20261101T025606Z_12313`、
+`20261101T025739Z_16918`、`20261101T025918Z_21788`。
+五seed全為13/13steps PASS：共20lint configurations、25traffic tests、
+40cocotb jobs、20mixed/isolated pairs。每lane Heavy256/256，
+active326–336cycles，只有active/window0/close255，old/new
+states僅H/B_H；manipulation HELD。31sources在五run的
+before/after、ZIP及audit-time現檔一致。
+
+WSL使用既有Python3.12.3／pytest9.1.1／cocotb2.1.0／
+Verilator5.052。前置targeted回歸82passed／40subtests（7.33s）；
+correction前35passed／6subtests（0.99s），包含
+`scripts/test_run_rtl_diagnosis.py`、
+`sim/experimental/test_cgof_diagnosis_traffic.py`、
+`refc/tests/test_diagnosis.py`。重複traffic tests不是額外獨特RTL
+coverage；先前14個power-vector errors不屬於本輪PASS。
+
+實際WSL seed command以下列參數依序替換6401–6405：
+
+```bash
+source scripts/wsl_env.sh
+export PYTHONPATH="$PWD/scripts:$PWD"
+timeout --foreground 1800 \
+  python -B -c 'import sys, run_rtl_diagnosis as r; r.NAME="cgof-rtl-ordering-exploration"; raise SystemExit(r.main(sys.argv[1:]))' \
+  --smoke --window 256 --mode finite-heavy --policy both --ordering both \
+  --seed 6401 --windows 1 --depth 16 --profile near --heavy-work 256 \
+  --ready-pattern bursty --ready-period 100 --jobs 1 --make-jobs 1
+```
+
+Supervisor audit另驗40raw JSON、45JUnit files與全部source ZIP。
+從serialized trace_config重建scenario，完整active input的hash與
+每份trace_sha256相同；20mixed/isolated共同Heavy+ready prefix
+及40setting-contrast共同prefix均配對。Prefix欄明示reconstructed
+declared input，未聲稱有分離的observed Heavy-prefix artifact。
+Nearest-rank P99另從histogram重算；Heavy max與pooled gap path
+交叉核對；40個setting contrasts與20個pair-ratio contrasts保存
+reference/candidate/delta，不計score/rank/CI/p-value。
+
+全部generated=accepted=fired=10,672，final censored=0。
+五個Sparse request在active cut尚未完成，皆於1-cycle drain完成：
+6402 Q2-OF與6404四個mixed設定。Latency採full-run generation
+cohort，包含drain，與active-cut pending/final censor分欄。
+Gap只計active backlog episodes，initial/inter-service/
+empty-terminated/censored保留原分類。Active-cycle ratio
+1.003030303–1.015337423不是byte或bandwidth ratio。
+Drain沿用既有RTL harness的ready=1，未外推為持續bursty drain。
+各seed的mixed Sparse完成樣本數23/22/18/28/17，因此本輪
+nearest-rank Sparse P99等於各run的樣本最大值，尾部推論受限。
+
+本輪Q1兩種ordering四端點在五seed皆相同；Q2-OF→Q2-RR的
+Sparse P99 delta依seed為0/-1/-1/-1/-1cycles，Heavy max gap
+delta為0/+1/-1/0/-1cycles。Ready/wall P99及完整原值另見analysis。
+這是五seed bounded方向觀測，不能宣稱一般quota/ordering優勝、
+equivalence、confirmation或application benefit。
+
+外層有原6301 quoting failure與corrected6401 function-wrapper
+`--seed`空值failure，均在runner建立run前停止。改為明確參數後
+五seed依序成功；沒有重跑已有結果或改選seed。另有兩次只讀
+診斷命令失敗（PowerShell pipeline parser、未source環境找不到
+python），保留transcript records。沒有單一campaign shell process，
+因此只記各command實際exit，不創造aggregate OS exit code。
+原始command/stdout-stderr/exit/start-end從executor transcript的
+CommandExecution records選出封存，沒有複製私人推理或整個session。
+
+新campaign manifest：
+`artifacts/implementation/cgof-rtl-ordering-exploration/correction-manifest-20261101T030414Z.json`，
+raw SHA256 `4cc2aeac9c8976fe0186ef956439458f6e351605f96e825f108cf8877aa78d2b`。
+同namespace的analysis SHA256為
+`76da0716572feea212b57a39cd8b382aabc7eb9f46205cc694ff44aff07a5fe8`，
+pair-audit SHA256為
+`c5fe80a1cdb5d7a13dcad4b3213da23be672f70e8093621c6e99828161a0dc76`。
+`correction-command-records-20261101T030735Z.json`保存外層執行證據；
+audit source、self-check、stdout與82-test log亦封存。
+詳細表格見`docs/reviews/evidence-review-followup-20261101.md`。
+
+Sol/high final只讀複審另重播40個trace hashes，核對20pairs、
+40setting contrasts、20pair-ratio contrasts與180份run files，
+未發現阻擋bounded驗收的material finding。初審六項標籤／identity／
+cohort邊界問題皆在audit處理；沒有以統計推論升格本輪scope。
+新`correction-acceptance-20261101T030414Z.json`封存review裁定、
+補充command records與開發文件變更hash，原manifest不覆寫。
+
+本輪為SCHEDULER_RTL scheduler-boundary evidence。Runner的
+`summary.scope="full"`只指指定steps完整執行，不能升格為W5M/
+production/confirmation；scope另有`smoke=true`。未改RTL、
+model、frozen spec、主論文或歷史artifacts。未跑本ordering
+follow-up的confirmation、W5M、formal/CDC/PPA/EDA、新Buffer
+RTL、latency-recovery threshold、CXL/application量測；既有
+October29 confirmation保留其原範圍。
+
+## 2026-11-01：Astra CLI計畫與H2 ordering二十seed確認完成
+
+Owner指定Astra透過Codex CLI呼叫，本輪成功使用
+`codex exec --json -m codex/gpt-6-astra`及invocation-local
+`model_reasoning_effort="high"`完成凍結計畫
+`docs/reviews/ordering-rtl-confirmation-plan-20261101.md`。
+Plan SHA256：
+`e68ab2ef3506029e2b719d6d80eadec3dcf6277debe1b13a5a674309f28c93ec`。
+先前agent-spawn `Unknown model`未當作CLI失敗；本輪無planner
+fallback。Requested model與實際backend分開，effective model
+維持`UNKNOWN`。CLI JSONL/final output另封存。
+
+Codex擔任監督，`auto/deepseek-v4.1-flash` agent
+`01a19500-b3d5-79c3-a045-d0879c4683a0`逐一執行fresh seeds
+6501–6520；executor backend同為`UNKNOWN`。沿用現有RTL、
+runner與collector，未改spec/model/RTL。固定N4/D16/W256、
+finite-heavy near、Heavy256/source0、Heavy p=.8、各Sparse p=.02、
+active ready bursty .9/period100、Q1/Q2 × OF/eligible-RR ×
+mixed/isolated，`--jobs 1 --make-jobs 1`。不混入6401–6405探索
+結果，不替換或重跑seed，也不根據結果改計畫。
+
+Preflight35passed／6subtests，exit0。Campaign於
+2026-11-01T04:06:10Z開始、04:42:16Z最後seed完成，
+runner wall-time合計1784.936s。實際WSL invocation是凍結計畫
+seed-wrapper，以下節錄其runner呼叫，seed依6501–6520順序替換：
+
+```python
+import run_rtl_diagnosis as r
+r.NAME = "cgof-rtl-ordering-confirmation"
+seed = 6501
+argv = ["--smoke", "--window", "256", "--mode", "finite-heavy",
+        "--policy", "both", "--ordering", "both", "--seed", str(seed),
+        "--windows", "1", "--depth", "16", "--profile", "near",
+        "--heavy-work", "256", "--ready-pattern", "bursty",
+        "--ready-period", "100", "--jobs", "1", "--make-jobs", "1"]
+code = r.main(argv)
+```
+
+完整外層命令、stdout/stderr、UTC起迄與exit封存於command records。Inner
+`config.argv=[seed]`是wrapper process argv，不能冒充完整runner
+command。20個seed各自13/13steps PASS，沒有單一campaign OS
+process，因此不虛構aggregate exit code。模型切換前一次preflight
+wrapper被中止且無seed執行，之後原命令通過；其記錄未刪除。
+
+實際完成160RTL jobs、80mixed/isolated pairs、80lint configs、
+20traffic invocations／100cases；180份JUnit沒有failure/error/
+skipped。20seed皆source stable；31source hashes、source ZIP、
+160完整trace重播、80lane-pair prefixes、160setting prefixes
+全通過。Source manifest SHA256為
+`3fc28d71a390e25d1bfe831d504d5a037303fc89591a56d9088f0bab1aca9692`。
+每job只有active close255、states H/B_H，effective High全程成立。
+Active317–339cycles；每seed四mixed設定的完整Sparse generation
+cohort相同，20/20通過。Generated=accepted=fired=42,620，
+final request censoring=0、Sparse active-cut pending=0、
+drain completed=0，全部jobs的drain_cycles=0。
+
+主要端點是full-run Sparse generation→fire nearest-rank P99；
+契約包含ready=1 drain，不能據此宣稱active-only或持續bursty
+drain結果。每run僅12–32Sparse requests，P99等於樣本最大值。
+主要d1=Q1-RR−Q1-OF在20seeds全零；d2=Q2-RR−Q2-OF與
+I=d2−d1在7seeds為−1cycle、13seeds為零，兩者mean−.35、
+median0、range−1–0。沒有reversal，但joint strict改善僅7/20，
+未達預先15/20門檻，故裁定 **`NOT_CONFIRMED`**。
+這不證明no effect、equivalence或oldest-first優勝。
+
+次要資料完整保留160job rows、80lane-pair rows、
+160setting contrasts、80completion contrasts、20primary rows，
+各lane的Heavy/Sparse/active-duration interaction與A/R summaries。
+Isolated Sparse為null/N/A；可用summary每格20seeds。Q1
+ordering端點40比較、isolated各設定60比較皆相同，但不是
+action-trace等價證明。Q2 ordering的mixed Heavy max/wall-P99/
+ready-P99 mean delta為−.10/−.15/−.10；A/R所有setting contrasts
+及interaction為零，A本身0–6cycles、R為1–1.01875。
+Gap種類與單位分開，不作policy score/rank/CI/p-value或一般winner。
+
+Supervisor audit保留四attempt及所有衍生版本：01錯把wrapper argv
+當完整runner command而拒絕；02修正後PASS；03修正次要summary
+按完整factor/lane/reference/candidate分組；04補齊原先計畫要求
+的次要interaction、A/R與equality輸出。僅重算保存資料，未再跑
+實驗，主要rows與verdict保持不變。Audit self-check涵蓋signed
+interaction、ties、14/15門檻、reversal、missing/cohort mismatch、
+nearest-rank及不可把missing當零。較早衍生檔完整保留。
+
+Canonical證據位於
+`artifacts/implementation/cgof-rtl-ordering-confirmation/`：
+manifest `manifest-20261101T045246Z.json`，SHA256
+`5d6e690d1844eeae66f4b3da9fc505fdfc34f0a7176b49352abf978ce5d49384`；
+analysis SHA256
+`101b1c1c8ee4327b99104af267761c98f17182205f4154e7e2f7825bf2e0c954`；
+pair audit SHA256
+`1e479cfcca502b7167375b1a36e27a374fecdd73388b830de2f3ec4f50cc8426`。
+`command-records-20261101T044617Z.json` SHA256
+`e78f4fdfc5a14be1eed4b241025dc0f6f1024e4c3013232bd17d8f7f4771eb87`。
+`acceptance-20261101T045246Z.json`綁定計畫、canonical analysis、
+logs、前次已驗收證據及四文件before/after。詳細對照表在
+`docs/reviews/evidence-review-followup-20261101.md`。
+
+本輪execution/integrity/manipulation PASS，主要claim未確認；
+原五seed探索不升格也不混算。未改主論文或歷史generator inputs。
+未跑W5M ordering production、新EDA/PPA/formal/CDC、Buffer
+latency recovery、CXL response/bandwidth或application量測。
+既有14個power-vector errors未處理，與本批PASS分開。
+
+## 2026-11-02：W5M ordering production五seed描述性探索完成
+
+Owner指定Astra透過Codex CLI撰寫計畫、Codex擔任監督並派工；計畫凍結於
+`docs/reviews/ordering-w5m-production-plan-20261101.md`，SHA256
+`ee96755baaf1d38fc9470a8565b92b247813f061b1e86c93ece88dd008179063`。
+本輪維持描述性：不升格confirmation、不pool 40 jobs、不宣稱winner、
+equivalence或latency recovery；W256的`NOT_CONFIRMED`與其分母不變。
+最終狀態為`COMPLETE_DESCRIPTIVE_EXPLORATION`。
+
+Planner以`codex exec --json -m codex/gpt-6-astra`、high執行，log為
+`.setup-logs/implementation/ordering-w5m-production-20261101/astra-plan.jsonl`
+（SHA256 `2fafc72c197ee4d323bcdcdd971185c608928336a1c58d82a18ac645dc758f19`）；
+requested model與effective backend分開，backend維持`UNKNOWN`。Executor原定
+`auto/deepseek-v4.1-flash`，但目前的sub-agent roster未提供該backend（僅
+`gpt-6.1-sol`變體）。因此6602–6605（含6602重啟）由supervisor以凍結wrapper
+執行，6601與6602首次啟動走原executor路徑。此偏離連同invocation records
+記入manifest provenance；executor effective backend同為`UNKNOWN`。
+
+6602首次啟動在lint/pytest後約3分鐘、尚無任何cocotb job時中止；原因為
+generated completion writer的Python string literal含實際換行，simulation後
+會SyntaxError且不產生runner-completion.json（exit code遺失）。該attempt
+已終止並保留
+`aborted-attempt-seed-6602-20261102T084039Z.json`（SHA256
+`bf3308b7a7f1f35d04128fd5dc811369a3656f91e2a61f69e85ba75bc8d1fdbc`）及
+run dir `20261102T083522Z_17626`；重啟後8 jobs全部完成並通過gates，
+aborted run不貢獻任何資料，也不計入audit。
+
+凍結矩陣：N4/D16、W5,000,000 finite-heavy、Heavy 5,000,000/source0、near
+（Heavy p=.80、Sparse各.02）、bursty ready p=.90/period100、Q1=1:1與
+Q2=2:1、OF與eligible-RR、mixed/isolated、`--jobs 2 --make-jobs 1`、
+active cap 8,000,000、campaign cap 36h。每job必須只跨cycle4,999,999的
+唯一close，且`5,000,000<C<=8,000,000`；不得有第二close、有效Low或
+未跨第一close。
+
+| seed | run_id | runner s | audit s | S Q1-OF/Q1-RR/Q2-OF/Q2-RR | d1 | d2 | I | Hmax RR−OF Q1/Q2 | A |
+| --- | --- | ---: | ---: | --- | ---: | ---: | ---: | --- | ---: |
+| 6601 pilot | `20261101T084343Z_36851` | 5625.636 | NOT_RECORDED | 11/11/12/11 | 0 | −1 | −1 | +2/0 | 3 |
+| 6602 | `20261102T083916Z_28524` | 5467 | 394.456 | 11/11/12/11 | 0 | −1 | −1 | +2/0 | 0 |
+| 6603 | `20261102T102609Z_1337` | 5474 | 397.268 | 11/11/12/11 | 0 | −1 | −1 | +1/0 | 7 |
+| 6604 | `20261102T121108Z_2787` | 5429 | 401.774 | 11/11/12/11 | 0 | −1 | −1 | +2/0 | 1 |
+| 6605 | `20261102T135444Z_2822` | 5544 | 403.445 | 11/11/12/11 | 0 | −1 | −1 | +1/−1 | 8 |
+
+Campaign自2026-11-01T08:43:43Z至2026-11-02T15:27:08Z，30.72h，在36h
+上限內（deadline 2026-11-02T20:43:43Z）。Runner wall合計27,539.636s，
+audit合計1,596.943s；pilot的audit wall未記錄，僅保留gate hash。五seed
+皆通過八個gate：execution、identity、source integrity、manipulation、
+input controls、accounting、endpoints、resource/release。
+
+實際完成40 RTL jobs、20 mixed/isolated pairs、20 lint configurations、
+5 traffic invocations／25 cases、40 RTL tests與45 JUnit files。每job只有
+active close4,999,999、四來源old classes皆H且classes為`[B_H,H,H,H]`、
+effective High全程成立、`FULL_SPARSE_COHORT_MATCH`、final censored=0、
+cut pending=0、drain completions=0、drain_cycles=0；completion約6.25M
+cycles。Mixed Sparse cohort為374,935–376,862 requests。31個pinned
+sources在before/after/pin/worktree一致，source ZIP members與per-member
+SHA相符；每seed完整active trace重播、8個Heavy sequences共用digest、
+mixed四設定的Sparse cohort相等，全部通過。
+
+主要端點：五seed的S皆為11/11/12/11（Q1-OF/Q1-RR/Q2-OF/Q2-RR），
+d1=0、d2=−1、I=−1，5/5一致。這只表示Q2的RR−OF差比Q1更負1 cycle，
+不表示RR全面較好。Mixed Heavy max-gap：Q1 OF固定14、RR為15–16；Q2 OF
+固定17、RR為16–17；RR−OF為Q1 +2/+2/+1/+2/+1（mean+1.6）、Q2
+0/0/0/0/−1（mean−0.2）。A=Cmixed−Cisolated在每seed的四個設定相同
+（3/0/7/1/8 cycles），其RR−OF對比10/10為0；mixed與isolated completion
+最多差8 cycles。RR在此work-saturated協定下以Q1較大的worst-case Heavy
+gap換取Q2 mixed Sparse P99少1 cycle；這是描述性tradeoff，不是ranking。
+
+Audit修訂如實保留：v1未用於結果（mixed delta在原設計下不等於paired A
+delta）；v2用於結果，改為paired mixed-minus-isolated A值，並檢查runner
+wall cap、10GiB free space與zero avoidable bubbles；v3、v4的gate先後因
+list-vs-scalar assertion及105-bit descriptor packing失敗，未用於結果；
+v5以string setting keys修正seed_row序列化並以固定的14-byte big-endian
+descriptor重播，產出保留的PASS gates。6601的gate檔案
+`gate-6601-20261101T101830Z.json`、`...101846Z.json`與中斷的
+`...101901Z.json`全部保留。任何audit修訂都只重算已保存資料，沒有重跑
+simulation。Correction record
+`audit-version-record-correction-20261102T083432Z.json`修正原v2紀錄的
+`seed_6601_started_before_v2_freeze`：v2 freeze時間為
+2026-11-01T08:42:31.878Z，pilot runner start為08:43:43.058Z，實際晚72s；
+原檔保留不變，correction為正式紀錄。
+
+限制：五seed僅描述性，不做population inference、CI、p-value或winner；
+planner與executor的effective backend皆`UNKNOWN`；6601 audit wall未記錄；
+helper的`"resource":"PASS"`是常數（真正assertion為wall<21,600s、
+run volume≥10GiB與supervisor檢查），`gap_kind_counts`把eligible_ready與
+wall_cycles兩個dimension相加而重複計數，cohort/Heavy digest只用本campaign
+encoding，threshold arithmetic依賴runner的per-cycle oracle。未跑新
+formal/PPA/CDC/EDA、CXL response/bandwidth、application或latency
+recovery，也未改主論文、RTL、model、spec、runner或tests。
+
+Canonical證據在
+`artifacts/implementation/cgof-rtl-ordering-w5m-production/`：
+manifest `manifest-w5m-campaign-20261102T154205Z.json`，SHA256
+`de7f657240ed4dc24c46be3e2166893502dbd2b229aebedf6cc07739649edee5`；
+acceptance `acceptance-w5m-campaign-20261102T154205Z.json`，SHA256
+`9b3f8588f87b6fe980b6181bb61f1224907686242ec24e1e89e4dba8c455ffab`；
+campaign analysis SHA256
+`76c1ac380a594787531ba597cc71bf06267cad690bd3bdf51109a48724d50b3c`；
+audit helper SHA256
+`8ca98ac20a063d0965d0e9a4b1c9e3e276d43d4c700fd9ee8875a6920d8f1c8a`；
+correction SHA256
+`d91f6574aea7dac9afcf07cba4e882c09ad9ae98fad77fd088c55f614075b8d4`。
+五個PASS gate：6601 `fb2b6658fa6a9fa5ca52dd6c5e057e0a2586a3bc2d495db192aaca0b737c2b53`、
+6602 `67524ff90e3dc8e58d10194b219182b5e5c271dcec09f93eca96bde5c650ef4e`、
+6603 `688d6ef898a1661b0bdfd2c1da3ce33d42b6256b0091d57657d1faff8a0593be`、
+6604 `c353aa354145a6e27b3da6704a9a9cad0af8e37f93a2b2ce6ce7c2f517216818`、
+6605 `e2068925fb52284534ada8fef326e1446824077d5e72cddecd42c633877b6afe`。
+每個seed的release、analysis、command record、runner stdout/stderr與gate
+路徑列於manifest；新檔皆以exclusive-create寫入，歷史artifacts未改。

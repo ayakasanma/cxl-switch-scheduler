@@ -1,5 +1,106 @@
 # CXL Project progress tracker
 
+## Evidence-review follow-up — 2026-11-01
+
+- PASS: P0–P4 required-source, common-generation, ordering identity, quota
+  history, refill trace and output-contract fixes with targeted regressions.
+- PASS: independent Buffer transition replay and W256 closed-loop exploration.
+  Closed-loop used seeds 6101–6105, 120 common-input scenarios and 720 runs;
+  all CGOF(1:1) classifier modes matched on full action/cohort/queue behavior.
+- BOUNDARY: 480/780 event observations were COMPLETE/INCOMPLETE respectively;
+  `INCOMPLETE` is an observation state, not an execution failure. CGOF(2:1)
+  differences are descriptive, and no latency-recovery threshold was defined.
+- PASS: corrected H2 quota × ordering `SCHEDULER_RTL` exploration, fresh seeds
+  6401–6405, N4/D16/W256, near/bursty, Heavy work 256. All 40 jobs, 20 pairs,
+  20 lint configurations and 25 traffic tests passed; effective High held at
+  the sole active close 255. Independent full input replay, source ZIP/JUnit
+  checks and reconstructed pair prefixes passed. Final censored requests=0.
+- PRESERVED_FAILURE: original seed 6301 / Heavy work 1024 execution passed,
+  but classification changed to effective Low. Excluded from the corrected
+  campaign; seeds 6302–6305 were not run.
+- BOUNDARY: five-seed exploration only; full-run Sparse G→F includes drain.
+  Q1 ordering endpoints match; Q2 Sparse and Heavy-gap directions do not
+  establish a general winner. No ranking, CI, p-value or confirmation claim.
+- PASS_EXECUTION: separate preregistered ordering confirmation, fresh seeds
+  6501–6520, same N4/D16/W256 near/bursty protocol. All 160 RTL jobs, 80 pairs,
+  80 lint configurations, 100 traffic cases and 180 JUnit files passed.
+  Effective High and full Sparse-cohort equality held in 20/20 seed blocks;
+  input replay/source checks passed. Generated=accepted=fired=42,620,
+  final censoring=0, Sparse pending at cut=0, drain completions=0.
+- NOT_CONFIRMED: no primary reversal, but only 7/20 joint strict improvements
+  in Q2 ordering and quota × ordering interaction versus the frozen 15/20 gate.
+  Both means are −0.35 cycle, medians zero, ranges −1 to zero. This is neither
+  equivalence nor an oldest-first superiority result; no exploration pooling.
+- PROVENANCE: Astra planning succeeded through Codex CLI,
+  `codex/gpt-6-astra`, high; executor `auto/deepseek-v4.1-flash`.
+  Effective backend identity is `UNKNOWN`. Sparse cohorts have 12–32 requests;
+  nearest-rank P99 equals the sample maximum. Ready=1 drain is part of the
+  latency protocol, although these jobs needed no drain.
+- PASS_DESCRIPTIVE (`COMPLETE_DESCRIPTIVE_EXPLORATION`): W5M ordering
+  production completed, five-seed plan
+  (N4/D16/W5,000,000, sole close 4,999,999, bursty ready, full-run Sparse G→F).
+  All 40 RTL jobs, 20 pairs, 20 lint configurations, 25 traffic cases and
+  45 JUnit files passed; 2026-11-01T08:43:43Z–2026-11-02T15:27:08Z (30.7h)
+  inside the 36h cap. Every job single-close, effective High, full Sparse
+  cohort match, final censoring=0 and drain completions=0.
+- RESULT_DESCRIPTIVE: S=11/11/12/11 and I=−1 in 5/5 seeds (d1=0, d2=−1).
+  Mixed Heavy max-gap RR−OF: Q1 +2/+2/+1/+2/+1 (mean +1.6), Q2 0/0/0/0/−1
+  (mean −0.2). A=Cmixed−Cisolated is equal across the four settings within
+  each seed (seeds 6601–6605: 3/0/7/1/8); its RR−OF contrast is 0 in 10/10.
+  RR trades a one-cycle Q2 Sparse P99 gain for a higher Q1 worst-case Heavy
+  gap. Not a winner/equivalence claim and not a confirmation; W256 stays
+  NOT_CONFIRMED and the denominators are not pooled.
+- PROVENANCE: W5M plan written through Codex CLI (`codex/gpt-6-astra`, high);
+  effective backend UNKNOWN. Requested executor `auto/deepseek-v4.1-flash`
+  was not offered by the sub-agent roster; 6602–6605 relaunches used the
+  frozen wrapper under the supervisor, and 6602's first launch aborted before
+  any cocotb job. Both are recorded in the campaign manifest.
+- NOT_RUN: latency recovery, new formal/CDC/PPA/EDA signoff, and
+  CXL/application measurements. The manuscript and October 29 confirmation
+  keep their separate accepted scope.
+
+[Closed-loop evidence](../artifacts/implementation/buffer-closed-loop/20261101T015630Z/manifest.json),
+[RTL correction evidence](../artifacts/implementation/cgof-rtl-ordering-exploration/correction-manifest-20261101T030414Z.json),
+[ordering confirmation](../artifacts/implementation/cgof-rtl-ordering-confirmation/manifest-20261101T045246Z.json),
+[W5M campaign](../artifacts/implementation/cgof-rtl-ordering-w5m-production/manifest-w5m-campaign-20261102T154205Z.json),
+[follow-up report](reviews/evidence-review-followup-20261101.md).
+
+## Accepted report update — 2026-10-29
+
+The current [13-page report](../output/pdf/cxl-scheduler-revised-20261029.pdf) integrates the completed twenty-seed finite-Heavy RTL confirmation (80 jobs, 40 pairs) and current-source CGOF replay (30 runs, 60 A/B endpoints). It contains 9 figures and 7 tables, including two new vector figures. [Source](final-report/main-v3.tex), [acceptance/provenance](final-report/update-20261029/REVISION_QA.md), and [release record](final-report/update-20261029/revision-release.json) supersede the earlier report checkpoints below.
+
+The confirmed near-load 1:1/2:1 settings give Sparse mean run-P99 3/4 cycles and mean run-maximum Heavy gaps 9.45/10.85; mixed completion exceeds isolated by 3.05/3.00 cycles on average. All jobs cross one boundary and remain effective High. H3 now has partial multi-seed, single-boundary support; the updated [theory](final-report/update-20261029/THEORY_AND_EVIDENCE.md) and [follow-up protocol](final-report/update-20261029/FOLLOWUP_EXPERIMENTS.md) separate supported conclusions from remaining mechanisms.
+
+Sol/high writing, figures and independent evidence review, agy Gemini 3.8 Flash/high language review, and parent acceptance are complete. The new generator tests pass 5/5; both new figures and all 13 PDF pages were inspected. This report task launched no simulations or EDA. Broader finite-work classification adaptation, CGOF power, and CXL/application measurements remain unmeasured. Historical status statements below retain their original dates.
+
+## Accepted report revision — 2026-10-28
+
+The latest report is the accepted 11-page October 28 revision: [PDF](../output/pdf/cxl-scheduler-revised-20261028.pdf), [source](final-report/main-v3.tex), [QA and provenance](final-report/improvement-20261028/REVISION_QA.md). It incorporates the completed 180 equal-demand, 100 fixed-class and 300 finite-Heavy model jobs, separate single-seed production CGOF RTL, and six CGOF area/STA configurations. The older MODEL_ONLY checkpoint below describes October 27, not the current evidence inventory.
+
+Sol/high authoring and figures, agy Gemini 3.8 Flash/high language review, and parent evidence/layout acceptance are complete. Final report/figure tests pass 10/10 and 5/5; two clean LaTeX passes and all 11 rendered pages were checked. This writing task ran no new scheduler or EDA experiments. H1–H5, CGOF power, broader multi-seed/multi-window RTL and full-system application measurements remain follow-up work. The [release record](final-report/improvement-20261028/revision-release.json) supplies current hashes while preserving the immutable planning snapshot.
+
+## FAI-inspired/CGOF measurement diagnosis —2026-10-27
+
+- PASS: frozen MODEL_ONLY runner and diagnosis model for quota x ordering,
+  WRR/IWRR controls, paired finite-Heavy work, fairness, latency decomposition,
+  service gaps, conservation and censoring.
+- PASS: final W256 smoke27/27 jobs with source stability and manifest
+  verification;18/18 comparisons remain NOT_RUN because smoke is non-inferential.
+- PASS: model tests270/270; targeted diagnosis tests18/18; report/figure tests8/8.
+- PASS: v3 report and six vector figures regenerated; final12-page PDF compiled
+  twice with no overfull/undefined/LaTeX-warning and all pages visually checked.
+- NOT_RUN: W5M production, exploration/confirmation cohorts, minimum RTL
+  control group, system bandwidth/response latency, and application slowdown.
+- BOUNDARY: CGOF is evaluated, not claimed novel; fire/cycle is not measured
+  memory bandwidth and generation-to-fire is not memory-response latency.
+- PRESERVED: accepted498-row matrix and old smoke checkpoint; public names are
+  CGOF (1:1)/(2:1) and FAI-inspired, with no historical-name explanation.
+
+[Evidence](experiments/diagnosis-20261027/README.md),
+[literature](experiments/diagnosis-20261027/LITERATURE.md),
+[plan](MEASUREMENT_DIAGNOSIS_PLAN.md),
+[final report QA](final-report/CGOF_DIAGNOSIS_QA.md).
+
 ## Main-SQ conditional optimization —2026-10-23
 
 - PASS: independent original15run/PPA audit, native Opus5.5medium passive recorder,
