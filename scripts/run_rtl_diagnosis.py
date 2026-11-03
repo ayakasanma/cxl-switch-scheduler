@@ -163,6 +163,8 @@ def source_paths() -> list[str]:
         "scripts/wsl_env.sh",
         "scripts/run_dynamic_role_switch_a2.py",
         "scripts/compare_diagnosis_results.py",
+        "scripts/analyze_dynamic_role_switch.py",
+        "scripts/run_dynamic_role_switch_pilot.py",
         f"sim/experimental/{TEST_MODULE}.py",
         "sim/experimental/cgof_diagnosis_traffic.py",
         "sim/experimental/cgof_diagnosis_accounting.py",

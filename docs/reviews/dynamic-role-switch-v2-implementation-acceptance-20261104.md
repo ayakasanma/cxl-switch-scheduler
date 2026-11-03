@@ -51,7 +51,19 @@ G1 原 logs 保留在 dynamic-role-switch-v2-exec-20261103/。
 SINGLE_SEED / SCHEDULER_RTL。drain 行為維持 NOT_EXERCISED。G1 的舊
 W5M CGOF jobs 不能替新增帳本提供 W5M RTL 覆蓋。
 
-E5 的 exact sign／Holm／paired-bootstrap 分析與 seed audit 工具尚待實作。
-下一階段為 seed7301 完整 W5M pilot：30 個 model jobs，加 A3 的 4 個
+## E5 分析與 seed 稽核
+
+`scripts/analyze_dynamic_role_switch.py` 固定單一主終點（mixed、generation-time、
+whole-run Sparse G→F nearest-rank P99）、三個對比、exact 單尾符號檢定、
+Holm step-down 與 10,000 次 paired seed-block bootstrap（僅描述性）。
+輸入必須是 20 個完整 seed blocks；重複、缺漏、混入 7291／7301／9901，
+或非 MODEL_ONLY、非 W5M 四窗、drain≠0 的結果一律拒絕。
+5 個單元測試（含 Holm 邊界 K=14／15／16 與 20/20）與合成 20-seed CLI
+smoke 均通過，log：`.setup-logs/implementation/dynamic-role-switch-v2-exec-20261104/e5.log`。
+
+pilot 執行器 `scripts/run_dynamic_role_switch_pilot.py` 只接受 seed 7301 與
+W256／W5M，拒絕確認 seeds 與排除 seeds；W256 dry run 30/30 PASS。
+
+下一階段為 seed7301 完整 W5M pilot：30 個 model jobs（執行中），加 A3 的 4 個
 Main RTL jobs，預算約 6.3 h；新帳本速度與 Main RTL 成本待該輪量測。
 尚未啟動 A3/A4、7401–7420 確認或 EDA；確認 seeds 未使用。

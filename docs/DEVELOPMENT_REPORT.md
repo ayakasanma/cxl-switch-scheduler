@@ -4119,3 +4119,18 @@ PASS（20 pairs），log：legacy-shortw.log。acceptance.py → PASS
 MODEL_ONLY分類與C7 SINGLE_SEED/SCHEDULER_RTL保持；drain仍
 NOT_EXERCISED。E5分析/seed audit工具尚待實作；A3/A4、完整W5M
 pilot與7401–7420確認未啟動，確認seeds未用；沒有啟動EDA。
+
+E5隨後完成：scripts/analyze_dynamic_role_switch.py固定單一主終點
+（mixed、generation-time whole-run Sparse G→F nearest-rank P99）、
+P1–P3、exact單尾符號檢定、Holm step-down與10000次paired seed-block
+bootstrap（描述性）。seed稽核拒絕重複、缺漏、7291/7301/9901混入，
+以及非MODEL_ONLY、非W5M四窗或drain≠0的輸入。5個單元測試（含
+K=14/15/16與20/20邊界）與合成20-seed CLI smoke PASS，log：
+.setup-logs/implementation/dynamic-role-switch-v2-exec-20261104/e5.log。
+scripts/run_dynamic_role_switch_pilot.py只接受seed7301與W256/W5M，
+拒絕確認與排除seeds；W256 dry run 30/30 PASS。
+
+seed7301的完整W5M pilot（30個model jobs、7 workers）於2026-11-03
+18:29Z啟動，輸出artifacts/implementation/dynamic-role-switch-v2-pilot/
+20261103T182900Z_w5m，log：pilot-w5m.log；A3的4個Main W5M RTL jobs
+排在model pilot完成之後，尚未啟動。
