@@ -4074,3 +4074,48 @@ RR10與其他四缺口延後或不在本計畫。檔案hash：v2 md
 3a5ff663c15d5b573dfcd847d7c059e471e0a3435e786382bc9efe144188b051，
 summary JSON ec8c25d2792e9e7fdaf04bcc9cb7181fe8a84dc93139319950bdce55a2d94249；
 v1三個凍結檔與tracked RTL／model／tests／runner均無變動。
+
+## 2026-11-04：v2 共用記帳、Main 接線與 A2 通過
+
+Owner授權照v2推進，並同意designer停止時由Lead接手。Orca Worker
+designer完成E1/E2、W256重構前後20/20零退化、模型／traffic測試
+22 passed（18 subtests）、短W模型對RTL20/20，以及G1 seed7291的
+20個W5M模型重播。G1記錄batch_exit=0、compare_exit=0，20/20 legacy
+pairs逐值一致；2026-11-03 10:56:51–11:59:54 UTC，wall3783s，
+job內部wall合計24603.72s。
+
+Lead接續完成E3/E4/A2，未修改任何.sv、獨立模型、spec或歷史實驗。
+共用DiagnosisAccounting保留collector語意；SourceBook新增physical
+source與generation-epoch計數、cut pending/final censoring、per-source
+三段延遲分佈。epoch只作計數，沒有phase/epoch P99。Main經既有
+switch_experiment_top POLICY=2與FaiMainSwitchModel oracle接入，保留
+共同FIFO/hold/timing；每cycle核對class/B/S/index/turn/used與模型
+mirror，Main credit為null。runner新增main/all，both仍表示兩CGOF。
+
+A2 run 20261103T181252Z_20159：W256五案例×三政策×雙lane30/30
+與模型相等，W64角色反轉6/6相等，均含新帳本。另4個Main directed
+tests覆蓋W64/W256×D8/D16：High-context grant stall跨B_H→L closing
+edge，source/descriptor/context保持，stall不扣quota或計service。
+40個cocotb tests全數PASS，wall215.224s。最終strict lint run
+20261103T181748Z_1381共15個唯一參數配置PASS，含W5M、D8/D16。
+unit25 passed＋18 subtests，current model對重構前CGOF W256的
+20組legacy欄位全數相等，新欄位NOT_AVAILABLE。
+
+驗收文件為docs/reviews/dynamic-role-switch-v2-implementation-acceptance-
+20261104.md/.json、dynamic-role-switch-v2-g1-acceptance-20261104.json、
+dynamic-role-switch-v2-a2-source-freeze-20261104.json。112個v1來源核對
+僅2個授權collector/runner程式變更，其餘110項保持原hash；v1三凍結
+文件與v2原計畫/summary未改。G1 source snapshots與原記錄hash一致，
+該輪不能為新增帳本補證據。
+
+pytest source-book/model/traffic → PASS（25 tests），log：
+.setup-logs/implementation/dynamic-role-switch-v2-exec-20261104/unit.log。
+run_dynamic_role_switch_a2.py → PASS（36 diagnosis pairs＋4 directed），
+log：同目錄a2.log。run_dynamic_role_switch_a2.py --lint-only → PASS
+（15配置），log：a2-lint.log。current model versus legacy W256 RTL →
+PASS（20 pairs），log：legacy-shortw.log。acceptance.py → PASS
+（36 pairs／4 directed／15 lint／112 inputs），log：acceptance.log。
+
+MODEL_ONLY分類與C7 SINGLE_SEED/SCHEDULER_RTL保持；drain仍
+NOT_EXERCISED。E5分析/seed audit工具尚待實作；A3/A4、完整W5M
+pilot與7401–7420確認未啟動，確認seeds未用；沒有啟動EDA。

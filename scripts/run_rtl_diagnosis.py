@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the CGOF scheduler-boundary diagnosis cases through the strict verifier.
+"""Run the Main/CGOF scheduler-boundary diagnosis cases through the strict verifier.
 
 This runner adds only the traffic/collector layer around the existing
 ``test_cgof_sched.Harness``.  It does not alter the sealed revision gates and
@@ -43,6 +43,9 @@ def row(window: int, high_weight: int, depth: int = 16,
 
 
 def params(job: dict) -> dict:
+    if job.get("policy") == "FAI-inspired":
+        return dict(N_SRC=job["n_src"], POLICY=2, DEPTH=job["depth"],
+                    RR_QUANTUM=10, FAI_W=job["window"], HIGH_QUOTA=10, MAIN_1W=0)
     return row(
         job["window"],
         job["high_weight"],
@@ -55,8 +58,9 @@ def job_id(job: dict) -> str:
     ordering = job.get("ordering", "oldest-first")
     if ordering not in ORDERING_TAG:
         raise ValueError(f"unsupported ordering {ordering!r}")
+    policy_tag = "main" if job.get("policy") == "FAI-inspired" else f"hw{job['high_weight']}"
     return (f"{job['mode']}-{job['lane']}-w{job['window']}-d{job['depth']}"
-            f"-hw{job['high_weight']}-{ORDERING_TAG[ordering]}")
+            f"-{policy_tag}-{ORDERING_TAG[ordering]}")
 
 
 def output_name(job: dict) -> str:
@@ -93,14 +97,15 @@ def make_job(mode: str, lane: str, seed: int, window: int, high_weight: int,
 
 def config(job: dict) -> dict:
     output = output_name(job)
+    main = job.get("policy") == "FAI-inspired"
     return dict(
         name=f"{job_id(job)}-seed{job['seed']}",
-        top=TOP,
-        filelist=FILELIST,
+        top="switch_experiment_top" if main else TOP,
+        filelist="rtl/experimental/filelist.f" if main else FILELIST,
         params=params(job),
         default_params={},
         test_dir="sim/experimental",
-        test_module=TEST_MODULE,
+        test_module="test_main_diagnosis" if main else TEST_MODULE,
         seeds=[job["seed"]],
         expect_tests=1,
         timeout_s=172800,
@@ -108,7 +113,7 @@ def config(job: dict) -> dict:
             "CXL_DIAGNOSIS_JOB": json.dumps(job, sort_keys=True),
             "CXL_DIAGNOSIS_OUTPUT": output,
             "CXL_DIAGNOSIS_FAILURE": output.replace(".json", "_failure.json"),
-            "COCOTB_TEST_FILTER": rf"(^|\.){TEST_NAME}$",
+            "COCOTB_TEST_FILTER": rf"(^|\.){'main_diagnosis_rtl' if main else TEST_NAME}$",
         },
         artifacts=[
             dict(file=output, required=True),
@@ -118,7 +123,7 @@ def config(job: dict) -> dict:
 
 
 def configs(args) -> list[dict]:
-    weights = (1, 2) if args.policy == "both" else (
+    weights = (0, 1, 2) if args.policy == "all" else (0,) if args.policy == "main" else (1, 2) if args.policy == "both" else (
         (1,) if args.policy == "1:1" else (2,)
     )
     orderings = (
@@ -144,6 +149,9 @@ def configs(args) -> list[dict]:
                         ready_pattern=args.ready_pattern, ready_period=args.ready_period,
                         ordering=ordering,
                     ))
+    for job in rows:
+        if job["high_weight"] == 0:
+            job.update(policy="FAI-inspired", high_weight=None)
     return [config(job) for job in rows]
 
 
@@ -153,8 +161,16 @@ def source_paths() -> list[str]:
         "scripts/run_verify.py",
         "scripts/run_verify.sh",
         "scripts/wsl_env.sh",
+        "scripts/run_dynamic_role_switch_a2.py",
+        "scripts/compare_diagnosis_results.py",
         f"sim/experimental/{TEST_MODULE}.py",
         "sim/experimental/cgof_diagnosis_traffic.py",
+        "sim/experimental/cgof_diagnosis_accounting.py",
+        "sim/experimental/cgof_diagnosis_model.py",
+        "sim/experimental/diagnosis_source_book.py",
+        "sim/experimental/test_diagnosis_source_book.py",
+        "sim/experimental/test_main_diagnosis.py",
+        "sim/experimental/test_experiment_top.py",
         "sim/experimental/test_cgof_diagnosis_traffic.py",
         "sim/experimental/test_cgof_sched.py",
         "sim/experimental/revision_traffic.py",
@@ -165,10 +181,12 @@ def source_paths() -> list[str]:
         "scripts/revision_statistics.py",
         FILELIST,
     }
-    for line in (ROOT / FILELIST).read_text().splitlines():
-        line = line.strip()
-        if line.endswith(".sv"):
-            paths.add(line)
+    for filelist in (FILELIST, "rtl/experimental/filelist.f"):
+        paths.add(filelist)
+        for line in (ROOT / filelist).read_text().splitlines():
+            line = line.strip()
+            if line.endswith(".sv"):
+                paths.add(line)
     paths.update(p.relative_to(ROOT).as_posix() for p in (ROOT / "refc/cxl_model").glob("*.py"))
     return sorted(paths)
 
@@ -218,7 +236,7 @@ def paired_results(results: list[dict]) -> list[dict]:
         key = (
             job["seed"],
             job["window"],
-            job["high_weight"],
+            0 if job.get("policy") == "FAI-inspired" else job["high_weight"],
             job["depth"],
             job["ordering"],
             job["heavy_work"],
@@ -240,7 +258,8 @@ def paired_results(results: list[dict]) -> list[dict]:
         pairs.append({
             "seed": key[0],
             "window": key[1],
-            "high_weight": key[2],
+            "high_weight": mixed["job"]["high_weight"],
+            **({"policy": "FAI-inspired"} if mixed["job"].get("policy") == "FAI-inspired" else {}),
             "depth": key[3],
             "ordering": key[4],
             "heavy_work": key[5],
@@ -271,7 +290,7 @@ def main(argv=None) -> int:
                         help="explicitly approve a W5M production run")
     parser.add_argument("--mode", choices=("common-demand", "finite-heavy", "both"),
                         default="both")
-    parser.add_argument("--policy", choices=("1:1", "2:1", "both"), default="both")
+    parser.add_argument("--policy", choices=("1:1", "2:1", "both", "main", "all"), default="both")
     parser.add_argument("--ordering",
                         choices=("oldest-first", "eligible-round-robin", "both"),
                         default="oldest-first")
@@ -293,8 +312,10 @@ def main(argv=None) -> int:
 
     if args.smoke == args.production_reviewed:
         parser.error("choose exactly one of --smoke or --production-reviewed")
-    if args.smoke and args.window != 256:
-        parser.error("smoke runs must use --window 256")
+    if args.smoke and args.window not in (64, 256):
+        parser.error("smoke runs must use --window 64 or 256")
+    if args.policy in ("main", "all") and args.ordering != "oldest-first":
+        parser.error("Main uses class-quota oldest-first ordering")
     if args.production_reviewed and args.window != 5_000_000:
         parser.error("production runs must use --window 5000000")
     if args.windows < 1 or args.heavy_work < 1:
@@ -315,9 +336,9 @@ def main(argv=None) -> int:
         description="CGOF scheduler-boundary fairness and finite-Heavy diagnosis",
         implemented=True,
         lint=[dict(name=(f"diagnosis_{row['params']['FAI_W']}_d{row['params']['DEPTH']}"
-                         f"_hw{row['params']['HIGH_WEIGHT']}"
-                         f"_rr{row['params']['ELIGIBLE_RR']}"),
-                   top=TOP, filelist=FILELIST, params=row["params"])
+                         f"_hw{row['params'].get('HIGH_WEIGHT', 'main')}"
+                         f"_rr{row['params'].get('ELIGIBLE_RR', 0)}"),
+                   top=row["top"], filelist=row["filelist"], params=row["params"])
               for row in {json.dumps(row["params"], sort_keys=True): row
                           for row in rows}.values()],
         pytest=[dict(name="cgof_diagnosis_traffic", target=(
