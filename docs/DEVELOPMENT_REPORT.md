@@ -4019,3 +4019,58 @@ metadata命名JSON的scalar/list seed欄位搜尋，無歷史命中；不涵蓋J
 escaped命令或外部電腦，不宣稱全域無碰撞，開跑前必重查。
 規劃資料整理helper曾有根目錄與generator pop處理錯誤，修正後PASS；
 失敗log保留，未因此重跑或變更任何既有實驗。
+
+## 2026-11-03 精簡版 v2 備選提案（文件層級，未授權執行）
+
+Owner要求以Astra協助檢視並精簡第一優先缺口的多視窗／角色切換計畫。
+Orca Worker designer（claude-code／claude-opus-5-5，runtime回報high；
+原始manifest記為session default，兩者並列保留）提出v2；Lead覆核後
+保留為與v1並列的獨立備選，v1仍為FROZEN_PROTOCOL_NOT_RUN且不因本文件
+作廢。v2為PROPOSED_NOT_FROZEN，本身不授權Main harness實作、campaign、
+新模擬或EDA。
+
+v2的核心問題是lockstep檢查能支持到哪裡。既有cocotb job的check()會逐
+cycle比對RTL與模型；同一job內PASS可讓兩者餵給同一記帳程式的排程輸入
+一致，但不足以證明獨立model runner能逐值重現所有指標，也沒有替未跑
+RTL的seed提供RTL覆蓋。v2因此把統計來源改為650個純模型jobs，另用RTL
+錨點做G-EQ；主分類維持MODEL_ONLY，另以rtl_anchor_coverage描述實際
+錨點，不新增證據等級，也不提升C7。
+
+預設錨點為A1（重用seed7291的20個CGOF W5M jobs，僅legacy欄位）、
+A2（seed7301短W，Main與CGOF回歸，legacy＋new）、A3（seed7301 Main
+4個W5M jobs）、A4（seed7401 Main role-switch mixed＋isolated 2個
+W5M jobs）。合計新增6個Main W5M jobs。G-EQ-legacy與G-EQ-new分開：
+舊輸出缺少的欄位標NOT_AVAILABLE，不以0或skip視為PASS；新欄位只在
+新錨點與短W回歸核對，A1重用不能替新欄位補證據。預設方案中CGOF的
+W5M新欄位覆蓋為0，另列2個RTL jobs的備選，未併入預設預算。
+
+drain裁定沿用v1 §3.1與test_cgof_diagnosis.py：cut後以ready=1 cleanup，
+bound為2·(producer_backlog＋fifo_occupancy)＋128，不reset；
+scenario.ready只用於active。既有20個W5M錨點的drain_cycles皆為0，
+全案drain行為維持NOT_EXERCISED，不作為任何錨點的gate；日後改採
+scenario-ready drain須另立協定、另命名並重新freeze。
+
+成本重新以「模型與RTL不重疊、模型最多7個process、RTL最多2個、逐seed
+release」估算：G1／P／C累計約236 job-hours（不等於實測CPU-hours），
+機器wall線性42.8h、加20%營運保留51.3h，人時約28.5–33.5h，合計約
+80–85h，硬上限117h；完整runner速度、7個完整記帳process競爭、Main
+RTL速度與pilot重跑均未計入或未量測。方案B（每確認seed都有RTL）估計
+約235–243h，保留量已與純線性欄位分開。
+
+七個MODEL_ONLY探針（seed9901五個探索、seed7291兩個重播）以repo外
+script執行，輸出與provenance在ignored
+.setup-logs/implementation/dynamic-role-switch-v2-probes-20261103/；
+七個exit code皆NOT_RECORDED（背景&的wait一律回0），完成依據是最後
+一行寫出的JSON與空stderr；iso.py前兩版未保留。7291對照只比6欄位×
+2政策共12/12相等，histogram、G→A／A→F、Heavy gaps、cohort、fairness、
+trace等未比；probe另有輕量記帳、單reset edge與較寬drain guard差異，
+不能宣稱完整協定等價。seed7301只用於工程測速與W256 invariance，
+9901列為排除，7401–7420未使用。
+
+兩位reviewer回饋均納入：reviewer的B1／B2 non-blocking、C7不升級、
+W256 NOT_CONFIRMED與W5M descriptive分離、逐path hash；reviewer-2的
+五案例／Main對照／角色反轉／D8要求以模型擴展，Main僅6個W5M錨點，
+RR10與其他四缺口延後或不在本計畫。檔案hash：v2 md
+3a5ff663c15d5b573dfcd847d7c059e471e0a3435e786382bc9efe144188b051，
+summary JSON ec8c25d2792e9e7fdaf04bcc9cb7181fe8a84dc93139319950bdce55a2d94249；
+v1三個凍結檔與tracked RTL／model／tests／runner均無變動。
