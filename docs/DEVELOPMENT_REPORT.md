@@ -3951,3 +3951,71 @@ correction SHA256
 6605 `e2068925fb52284534ada8fef326e1446824077d5e72cddecd42c633877b6afe`。
 每個seed的release、analysis、command record、runner stdout/stderr與gate
 路徑列於manifest；新檔皆以exclusive-create寫入，歷史artifacts未改。
+
+## 2026-11-03：多視窗動態／角色切換 RTL 計畫凍結，尚未執行
+
+Owner要求先完成第一優先缺口的實驗計畫、成本與seed清單並commit，
+同時整理兩位reviewer的回饋。本輪授權僅planning與commit，沒有啟動
+RTL實作、模擬或EDA。主計畫與機器入口為
+docs/reviews/dynamic-role-switch-rtl-plan-20261103.md／.json；外部hash receipt為
+docs/reviews/dynamic-role-switch-rtl-freeze-20261103.json。
+狀態FROZEN_PROTOCOL_NOT_RUN，執行狀態BLOCKED_ON_MAIN_AND_AUDIT_IMPLEMENTATION。
+
+Orca Worker reviewer-2（fe32ywtpnoekmp81ca1l95mr，requested
+auto/gemini-4-argon／high）整理初稿，Lead覆核並修正；保留另一位
+reviewer（fzfqgpl9p81gsljob6qhey68）的報告scope、non-blocking gap、
+C1/C2 provenance與不混算證據等回饋，另採納reviewer-2的五案例／Main
+對照／角色反轉／深度比較建議。八項回饋採納／延後表在計畫§0及JSON。
+RR10延後，其他四缺口不混跑；現有報告的限定主張保持，不能以20seeds
+或完成執行就自動把C7升格CONFIRMED。
+
+依Owner既有偏好，Worker以Codex CLI呼叫codex/gpt-6-astra／high、
+read-only一次，exit0，thread 01a1a06d-07d7-7c21-8d9a-8160055293bc。
+Effective backend UNKNOWN。Astra明示只審提供的條件／數字，未讀檔，
+不是raw-data獨立核對；prompt中轉義控制字元亦保留。Lead直接核讀
+五個scope/config/summary與原始碼，修正ready80→90%、period及Sparse
+count、生成率解釋、不存在CLI、5seed確認／optional stopping、統計法
+歧義、Main自然class差異選樣、事後截cohort、舊C4成本誤述與過低磁碟
+估算。Worker原稿與所有Astra輸出保留於ignored
+.setup-logs/implementation/dynamic-role-switch-rtl-plan-20261103/。
+
+唯一矩陣：N4／W5M／Heavy17.5M／near（Heavy .8、Sparse各.02、ready .9）、
+oldest-first、Main 10:10／CGOF1:1／CGOF2:1、mixed／isolated；五案例為
+multi-window、role-switch [0,0,1,1]、ready-spread、ready-bursty、
+depth8-bursty。每seed30jobs／15pairs；工程pilot7301獨立，正式7401–7420，
+總630jobs／315pairs，推論僅20個完整seed blocks。整個finite-cohort協定
+含各自Heavy completion cut及ready=1 cleanup；來源／生成角色雙帳本、
+source-local Heavy gaps、cohort差異與全部censoring明列。
+
+Main尚未接入現有CGOF診斷runner。先完成Main wrapper/model/held-grant、
+W64/W256 lint/cocotb、CGOF零退化、audit/analysis介面與source freeze，
+再談執行；本輪沒有把未實作的policy all冒充已可用命令。
+
+主終點只有mixed Sparse whole-run G→F P99；P1/P3為Main−CGOF2:1，
+分別role-switch/multi-window，P2為role-switch CGOF2:1−CGOF1:1。
+固定1cycle工程差異、exact單尾binomial跨seed事件檢定與三比較Holm .05；
+10,000次配對seed-block bootstrap區間僅描述性。Heavy gap與A為次要代價。
+首5seeds不是提前確認方案；任何未完成／timeout／缺格停止後續，不能挑
+成功子集、換seed或提高並行度趕上限。
+
+20個舊CGOF步驟均值6332.058s，總35.1781 job-hours；五run wall合計
+17.6335h。Main速度未量測。630jobs在jobs2下線性554.06h、範圍
+533.21–578.26h，含20%假設保留量664.87h。另加逐seed audit預算42h與
+final8h，campaign估714.87h；工程16–24h另計，整體730.87–738.87h。
+硬上限：每job3h、seed simulation34h、audit4h、simulation累積680h、
+campaign含等待810h，加工程842h。最多jobs2／make-jobs1，不平行seeds。
+舊records約3.223MiB的630job外推101.53MiB不是完整磁碟估算；build cache、
+scratch／新ledger與RSS待pilot量測。兩volume起始各100GiB free、保留20GiB，
+pilot投影另加50%headroom；不足停，不刪歷史cache/runs。
+
+來源索引逐path/hash覆核，含112項來源；DEVELOPMENT_REPORT的append前
+snapshot另存以避免追加紀錄使pin立即失效。計畫MD／JSON hash由獨立receipt
+綁定、無self-reference。所有execution/PPA/formal/RTL gates本輪仍NOT_RUN。
+
+Lead驗證：verify_final_plan.py核對112項來源hash、五案例現有CLI parser、
+630jobs／315pairs、三個primary及實測成本算術，PASS；完整log在上述目錄
+lead-final-validation-scoped.log。初次全JSON掃描因耗時中止，改用本機
+metadata命名JSON的scalar/list seed欄位搜尋，無歷史命中；不涵蓋JSONL、
+escaped命令或外部電腦，不宣稱全域無碰撞，開跑前必重查。
+規劃資料整理helper曾有根目錄與generator pop處理錯誤，修正後PASS；
+失敗log保留，未因此重跑或變更任何既有實驗。
