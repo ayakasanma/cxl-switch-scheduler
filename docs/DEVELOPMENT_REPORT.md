@@ -4134,3 +4134,21 @@ seed7301的完整W5M pilot（30個model jobs、7 workers）於2026-11-03
 18:29Z啟動，輸出artifacts/implementation/dynamic-role-switch-v2-pilot/
 20261103T182900Z_w5m，log：pilot-w5m.log；A3的4個Main W5M RTL jobs
 排在model pilot完成之後，尚未啟動。
+
+實測修正：pilot第一個完成的W5M job（multi-window isolated CGOF(1:1)、
+21,873,605 active cycles、完整Metrics/RoleBook/SourceBook記帳）回報
+wall 8,155.4s（2.265h），是凍結模型0.3473h/job的6.5倍（約2,682
+cycles/s）。該模型來自只跑200k cycles、未跨W5M close的bench外推；
+相同併發下7個輕量probe曾達19,000 cycles/s，故差異主要來自完整記帳，
+而非WSL或7-process併發，但尚未以profile分離各collector成本。
+依此重算：pilot約11.4h（原1.75h）、確認600 jobs約198h（原26.25h）、
+G1/P/C job-hours約1,540（原236）、機器wall約210h（原42.8h）。
+凍結協定要求預估超支即停止另提修訂，故確認階段不啟動；pilot續跑以
+取得模型側資料與A3的G-EQ，修訂方向見docs/reviews/dynamic-role-switch-
+v2-pilot-cost-correction-20261104.md（profile先行／接受較高預算／
+縮小isolated矩陣，三者皆需重新凍結）。
+
+A3（4個Main W5M錨點：role-switch mixed+isolated、multi-window mixed、
+depth8-bursty mixed，seed7301，jobs2）於2026-11-03T22:46:23Z啟動，
+run id 20261103T224623Z_714733；5項strict lint與source_book pytest
+先行PASS，4個W5M cocotb jobs執行中。W256 dry run 4/4 PASS。
