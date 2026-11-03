@@ -4152,3 +4152,20 @@ A3（4個Main W5M錨點：role-switch mixed+isolated、multi-window mixed、
 depth8-bursty mixed，seed7301，jobs2）於2026-11-03T22:46:23Z啟動，
 run id 20261103T224623Z_714733；5項strict lint與source_book pytest
 先行PASS，4個W5M cocotb jobs執行中。W256 dry run 4/4 PASS。
+
+成本根因更正：設計者查核後發現超支來自pilot runner的ThreadPoolExecutor；
+純Python模型受GIL限制，7個thread只使用1個核心（WSL ps：單一PID 101% CPU、
+7個LWP各約14.5%），每個job wall約為單process的7倍，與完整記帳無關。
+Lead自行確認程式L63確為ThreadPoolExecutor，G1的model_batch雖也用
+ThreadPoolExecutor，但每項以subprocess.run啟動，故仍為真平行並符合原估。
+subprocess量測（pilot佔1核、A3佔2核）：1 process 16,785 cycles/s（0.36h）、
+7 process各13,547（合計94,830）、10 process各11,728、15 process各9,272。
+單process 0.36h與凍結0.347h相差+4%。
+據此重算：pilot約2.25h、確認600 jobs約45h（7 process）、G1/P/C約269
+job-hours，15 process可選約26h wall。
+處理：停止thread版pilot（已完成7個job，保留於
+dynamic-role-switch-v2-pilot/20261103T182900Z_w5m作provenance），
+pilot-runner改用ProcessPoolExecutor，並以process pool於2026-11-03T23:02:08Z
+重啟（輸出20261103T230208Z_w5m_process、6 workers，保留2核給A3；確認6個
+worker各約100% CPU）。重疊job將逐值比對確認決定性。此次模型與RTL同時
+執行屬排程偏離，已記錄；確認階段仍須先修訂成本表並重新凍結。

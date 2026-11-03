@@ -33,7 +33,8 @@ def matrix(window: int, seed: int) -> list:
     return jobs
 
 
-def one(entry: dict, directory: Path) -> dict:
+def one(payload) -> dict:
+    entry, directory = payload
     name = f"{entry['case']}-{entry['lane']}-{entry['policy'].replace('(', '_').replace(':', '_').replace(')', '')}"
     path = directory / f"{name}.json"
     start = time.monotonic()
@@ -49,7 +50,7 @@ def main(argv=None) -> int:
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--seed", type=int, default=7301)
     parser.add_argument("--window", type=int, default=5_000_000)
-    parser.add_argument("--workers", type=int, default=7)
+    parser.add_argument("--workers", type=int, default=6)
     args = parser.parse_args(argv)
     if args.window not in (256, 5_000_000):
         parser.error("pilot windows are 256 (dry run) or 5,000,000")
@@ -60,8 +61,9 @@ def main(argv=None) -> int:
     hashes = {name: hashlib.sha256((ROOT/name).read_bytes()).hexdigest()
               for name in diag.source_paths()}
     started = time.time()
-    with futures.ThreadPoolExecutor(args.workers) as pool:
-        rows = list(pool.map(lambda entry: one(entry, args.output), jobs))
+    # Separate processes: the reference model is pure Python, so threads would serialise on the GIL.
+    with futures.ProcessPoolExecutor(args.workers) as pool:
+        rows = list(pool.map(one, [(entry, args.output) for entry in jobs]))
     elapsed = time.time() - started
     bad = [row["name"] for row in rows if row["status"] != "PASS"]
     manifest = dict(schema="cxl-dynamic-role-switch-pilot-v1", seed=args.seed, window=args.window,
