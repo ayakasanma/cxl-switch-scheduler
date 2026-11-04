@@ -4,8 +4,10 @@ What is still unrun, why it matters, and what it costs. Ordered so that each ste
 either unlocks the next one or closes a gap a reviewer already raised.
 
 Measured basis for every estimate below: one W5M model job with full accounting takes
-2.27 h alone and about 0.45 h per job at seven parallel processes; one Main W5M RTL job
-takes 1.76–2.1 h and two run concurrently. Both were measured on 2026-11-03/04.
+0.362 h alone (16,785 cycles/s) and 0.449 h per job at seven processes; one Main W5M RTL
+job takes about 2.13 h and two run concurrently (A3: four jobs, two batches, 15,328 s).
+The 2.27 h single-job figure in earlier notes came from the thread-parallel pilot, where
+the GIL serialised the workers, and does not describe one process.
 
 ## Status (2026-11-04)
 
@@ -17,7 +19,7 @@ takes 1.76–2.1 h and two run concurrently. Both were measured on 2026-11-03/04
 | 4 | Under/over pairs | not started | six hours of model time at seven processes, no source change |
 | 5 | CGOF gate-level power | not started | needs the FastX SAIF flow and a PrimePower slot |
 | 6 | Latency recovery and N8/N16 | not started | define `latency_recovery` before measuring it |
-| 7 | RTL drain anchor | partly covered: one A3 anchor drained two cycles with conservation intact | add a directed cut-inside-backlog anchor |
+| 7 | RTL drain anchor | one A3 anchor drained two cycles with conservation intact | add a directed cut inside a long backlog |
 | 8 | System level | out of scope | keep as a stated limitation |
 
 The campaign release record is
