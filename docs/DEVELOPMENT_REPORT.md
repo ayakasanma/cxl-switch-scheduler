@@ -4181,3 +4181,24 @@ RTL錨點drain仍全為0，故RTL drain證據仍缺。
 Sparse P99包含drain完成者」矛盾；已移除該檢查並以測試確認drain=2仍可
 計入，5個單元測試與合成20-seed CLI smoke重跑PASS。
 驗收：docs/reviews/dynamic-role-switch-v2-pilot-acceptance-20261104.json。
+
+A3完成：run 20261103T224623Z_714733，4個Main W5M錨點（role-switch
+mixed/isolated、multi-window mixed、depth8-bursty mixed，seed7301、
+active cap 24,000,000）全部cocotb PASS，5項lint與pytest PASS，wall
+15,328.4s（4.26h）。首次G-EQ以pilot的40M-cap模型結果比對時4/4不符，
+唯一差異是job.max_active_cycles（24M vs 40M）；cap從未觸發（active
+21,873,610），但job規格不同不能算嚴格G-EQ。故以A3的原始job規格
+重播4個model jobs（4 process，2026-11-04T03:47:11Z啟動，輸出
+artifacts/implementation/dynamic-role-switch-v2-a3-model/
+20261104T031500Z_a3spec），再比對結果4/4逐欄位相同，包含新的
+physical_sources帳本（4/4 EQUAL）。
+
+A3的source-stability gate未通過：執行期間有3個檔案被改動
+（analyze_dynamic_role_switch.py、run_dynamic_role_switch_pilot.py、
+run_rtl_diagnosis.py的source-index清單），三者都不在模擬路徑上，但
+依凍結規則不得waive，故A3記為engineering evidence而非frozen-gate
+PASS，狀態A3_JOBS_PASS_GEQ_PASS_SOURCE_GATE_FAILED，差異存於
+.setup-logs/implementation/dynamic-role-switch-v2-exec-20261104/
+a3-source-diff.json。RTL四個錨點的drain_cycles皆為0，RTL drain仍
+NOT_EXERCISED。pilot矩陣的active cap已由40M改回凍結的24M。
+驗收：docs/reviews/dynamic-role-switch-v2-a3-acceptance-20261104.json。

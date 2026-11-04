@@ -23,8 +23,9 @@ def matrix(window: int, seed: int) -> list:
         for policy in ("FAI-inspired", "CGOF(1:1)", "CGOF(2:1)"):
             weight = None if policy == "FAI-inspired" else (1 if policy == "CGOF(1:1)" else 2)
             for lane in ("mixed", "isolated"):
+                cap = 24_000_000 if window == 5_000_000 else 8*window
                 job = diag.make_job("finite-heavy", lane, seed, window, weight, 4,
-                                    7*window//2, "near", 8*window, depth=depth,
+                                    7*window//2, "near", cap, depth=depth,
                                     heavy_sources=sources, ready_pattern=ready)
                 if policy == "FAI-inspired":
                     job["policy"] = policy
