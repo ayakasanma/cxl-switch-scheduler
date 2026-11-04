@@ -17,7 +17,7 @@ takes 1.76–2.1 h and two run concurrently. Both were measured on 2026-11-03/04
 | 4 | Under/over pairs | not started | six hours of model time at seven processes, no source change |
 | 5 | CGOF gate-level power | not started | needs the FastX SAIF flow and a PrimePower slot |
 | 6 | Latency recovery and N8/N16 | not started | define `latency_recovery` before measuring it |
-| 7 | RTL drain anchor | design only | add a cut-with-backlog mode to the accounting generator |
+| 7 | RTL drain anchor | partly covered: one A3 anchor drained two cycles with conservation intact | add a directed cut-inside-backlog anchor |
 | 8 | System level | out of scope | keep as a stated limitation |
 
 The campaign release record is
@@ -92,12 +92,16 @@ For N8/N16, run the multi-window case at five seeds. Cost: about 8 h model plus 
 
 ### 7. RTL drain evidence
 
-Every RTL anchor so far ends with an empty queue at the cut, so the cleanup path has
-never been exercised in hardware. Two pilot model jobs did show a two-cycle cleanup.
+The cleanup path has been exercised once in hardware. In the first A3 run, the
+`depth8-bursty` mixed anchor cut with work still queued, drained it in two cycles, and
+finished with `fired == accepted == 18,815,149`; the model replay of the same job also
+records `drain_cycles = 2`, so the two agree. The other three anchors and all twenty
+legacy anchors cut with empty queues.
 
-Design: one W5M anchor per policy configured so requests remain queued at the cut, then
-assert the cleanup drains them and that the accounting still balances. Cost: 3 jobs,
-about 6 h. Acceptance: `drain_cycles > 0` with conservation intact.
+What is still missing is a directed test: a cut placed deliberately inside a heavy
+backlog, at a depth and policy where the drain is long enough to check ordering rather
+than length one. Cost: 3 jobs, about 6 h. Acceptance: `drain_cycles > 0`, every drained
+request fired in arrival order, and conservation intact.
 
 ## P2 — system level, keep as a stated limitation
 
