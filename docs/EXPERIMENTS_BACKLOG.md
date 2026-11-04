@@ -7,6 +7,22 @@ Measured basis for every estimate below: one W5M model job with full accounting 
 2.27 h alone and about 0.45 h per job at seven parallel processes; one Main W5M RTL job
 takes 1.76–2.1 h and two run concurrently. Both were measured on 2026-11-03/04.
 
+## Status (2026-11-04)
+
+| # | Item | State | Next step |
+| --- | --- | --- | --- |
+| 1 | Cost re-freeze | done, `FROZEN_V2_COST_REV2` | none |
+| 2 | Clean A3 re-run | running as `20261104T063359Z_1495` | check `source_stable` and 4/4, then record A3 acceptance |
+| 3 | Confirmation campaign | released for seed 7401; model run and A4 RTL start when A3 exits clean | G-EQ, then release 7402–7420 one seed at a time |
+| 4 | Under/over pairs | not started | six hours of model time at seven processes, no source change |
+| 5 | CGOF gate-level power | not started | needs the FastX SAIF flow and a PrimePower slot |
+| 6 | Latency recovery and N8/N16 | not started | define `latency_recovery` before measuring it |
+| 7 | RTL drain anchor | design only | add a cut-with-backlog mode to the accounting generator |
+| 8 | System level | out of scope | keep as a stated limitation |
+
+The campaign release record is
+[dynamic-role-switch-v2-confirmation-release-20261104](reviews/dynamic-role-switch-v2-confirmation-release-20261104.md).
+
 ## P0 — required before any confirmation claim
 
 ### 1. Re-freeze the campaign cost model
