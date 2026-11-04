@@ -4169,3 +4169,15 @@ pilot-runner改用ProcessPoolExecutor，並以process pool於2026-11-03T23:02:08
 重啟（輸出20261103T230208Z_w5m_process、6 workers，保留2核給A3；確認6個
 worker各約100% CPU）。重疊job將逐值比對確認決定性。此次模型與RTL同時
 執行屬排程偏離，已記錄；確認階段仍須先修訂成本表並重新凍結。
+
+process版pilot於2026-11-04T01:19:38Z完成：30/30 PASS、無失敗，wall 8,249.3s
+（2.291h，預估2.25h，誤差+1.8%），job wall合計48,508.8s（13.47 job-hours）、
+單job最大2,183.2s。與thread版重疊的7個job逐值相同（僅排除wall_s），
+證明thread→process改動不影響結果。其中Main ready-bursty mixed與Main
+depth8-bursty mixed出現drain_cycles=2，model側cut後cleanup確實執行；
+RTL錨點drain仍全為0，故RTL drain證據仍缺。
+
+分析器修正：原endpoint()把drain_cycles≠0判為不合格，與凍結協定「主要
+Sparse P99包含drain完成者」矛盾；已移除該檢查並以測試確認drain=2仍可
+計入，5個單元測試與合成20-seed CLI smoke重跑PASS。
+驗收：docs/reviews/dynamic-role-switch-v2-pilot-acceptance-20261104.json。

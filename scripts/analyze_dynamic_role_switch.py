@@ -55,8 +55,6 @@ def endpoint(result: dict) -> int:
     job, lane = result["job"], result["lane"]
     if lane != "mixed" or job["window"] != WINDOW or job.get("windows") != 4:
         raise ValueError("primary endpoint requires mixed W5M four-window jobs")
-    if result["drain_cycles"] != 0:
-        raise ValueError("cut-time cleanup changed the measured population")
     sparse = result["generation_roles"]["latency"]["sparse"]["generation_to_fire"]
     value = sparse.get("p99_nearest_rank")
     if type(value) is not int or value <= 0 or sparse.get("count", 0) <= 0:

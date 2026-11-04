@@ -44,6 +44,12 @@ dynamic-role-switch-v2-speed-20261104/`。
 開始，輸出至 `.../20261103T230208Z_w5m_process`，兩者重疊的 job 將逐值比對以
 確認結果決定性。
 
+**重啟後實測**：30/30 PASS，wall 8,249.3 s（2.291 h），預估 2.25 h，誤差 +1.8%；
+job wall 合計 48,508.8 s（13.47 job-hours）、單 job 最大 2,183.2 s。
+7 個與 thread 版重疊的 job 逐值相同（只排除 `wall_s`）。
+其中 2 個 job（Main ready-bursty mixed、Main depth8-bursty mixed）出現
+`drain_cycles = 2`，表示 model 側的 cut 後 cleanup 確實執行過；RTL 錨點仍全為 0。
+
 凍結協定規定「預估超支則停止、另提修訂」，因此不得把 6.5 倍成本當成
 已核准預算繼續跑完確認階段。pilot 本身仍持續，用於取得模型側資料、
 完成 A3 的 G-EQ，以及量測完整 30 jobs 的實際分佈；確認階段不啟動。

@@ -72,10 +72,11 @@ class StatisticsTests(unittest.TestCase):
                     generation_roles={"latency": {"sparse": {"generation_to_fire":
                         dict(count=10, p99_nearest_rank=3)}}})
         self.assertEqual(a.endpoint(good), 3)
-        for change in (dict(evidence_kind="SCHEDULER_RTL"), dict(drain_cycles=4),
-                       dict(lane="isolated")):
+        for change in (dict(evidence_kind="SCHEDULER_RTL"), dict(lane="isolated"),
+                       dict(job=dict(good["job"], windows=3))):
             with self.assertRaises(ValueError):
                 a.endpoint(dict(good, **change))
+        self.assertEqual(a.endpoint(dict(good, drain_cycles=2)), 3)
 
 
 if __name__ == "__main__":

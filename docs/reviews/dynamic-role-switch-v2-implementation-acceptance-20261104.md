@@ -48,8 +48,10 @@ G1 原 logs 保留在 dynamic-role-switch-v2-exec-20261103/。
 ## 限制與後續
 
 純模型仍為 MODEL_ONLY；RTL 證據限實際執行的輸入與欄位，C7 保持
-SINGLE_SEED / SCHEDULER_RTL。drain 行為維持 NOT_EXERCISED。G1 的舊
-W5M CGOF jobs 不能替新增帳本提供 W5M RTL 覆蓋。
+SINGLE_SEED / SCHEDULER_RTL。RTL 錨點的 drain_cycles 仍全為 0，RTL 側
+沒有 drain 證據；model 側的 pilot 已有 2 個 job（Main ready-bursty、
+Main depth8-bursty mixed）出現 drain_cycles=2，cleanup 路徑實際執行過。
+G1 的舊 W5M CGOF jobs 不能替新增帳本提供 W5M RTL 覆蓋。
 
 ## E5 分析與 seed 稽核
 
