@@ -15,7 +15,7 @@ the GIL serialised the workers, and does not describe one process.
 | --- | --- | --- | --- |
 | 1 | Cost re-freeze | done, `FROZEN_V2_COST_REV2` | none |
 | 2 | Clean A3 re-run | done: `20261104T063359Z_1495`, source stable, 4/4 jobs, G-EQ 4/4, 12,149 s | none |
-| 3 | Confirmation campaign | seed 7401 model running since 10:08Z; A4 and 7402–7420 queue behind its audit | audit 7401, then A4 G-EQ and the rest of the cohort |
+| 3 | Confirmation campaign | seeds 7401–7404 passed model and audit; A4 passed with G-EQ 2/2; 7405 in flight | keep releasing 7406–7420, then aggregate the twenty seeds |
 | 4 | Under/over pairs | not started | six hours of model time at seven processes, no source change |
 | 5 | CGOF gate-level power | not started | needs the FastX SAIF flow and a PrimePower slot |
 | 6 | Latency recovery and N8/N16 | not started | define `latency_recovery` before measuring it |
