@@ -41,12 +41,13 @@ def matrix(window: int, seed: int, profile: str, heavy: int | None = None) -> li
 def one(payload) -> dict:
     entry, directory = payload
     profile = entry["job"].get("profile", "na")
-    name = (f"{profile}-{entry['policy'].replace('(', '_').replace(':', '_').replace(')', '')}"
+    name = (f"seed{entry['job']['seed']}-{profile}-{entry['policy'].replace('(', '_').replace(':', '_').replace(')', '')}"
             f"-{entry['lane']}")
     path = directory / f"{name}.json"
     start = time.monotonic()
     result = model_run(entry["job"])
-    path.write_text(json.dumps(result, indent=2, sort_keys=True), encoding="utf-8")
+    with path.open("x", encoding="utf-8") as stream:
+        json.dump(result, stream, indent=2, sort_keys=True)
     heavy = result.get("heavy") or {}
     return dict(name=name, policy=entry["policy"], lane=entry["lane"],
                 status=result.get("status"), wall_s=time.monotonic() - start,
@@ -78,9 +79,14 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     if args.window not in (256, 5_000_000):
         parser.error("windows are 256 (smoke) or 5,000,000")
+    if len(set(args.seeds)) != len(args.seeds) or len(set(args.profiles)) != len(args.profiles):
+        parser.error("duplicate seeds or profiles are not allowed")
+    if args.workers < 1 or (args.heavy_work is not None and args.heavy_work < 1):
+        parser.error("workers and heavy-work must be positive")
     args.output.mkdir(parents=True, exist_ok=False)
     hashes = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
               for name in diag.source_paths()}
+    hashes["scripts/run_capacity_absorption.py"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     summary, failed = [], []
     for profile in args.profiles:
         for seed in args.seeds:
@@ -98,18 +104,25 @@ def main(argv=None) -> int:
                 else:
                     gap = m["completion_cycle"] - i["completion_cycle"]
                     ratio = m["completion_cycle"] / i["completion_cycle"]
+                conserved = all(r["status"] == "PASS" and r["fired"] is not None
+                                and r["generated"] is not None
+                                and r["fired"] == r["accepted"] == sum(r["generated"])
+                                for r in (m, i))
+                if not conserved or not all(r["completed"] for r in (m, i)):
+                    failed.append(f"seed{seed}-{profile}-{policy}: incomplete or conservation failed")
                 summary.append(dict(profile=profile, seed=seed, policy=policy,
                                     mixed_completion=m["completion_cycle"],
                                     isolated_completion=i["completion_cycle"],
                                     gap_cycles=gap, ratio=ratio,
                                     mixed_sparse_p99=m["sparse_p99"],
                                     isolated_sparse_p99=i["sparse_p99"],
-                                    conservation=all(
-                                        r["fired"] == r["accepted"] == sum(r["generated"] or [])
-                                        for r in (m, i) if r["fired"] is not None)))
+                                    conservation=conserved))
             print(json.dumps({"profile": profile, "seed": seed, "failed": bad,
                               "wall_s": round(time.time() - started, 1)}), flush=True)
-    manifest = dict(schema="cxl-capacity-absorption-v1", seeds=args.seeds,
+    drift = [name for name, digest in hashes.items()
+             if hashlib.sha256((ROOT / name).read_bytes()).hexdigest() != digest]
+    failed.extend(f"source changed: {name}" for name in drift)
+    manifest = dict(schema="cxl-capacity-absorption-v2", seeds=args.seeds,
                     heavy_work={p: (args.heavy_work if args.heavy_work else
                                     HEAVY_AT_W5M[p] * args.window // 5_000_000)
                                 for p in args.profiles},
