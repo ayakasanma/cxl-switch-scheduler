@@ -1,0 +1,43 @@
+{
+  "schema": "cxl-report-revision-acceptance-v1",
+  "status": "V5_BUILT",
+  "date": "2026-11-08",
+  "revision": "v5 adds the FastX gate-level power cohort and the directed long-backlog drain anchor",
+  "build": {
+    "command": "pdflatex -interaction=nonstopmode main-v5.tex",
+    "passes": 2,
+    "exit": "0/0",
+    "pages": 15,
+    "undefined_references": 0,
+    "overfull_hbox": 0,
+    "overfull_vbox": "4.48248pt, disclosed; layout pressure at a column break",
+    "logs": [
+      "docs/final-report/build-v5-pass1.txt",
+      "docs/final-report/build-v5-pass2.txt"
+    ]
+  },
+  "hashes": {
+    "main_v5_tex": "3fdc9880f4f68bd46fe45379674c8afcfeeaebe73841b260d7d87139354c6d91",
+    "body_v5_tex": "326f097a3d7a783c36048e25fdb0b23fe429ced694864e13ec6b1554d948c014",
+    "main_v5_pdf": "560167b4459eb5441b5ff9d6f60afbff537a4142febef17603093a5b99ebdbc3",
+    "figure_svg": "6571074a9269ab565a0056e04528184251e33cf1c65cc1cc38aae0e1350d36c5",
+    "main_v4_pdf": "c8008bd12e677231557d3ee45698960abff8f9581670bdf4d1ac56754ff81f84",
+    "main_v3_pdf": "27c51bb686faf4da0238e70af6a555f4027be0048238423c2a5e3e37f1b487cf"
+  },
+  "preserved": [
+    "main-v3.pdf and main-v4.pdf are byte-identical to their accepted hashes"
+  ],
+  "changes": [
+    "hardware-cost caption: CGOF power reported as measured at one N4 corner",
+    "hardware-cost paragraph: 3.416 mW (1:1) and 3.462 mW (2:1) against 3.466 mW for Main, FCFS 3.356 and RR10 2.559 lower",
+    "applicability: new boundary (iv) that CGOF sits below Main but above FCFS and RR10 in power",
+    "limitations: CGOF power removed from remaining work; directed drain fixture reported (859+64 backlog, 923 cycles, zero outstanding)",
+    "dynamic confirmation subsection tightened to hold the page count at 15"
+  ],
+  "evidence": {
+    "power": "12 captures, seeds 509-511 x A/B, ACCEPTED_AUTHORIZED_SCOPE",
+    "drain": "engineering seed 7301, no window close, PARENT_ACCEPTED_SCHEDULER_RTL_DIRECTED_BACKLOG_DRAIN",
+    "boundaries": "statistics stay MODEL_ONLY; RTL anchors remain A3 (7301) and A4 (7401); C7 stays SINGLE_SEED"
+  },
+  "known_limitation": "the embedded figure PDF is the 2026-10-28 render and still prints 'CGOF power is unmeasured'; no SVG-to-PDF converter is installed, so the caption carries an explicit note and the SVG source is updated for the next regeneration"
+}
