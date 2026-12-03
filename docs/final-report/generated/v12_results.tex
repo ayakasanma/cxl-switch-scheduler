@@ -8,6 +8,11 @@
 \newcommand{\CgrrAreaKau}{336.3}
 \newcommand{\CgrrFfCount}{27,592}
 \newcommand{\CgrrFfOverRrOne}{493}
+\newcommand{\CgrrCritPathNs}{12.35}
+\newcommand{\CgofCritPathNs}{23.75}
+\newcommand{\RrOneCritPathNs}{6.24}
+\newcommand{\FaiCritPathNs}{23.84}
+\newcommand{\CgrrStepTwoAreaCutPct}{22.1}
 \newcommand{\CtrlSlopeRrOne}{7.49}
 \newcommand{\CtrlSlopeRrOneCi}{7.45--7.52}
 \newcommand{\CtrlInterceptRrOne}{8.51}
@@ -35,17 +40,17 @@ CGOF & 1.01 & 1.10 & 3 & 6.09 & 12.35 & 19 & 5.10 \\
 
 \newcommand{\VTwelveHardwareTable}{%
 \begin{tabular}{@{}lrrrrrrr@{}}\toprule
- & \multicolumn{3}{c}{Cell Area (kAU)} & \multicolumn{3}{c}{Setup Slack (ns)} & $N=4$ Power \\
+ & \multicolumn{3}{c}{Cell Area (kAU)} & \multicolumn{3}{c}{Critical Path (ns)} & Slack (ns) \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Policy & $N=4$ & $N=8$ & $N=16$ & $N=4$ & $N=8$ & $N=16$ & (mW) \\
+Policy & $N=4$ & $N=8$ & $N=16$ & $N=4$ & $N=8$ & $N=16$ & $N=16$ \\
 \midrule
-RR-1 & 78.99 & 158.20 & 316.55 & 20.518 & 19.855 & 18.764 & -- \\
-RR-10 & 79.05 & 158.26 & 316.61 & 20.519 & 19.670 & 18.694 & 2.559--2.561 \\
-FCFS & 103.97 & 208.44 & 416.89 & 13.072 & 8.715 & 3.892 & 3.355--3.357 \\
-FAI-10 & 110.09 & 219.34 & 437.62 & 10.496 & 5.714 & 1.158 & 3.465--3.467 \\
-CGOF & 109.79 & 218.86 & 436.77 & 10.399 & 5.675 & 1.249 & -- \\
-CGRR (w/ TS) & 108.74 & 216.44 & 431.82 & 17.471 & 15.167 & 12.649 & -- \\
-CGRR & 84.63 & 168.46 & 336.31 & 17.470 & 15.167 & 12.648 & -- \\
+RR-1 & 78.99 & 158.20 & 316.55 & 4.48 & 5.15 & 6.24 & 18.76 \\
+RR-10 & 79.05 & 158.26 & 316.61 & 4.48 & 5.33 & 6.31 & 18.69 \\
+FCFS & 103.97 & 208.44 & 416.89 & 11.93 & 16.29 & 21.11 & 3.89 \\
+FAI-10 & 110.09 & 219.34 & 437.62 & 14.50 & 19.29 & 23.84 & 1.16 \\
+CGOF & 109.79 & 218.86 & 436.77 & 14.60 & 19.32 & 23.75 & 1.25 \\
+CGRR (w/ TS) & 108.74 & 216.44 & 431.82 & 7.53 & 9.83 & 12.35 & 12.65 \\
+CGRR & 84.63 & 168.46 & 336.31 & 7.53 & 9.83 & 12.35 & 12.65 \\
 \bottomrule
 \end{tabular}}
 

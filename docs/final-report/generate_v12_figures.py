@@ -18,7 +18,7 @@ mpl.use("Agg")
 import matplotlib.patheffects as effects
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
-from matplotlib.patches import FancyBboxPatch
+from matplotlib.patches import FancyBboxPatch, Patch
 from matplotlib.text import Text
 
 import generate_v11_1_figures as evidence
@@ -154,7 +154,6 @@ def collect():
         hardware[policy] = {
             "area": {size: cases[f"{variant}-n{size}"]["area"]["total_cell_um2"] for size in HOSTS},
             "setup": {size: cases[f"{variant}-n{size}"]["timing"]["setup"]["worst_slack_ns"] for size in HOSTS},
-            "power": None,
         }
     audited = read_pinned(
         "artifacts/fastx/v12-unified-switch-results-20261130.json",
@@ -171,7 +170,6 @@ def collect():
         hardware[policy] = {
             "area": {size: row["area_um2"] for size, row in rows.items()},
             "setup": {size: row["setup"]["worst_slack_ns"] for size, row in rows.items()},
-            "power": None,
         }
     primary = read_pinned("docs/ppa/primary-20261021-v2.json",
                           "168e4bd6f44c3e850948ff1f4942d571a46e91a9272c940170c99e988b892a1d")
@@ -182,24 +180,13 @@ def collect():
                          f"FCFS hardware evidence disagrees at N={size}")
         hardware["FCFS"]["area"][size] = row["cell_area"]
         hardware["FCFS"]["setup"][size] = row["setup_slack_ns"]
-    power_path = "artifacts/fastx/track2-e3b-stage2-results-20261128.json"
-    power_json = read_pinned(power_path, baseline.PINS[power_path])
-    references = next(row["references"] for row in power_json["side_by_side"] if row["n_src"] == 4)
-    for policy in ("RR-10", "FAI-10"):
-        power = references[hw_keys[policy]]["v9_table_5"]["four_host_power_mw_range"]
-        hardware[policy]["power"] = tuple(float(bound) for bound in power.split("--"))
-    fcfs_power_source = read_pinned(
-        ".setup-logs/implementation/revision-20261024/trained-power-results-20261026/analysis-output/analysis.json",
-        "8c3fac19a7c59e44da32d059f44f7e4418efe6ea689e3c05a549200f587709df",
-    )
-    fcfs_power = [1000 * float(row["printed_W"]["total"]) for row in fcfs_power_source["cases"]
-                  if row["policy"] == "fcfs"]
-    baseline.require((min(fcfs_power), max(fcfs_power)) == hardware["FCFS"]["power"],
-                     "FCFS power JSON disagrees with the accepted range")
-    hardware["FCFS"]["power"] = (min(fcfs_power), max(fcfs_power))
+    clock = cases["rr1-n4"]["timing"]["clock_period_ns"]
+    for row in hardware.values():
+        row["critical_path"] = {size: clock - row["setup"][size] for size in HOSTS}
     comparison = unified["comparison_by_n"]["n16"]
     relative_rr = comparison["unified_stage2_vs_unified_rr1"]
     area_cut = 100 * (1 - hardware["CGRR"]["area"][16] / hardware["CGOF"]["area"][16])
+    step_two_area_cut = 100 * (1 - hardware["CGRR"]["area"][16] / hardware["CGRR (w/ TS)"]["area"][16])
     slack_gain = hardware["CGRR"]["setup"][16] - hardware["CGOF"]["setup"][16]
     scalars = {
         "CgrrAreaCutPctVsCgof": f"{area_cut:.1f}",
@@ -210,6 +197,11 @@ def collect():
         "CgrrAreaKau": f"{hardware['CGRR']['area'][16] / 1000:.1f}",
         "CgrrFfCount": f"{comparison['unified_stage2']['ff_bits']:,}",
         "CgrrFfOverRrOne": f"{relative_rr['ff_delta']:,}",
+        "CgrrCritPathNs": f"{hardware['CGRR']['critical_path'][16]:.2f}",
+        "CgofCritPathNs": f"{hardware['CGOF']['critical_path'][16]:.2f}",
+        "RrOneCritPathNs": f"{hardware['RR-1']['critical_path'][16]:.2f}",
+        "FaiCritPathNs": f"{hardware['FAI-10']['critical_path'][16]:.2f}",
+        "CgrrStepTwoAreaCutPct": f"{step_two_area_cut:.1f}",
     }
 
     core_keys = dict(zip(CORE, ("RR1", hw_keys["RR-10"], hw_keys["FAI-10"],
@@ -255,9 +247,8 @@ def collect():
     )
     accounting = next(iter(raw["b3_acct_rtl_by_id"].values()))
     burst_load = accounting["sparse_generated"] / (accounting["cycles_executed"] - accounting["drain_cycles"])
-    timing = cases["rr1-n4"]["timing"]
     return (training, independent, sync, hardware, scalars, scaling, controls, closed, sweep,
-            burst_load, fcfs[4]["D"], fcfs[4]["descriptor_bits"], timing["clock_period_ns"])
+            burst_load, fcfs[4]["D"], fcfs[4]["descriptor_bits"], clock)
 
 
 def read_pinned(relative_path, expected):
@@ -346,9 +337,9 @@ def save(fig, name):
 
 def architecture(depth, descriptor_bits):
     fig, rows, foot = page("CXL switch scheduler architecture",
-                           "A shared switch datapath with selectable arbitration", (1.15, 1.18, 1.10), 0.30)
-    for row, title in zip(rows, ("(a) Shared lossless switch datapath",
-                                 "(b) Rate-based priority classifier", "(c) Grant policies"), strict=True):
+                           "A shared switch datapath with selectable arbitration", (1.15, 1.18, 1.40), 0.30)
+    for row, title in zip(rows[:2], ("(a) Shared lossless switch datapath",
+                                    "(b) Rate-based priority classifier"), strict=True):
         ax = fig.add_subplot(row)
         ax.set_axis_off()
         ax.set(xlim=(0, 1), ylim=(0, 1))
@@ -361,29 +352,44 @@ def architecture(depth, descriptor_bits):
                 (.63, .135, "Output Hold", "#F4F6F7"),
                 (.805, .195, "Shared Egress Port", "#EDF5FA"),
             ]
-        elif row == rows[1]:
+        else:
             boxes = [
                 (0, .205, "Per-host window\nfire counters", "#EDF5FA"),
                 (.245, .16, "Eq. (1)\nthresholds", "#F4F6F7"),
                 (.445, .20, "2-window\nhysteresis", "#F4F6F7"),
                 (.685, .315, "High-Priority (HP)  |  2 credits/round\nLow-Priority (LP)  |  1 credit/round", "#EDF5FA"),
             ]
-        else:
-            boxes = [
-                (0, .312, "FAI-10\n10-transfer HP/LP class turns", "#F4F6F7"),
-                (.344, .312, "CGOF\n2:1 per-host credits\nOldest-first among eligible hosts", "#EDF5FA"),
-                (.688, .312, "CGRR\n2:1 per-host credits\nTimestamp-free eligible round-robin", "#FCF1EB"),
-            ]
         for left, width, label, fill in boxes:
             ax.add_patch(FancyBboxPatch((left + 0.003, 0.05), width - 0.006, 0.60,
                                         boxstyle="round,pad=0.003,rounding_size=0.009",
                                         facecolor=fill, edgecolor=EDGE, linewidth=0.85))
             ax.text(left + width / 2, 0.35, label, ha="center", va="center", linespacing=1.45)
-        if row != rows[2]:
-            for (left, width, *_), (right, *_) in zip(boxes, boxes[1:]):
-                ax.annotate("", (right, 0.35), (left + width, 0.35),
-                            arrowprops={"arrowstyle": "-|>", "color": MUTED, "lw": 0.9})
-    foot.text(0, 0.65, "Backpressure prevents drops. RR-1, RR-10, and CGRR omit arrival timestamps.", color=MUTED)
+        for (left, width, *_), (right, *_) in zip(boxes, boxes[1:]):
+            ax.annotate("", (right, 0.35), (left + width, 0.35),
+                        arrowprops={"arrowstyle": "-|>", "color": MUTED, "lw": 0.9})
+
+    timeline = fig.add_subplot(rows[2])
+    timeline.set_axis_off()
+    timeline.set(xlim=(0, 1), ylim=(0, 1))
+    timeline.text(0, 1, "(c) Cycle-by-cycle grants", va="top", fontsize=9, weight="bold")
+    timeline.text(0, 0.80, "$H=3$ Bulk hosts (B0–B2) and one Bursty host (S) with an 8-request burst",
+                  va="top", color=MUTED)
+    for y, label, burst_grants, outcome in (
+        (0.48, "RR-1 (1:1)", ("S",), "1 beat/round → 8 rounds (fragmented)"),
+        (0.17, "CGOF / CGRR (2:1)", ("S", "S"), "2 beats/round → 4 rounds (slope halved)"),
+    ):
+        timeline.text(0, y, label, va="center", weight="bold")
+        grants = ("B0", "B1", "B2", *burst_grants) * 2
+        positions = [0.195 + 0.048 * index for index in range(len(grants))]
+        timeline.scatter(positions, [y] * len(grants), marker="s", s=19**2, linewidths=0,
+                         c=[COLORS["CGOF"][0] if host == "S" else "#DFE5EB" for host in grants])
+        for x, host in zip(positions, grants, strict=True):
+            timeline.text(x, y, host, ha="center", va="center", fontsize=7.5, weight="bold",
+                          color="white" if host == "S" else INK)
+        timeline.text(positions[-1] + 0.045, y, "…", ha="center", va="center", color=MUTED)
+        timeline.text(0.705, y, outcome, va="center", fontsize=7.5)
+    foot.text(0, 0.65, "FAI-10 alternates 10-transfer HP/LP class turns. "
+              "RR-1, RR-10, and CGRR omit arrival timestamps.", color=MUTED)
     save(fig, "fig1-architecture")
 
 
@@ -429,23 +435,21 @@ def single_bulk(independent, sync):
     grid = rows[0].subgridspec(1, 2, wspace=0.12, width_ratios=(1.05, 1))
     left, right = (fig.add_subplot(slot) for slot in grid)
     panel(left, "(a) Independent 8-request bursts", xlabel="Clock cycles",
-          yticks=range(len(SINGLE_BULK)), yticklabels=SINGLE_BULK, ylim=(4.55, -0.55), xlim=(0, 52))
+          yticks=range(len(SINGLE_BULK)), yticklabels=SINGLE_BULK, ylim=(4.55, -0.55), xlim=(0, 51))
     left.spines["left"].set_visible(False)
     left.tick_params(axis="y", length=0)
+    left.grid(False, axis="y")
+    left.grid(True, axis="x", color=GRID, linewidth=0.65)
+    stall_style = {"facecolor": "#E4E8EB", "edgecolor": MUTED, "linewidth": 0.65, "hatch": "///"}
     sizes = sorted(sync)
     handles = []
     for index, policy in enumerate(SINGLE_BULK):
         fill, edge, *_ = COLORS[policy]
         tail, stall = independent[policy]
-        left.hlines(index, stall, tail, color=edge, alpha=0.45, linewidth=0.9)
-        for value, marker, face in ((tail, "o", fill), (stall, "s", "white")):
-            left.plot(value, index, marker=marker, mfc=face, mec=edge, mew=0.95, ms=5, zorder=3)
-            close_pair = abs(tail - stall) < 7
-            offset = (-3 if value < max(tail, stall) else 3) if close_pair else 0
-            align = {-3: "right", 0: "center", 3: "left"}
-            left.annotate(f"{value:.2f}", (value, index), xytext=(offset, 5),
-                          textcoords="offset points", ha=align[offset], va="bottom", zorder=4,
-                          weight="bold" if policy == "CGOF" else "normal")
+        tail_bar = left.barh(index - 0.19, tail, height=0.34, color=fill, edgecolor=edge, linewidth=0.65)
+        stall_bar = left.barh(index + 0.19, stall, height=0.34, **stall_style)
+        for bar in (tail_bar, stall_bar):
+            left.bar_label(bar, fmt="%.2f", padding=3, fontsize=7.5)
         ys = [sync[size][policy] for size in sizes]
         handles.append(series(right, sizes, ys, policy, markers=False, zorder=2))
         for subset, hollow in (((sizes[0], sizes[-1]), False), (sizes[1:-1], True)):
@@ -454,22 +458,25 @@ def single_bulk(independent, sync):
     panel(right, "(b) Synchronized burst stress test", ylabel=P99, xticks=sizes,
           xlabel="Bursty hosts starting in the same cycle ($s$)", ylim=(0, 300))
     policy_key(foot, handles, 0.85, 5)
-    policy_key(foot, [
-        Line2D([], [], marker="o", color=INK, ls="None", ms=4.5, label="Bursty P99 Latency"),
-        Line2D([], [], marker="s", mfc="white", mec=INK, ls="None", ms=4.5, label="Bulk Max Stall"),
-        Line2D([], [], marker="o", color=INK, ls="None", ms=4.5, label="(b) Filled = RTL"),
-        Line2D([], [], marker="o", mfc="white", mec=INK, ls="None", ms=4.5, label="(b) Hollow = model"),
-    ], 0.49, 4)
+    foot.add_artist(foot.get_legend())
+    foot.add_artist(foot.legend(handles=[
+        Patch(facecolor=INK, label="Bursty P99 Latency"),
+        Patch(**stall_style, label="Bulk Max Stall"),
+    ], ncols=2, loc="center left", bbox_to_anchor=(0, 0.49), borderaxespad=0, frameon=False))
+    foot.legend(handles=[
+        Line2D([], [], marker="o", color=INK, ls="None", ms=4.5, label="Filled = RTL"),
+        Line2D([], [], marker="o", mfc="white", mec=INK, ls="None", ms=4.5, label="Hollow = model"),
+    ], ncols=2, loc="center left", bbox_to_anchor=(0.56, 0.49), borderaxespad=0, frameon=False)
     gain = independent["CGOF (1:1)"][0] - independent["CGOF"][0]
     foot.text(0, 0.01, f"At the same oldest-first ordering, 2:1 credits reduce Bursty P99 Latency by {gain:.1f} cycles.",
               weight="bold", va="bottom")
     save(fig, "fig3-n16-single-bulk")
 
 
-def hardware_cost(hardware, clock, depth):
-    fig, rows, foot = page("Pre-layout hardware cost and timing margin",
+def hardware_cost(hardware, clock, depth, scalars):
+    fig, rows, foot = page("Pre-layout hardware cost and critical path",
                            f"SAED32 | {clock:g} ns clock | Unified switch_top | Full {depth}-entry per-host FIFOs",
-                           (2.55,), 1.26)
+                           (2.55,), 1.63)
     grid = rows[0].subgridspec(1, 2, wspace=0.14)
     left, right = (fig.add_subplot(slot) for slot in grid)
     handles = {}
@@ -479,29 +486,37 @@ def hardware_cost(hardware, clock, depth):
         row = hardware[policy]
         handles[policy] = series(left, HOSTS, [row["area"][size] / 1000 for size in HOSTS],
                                  policy, hollow=hollow, size=size)
-        series(right, HOSTS, [row["setup"][size] for size in HOSTS], policy, hollow=hollow, size=size)
+        series(right, HOSTS, [row["critical_path"][size] for size in HOSTS], policy, hollow=hollow, size=size)
     for ax, title, ylabel, upper in ((left, "(a) Cell area", "Cell Area (kAU)", 475),
-                                     (right, "(b) Worst setup slack", "Worst Setup Slack (ns)", 23)):
+                                     (right, "(b) Critical path delay", "Critical Path Delay (ns)", clock + 4)):
         panel(ax, title, xlabel="Host count ($N$)", ylabel=ylabel,
               xticks=HOSTS, xlim=(3, 18), ylim=(0, upper))
+    right.axhline(clock, color="#8A949D", linestyle="--", lw=0.8)
+    right.annotate(f"{clock:g} ns clock target ({1000 / clock:g} MHz)", (3.45, clock),
+                   xytext=(0, 4), textcoords="offset points", va="bottom", color=MUTED, fontsize=7.5)
+    of_delay = hardware["CGOF"]["critical_path"][16]
+    ts_delay = hardware["CGRR (w/ TS)"]["critical_path"][16]
     of_slack = hardware["CGOF"]["setup"][16]
     ts_slack = hardware["CGRR (w/ TS)"]["setup"][16]
     ts_area = hardware["CGRR (w/ TS)"]["area"][16] / 1000
     rr_area = hardware["CGRR"]["area"][16] / 1000
     for ax, step, start, end in (
-        (right, "1", of_slack, ts_slack),
+        (right, "1", of_delay, ts_delay),
         (left, "2", ts_area, rr_area),
     ):
         ax.annotate("", (16.85, end), (16.85, start), arrowprops={"arrowstyle": "->", "color": INK, "lw": 1.1})
         ax.hlines([start, end], 16.30, 16.82, color=MUTED, linewidth=0.65)
         ax.text(17.03, (start + end) / 2, step, weight="bold", va="center")
-    policy_key(foot, [handles[policy] for policy in HARDWARE], 0.83, 7)
-    foot.axhline(0.64, color=EDGE, linewidth=0.8)
-    note(foot, 0.00, 0.53, "1 Replace the age comparator at N=16",
-         f"CGOF → CGRR (w/ TS)\n{of_slack:.2f} → {ts_slack:.2f} ns setup slack "
-         f"(+{ts_slack - of_slack:.2f} ns)")
-    note(foot, 0.52, 0.53, "2 Remove timestamp flip-flops at N=16",
-         f"CGRR (w/ TS) → CGRR\n{ts_area:.2f} → {rr_area:.2f} kAU (−{100 * (1 - rr_area / ts_area):.1f}%)")
+    policy_key(foot, [handles[policy] for policy in HARDWARE], 0.89, 7)
+    foot.axhline(0.74, color=EDGE, linewidth=0.8)
+    note(foot, 0.00, 0.65, "1 Replace age comparator at N=16",
+         f"CGOF → CGRR (w/ TS)\n"
+         f"{of_delay:.2f} → {ts_delay:.2f} ns critical path (−{100 * (1 - ts_delay / of_delay):.0f}%)\n"
+         f"{of_slack:.2f} → {ts_slack:.2f} ns slack")
+    note(foot, 0.52, 0.65, "2 Remove timestamp FFs at N=16",
+         f"CGRR (w/ TS) → CGRR\n"
+         f"{ts_area:.1f} → {rr_area:.1f} kAU (−{scalars['CgrrStepTwoAreaCutPct']}% step)\n"
+         f"−{scalars['CgrrAreaCutPctVsCgof']}% vs. CGOF, +{float(scalars['CgrrAreaOverRrOnePct']):.1f}% full-switch vs. RR-1")
     save(fig, "fig4-hardware-cost")
 
 
@@ -536,6 +551,10 @@ def multi_bulk(scaling, controls):
     for policy in ("RR-1", "CGOF"):
         series(left, BULK_COUNTS, [controls[policy]["fct_by_h"][str(bulk)] for bulk in BULK_COUNTS],
                policy, linestyle=":", hollow=True, zorder=4)
+    left.text(5.10, 7.5, "FAI-10: 10-beat HP turn drains isolated bursts\n"
+              "(higher Bulk stall; collapses on tight closed-loop)", ha="center", va="center",
+              fontsize=7, color=MUTED, linespacing=1.15, in_layout=False,
+              bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.5})
     policy_key(foot, [handles[policy] for policy in CORE], 0.91, 5)
     policy_key(foot, [
         Line2D([], [], marker="o", color=INK, ms=4.2, label="Multi-tenant"),
@@ -724,8 +743,9 @@ def slo_sweep(sweep, burst_load):
         evidence.v10.require(all(passes(sweep[load][policy]) for load in loads if load <= maximum
                                  for policy in ("CGOF", "CGRR")), f"credit-policy {mode} compliance is not continuous on grid")
         criterion = "Mean across seeds" if mode == "mean" else f"≥{seed_floor:.0%} of seeds"
+        lower_bound = "≥" if maximum == loads[-1] else ""
         foot.text(0, 0.35 if mode == "mean" else 0.13,
-                  f"{criterion}: {maximum / rr_limit:.1f}× higher Bulk offered load vs. RR-1 "
+                  f"{criterion}: {lower_bound}{maximum / rr_limit:.1f}× the Bulk offered load of RR-1 "
                   f"({maximum:.2f} vs. {rr_limit:.2f} requests/cycle).", color=MUTED)
     foot.text(0, 0.57, f"CGOF and CGRR meet both SLO criteria through {min(credit_limits.values()):.2f} Bulk offered load",
               weight="bold")
@@ -755,9 +775,9 @@ def make_tex(training, hardware, scalars, scaling):
     hardware_rows = []
     for policy in HARDWARE:
         row = hardware[policy]
-        power = "--" if row["power"] is None else "--".join(f"{bound:.3f}" for bound in row["power"])
         hardware_rows.append(line([policy, *(f"{row['area'][size] / 1000:.2f}" for size in HOSTS),
-                                   *(f"{row['setup'][size]:.3f}" for size in HOSTS), power]))
+                                   *(f"{row['critical_path'][size]:.2f}" for size in HOSTS),
+                                   f"{row['setup'][16]:.2f}"]))
     scaling_rows = []
     for bulk in BULK_COUNTS:
         if scaling_rows:
@@ -779,9 +799,9 @@ def make_tex(training, hardware, scalars, scaling):
             line(["Policy", "Mean", "P99", "Max", "Mean", "P99", "Max", "Bulk Max Stall"]),
         ], trained_rows),
         *table("VTwelveHardwareTable", "lrrrrrrr", [
-            r" & \multicolumn{3}{c}{Cell Area (kAU)} & \multicolumn{3}{c}{Setup Slack (ns)} & $N=4$ Power \\",
+            r" & \multicolumn{3}{c}{Cell Area (kAU)} & \multicolumn{3}{c}{Critical Path (ns)} & Slack (ns) \\",
             r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
-            line(["Policy", *(f"$N={size}$" for size in HOSTS * 2), "(mW)"]),
+            line(["Policy", *(f"$N={size}$" for size in HOSTS * 2), "$N=16$"]),
         ], hardware_rows),
         *table("VTwelveMultiBulkTable", "llrrrrr", [
             r" & & \multicolumn{4}{c}{Clock cycles} & \\",
@@ -801,7 +821,7 @@ def main():
         architecture(depth, descriptor_bits)
         trained_bursts(training)
         single_bulk(independent, sync)
-        hardware_cost(hardware, clock, depth)
+        hardware_cost(hardware, clock, depth, scalars)
         multi_bulk(scaling, controls)
         closed_loop(closed)
         slo_sweep(sweep, burst_load)
