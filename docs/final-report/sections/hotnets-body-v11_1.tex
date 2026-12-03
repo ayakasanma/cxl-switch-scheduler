@@ -1,0 +1,367 @@
+\begin{abstract}
+When multiple compute hosts share a lossless CXL-inspired switch egress port, coarse priority-class turns can stall burst-sensitive hosts behind bandwidth-heavy peers. At the other extreme, single-transfer round robin (RR1) interleaves requests one beat at a time and causes burst fragmentation: both RR1 and our proposed Credit-Gated Oldest-First (CGOF) arbiter scale linearly across tested Heavy host counts under single-Sparse contention, but CGOF halves the idealized burst-completion slope by assigning two grant credits to hosts marked High (typically bursty) and one to hosts marked Low (typically saturated), using oldest-first or timestamp-free eligible round robin. In 16-host RTL simulations, CGOF cuts eight-request burst flow completion time by 47.4\% at eight Heavy hosts, raises closed-loop throughput under contention, and sustains latency targets under heavy background load relative to RR1. Replacing age comparison with rotation recovers timing slack from 1.249\,ns to \StageTwoSlackUnifiedNs\,ns (two-thirds of RR1's margin), while omitting timestamp registers cuts $N=16$ cell area by \StageTwoAreaCutPctVsOf\% versus standalone oldest-first CGOF and produces the identical gate netlist inside the shared switch.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro-v11}
+Compute Express Link (CXL) memory pooling enables multiple servers to share disaggregated remote memory over a switched fabric~\cite{cxl_intro,pond}. Software page-placement engines such as Pond and TPP manage coarse memory tiering, while transport mechanisms such as MemChannel regulate injection over multi-microsecond epochs~\cite{pond,tpp,memchannel}. Yet even when coarse placement and rate control balance long-term demand, hosts collide at cycle timescales when contending for a shared physical egress port~\cite{multihostcxl,cxlccl}. Unlike datacenter transports that rely on packet drops or retransmission~\cite{irn,falcon}, our CXL.mem-inspired switch arbiter enforces a strict local lossless contract~\cite{artifact}: once a fixed-size 105-bit descriptor enters a per-host queue, it cannot be dropped or reordered and must drain in order when downstream link credits permit.
+
+Under this lossless contract, egress scheduling governs two competing performance objectives:
+\begin{enumerate}
+\item \textbf{Sparse P99 (bursty/low-rate tail latency):} the 99th-percentile cycle delay from request generation to output fire for low-rate or bursty applications sensitive to response latency.
+\item \textbf{Heavy Gap (bandwidth-host service spacing):} the longest interval in clock cycles between consecutive grants to a continuously backlogged high-bandwidth host while its queue remains nonempty. Heavy Gap measures \emph{service-spacing regularity} rather than end-to-end request queueing latency.
+\end{enumerate}
+
+The baseline arbiters we evaluate trade off these objectives across host scales ($N\in\{4,8,16\}$) and multi-Heavy workloads. \textbf{Main FAI}---our single-output, ten-transfer class-turn reconstruction of FAI-CXL~\cite{fai,artifact}---groups hosts into High and Low classes and grants ten consecutive Low transfers per Low turn. Any Sparse burst straddling a turn boundary stalls for up to ten cycles; meanwhile, 32-bit FIFO timestamps and $N$-input age comparisons leave a narrow 1.158\,ns pre-layout SAED32 setup slack margin (4.6\% of the relaxed 25\,ns, 40\,MHz synthesis clock). Ten-transfer round robin (\textbf{RR10}) eliminates timestamps but allows a backlogged Heavy host to stall up to 150 transfers behind peers at $N=16$. Conversely, single-transfer round robin (\textbf{RR1}) keeps Heavy gaps tiny, yet we show both analytically and in 16-host RTL that rotating one descriptor per active host fragments multi-request Sparse bursts in proportion to the number of saturated Heavy hosts $H$, inflating eight-request Burst Flow Completion Time (Burst FCT) from 17.94~cycles ($H=1$) to 72.56~cycles ($H=8$) and hurting closed-loop application throughput.
+
+Because oldest-first CGOF~(2:1,~OF) retains a narrow 1.249\,ns pre-layout setup slack at a 25\,ns clock (Section~\ref{sec:hw-v11}), we evaluate \textbf{CGOF} alongside timestamp-free \textbf{Stage~2 CGOF (2:1, RR)}. Our evaluation spans single-Heavy ($H=1$) cohorts---with either long-window training (\emph{trained}) or held classes (\emph{fixed-class})---and 16-host multi-Heavy ($H\ge 2$) RTL experiments:
+\begin{itemize}
+\item \textbf{Asymmetric per-host grant isolation:} Replacing ten-transfer class turns with 2:1 per-host grant budgets shields Sparse bursts without starving Heavy streams, reducing Sparse P99 in four-host trained RTL (12.35~cycles vs.\ 16.65 for RR1) and 16-host finite-Heavy RTL (21.45 vs.\ 28.10).
+\item \textbf{Halved single-Sparse burst-completion slope:} Both RR1 and CGOF~(2:1) scale linearly across tested Heavy host counts~$H\in\{1,2,4,8\}$ in the isolated single-Sparse control. Across 2,100 16-host multi-Heavy RTL runs, CGOF cuts $H=8$ Burst FCT by 47.4\% ($1.90\times$) relative to RR1; in closed-loop apps and SLO sweeps, CGOF~(2:1,~OF) beats RR1 on throughput and holds joint SLOs to our 0.85 sweep cap alongside mapped regimes where Main FAI or RR1 wins.
+\item \textbf{Comparator timing recovery, timestamp area savings, and unified parity:} Replacing $N$-way age comparison with eligible round robin restores pre-layout timing margin to roughly two-thirds of RR1's slack; Stage~1 already achieves this timing recovery while keeping timestamps (Section~\ref{sec:hw-v11}). Omitting arrival-timestamp registers in Stage~2 then cuts $N=16$ cell area by \StageTwoAreaCutPctVsOf\% versus standalone CGOF~(2:1,~OF), synthesizing gate-for-gate identically to standalone Stage~2 on the same \texttt{switch\_top} compilation boundary as unified RR1.
+\end{itemize}
+The remainder of this report defines shared terminology and the classifier (Section~\ref{sec:classifier-v11}), explains the common datapath, grant rules, and burst-fragmentation model (Section~\ref{sec:arch-v11}), details workloads and evidence tiers (Section~\ref{sec:workloads-v11}), presents RTL and physical synthesis results (Section~\ref{sec:results-v11}), provides a practitioner decision guide (Section~\ref{sec:discussion-v11}), and concludes (Section~\ref{sec:conclusion-v11}).
+
+\section{Terminology, Classification, and Related Work}
+\label{sec:classifier-v11}
+
+\begin{table*}[t]
+\centering\small
+\caption{Glossary of core architecture, scheduling, and evaluation terms used throughout this report.}
+\label{tab:glossary-v11}
+\begin{tabular}{@{}lP{.77\textwidth}@{}}
+\toprule
+Term & Definition and distinction \\\midrule
+\textbf{Host} & An independent request-generating source ($0 \dots N-1$) connected to one switch ingress lane. \\
+\textbf{FIFO} & Dedicated 16-entry, strict in-order request queue owned by each host inside the shared switch. \\
+\textbf{Fire} & One successful atomic 105-bit descriptor transfer across the shared egress port (\texttt{o\_out\_valid \&\& i\_out\_ready}). \\
+\textbf{Heavy} & \emph{Offered-load role}: a continuously or heavily loaded host generating saturated or high-duty traffic (distinct from \emph{Low} classifier state). \\
+\textbf{Sparse} & \emph{Offered-load role}: a low-rate or infrequent burst-oriented host sensitive to response latency (distinct from \emph{High} classifier state). \\
+\textbf{High / Low} & \emph{Classifier-assigned priority states} produced by Eq.~\eqref{eq:class-v11}. Ideally Sparse hosts stay High and Heavy hosts move to Low, though closed-loop or short-window runs can diverge from offered roles. \\
+\textbf{Credit (CGOF)} & \emph{Local arbiter grant budget} governing relative egress turns per round (2 for High, 1 for Low). Not CXL protocol link-layer flow-control credits, which are modeled separately via downstream \texttt{i\_out\_ready}. \\
+\textbf{Sparse P99} & 99th-percentile request delay (cycles from producer generation to output fire) pooled over Sparse hosts per run, averaged across seeds; lower is better. \\
+\textbf{Heavy Gap} & Maximum interval (cycles) between consecutive output fires of a queued Heavy host while queued work waits (averaged across seeds in multi-seed runs); measures service spacing, not Heavy request delay. Lower is better. \\
+\textbf{Burst FCT} & Burst Flow Completion Time: elapsed cycles from release of a $B=8$-request Sparse burst until its 8th (final) descriptor fires on the egress port; lower is better. \\
+\textbf{Burst fragmentation} & Interleaving beats of a multi-request Sparse burst with competing Heavy grants, lengthening Burst FCT under round-based arbitration. \\
+\textbf{Weighted Speedup} & System throughput metric $\mathrm{WS}=\sum_{h=0}^{N-1} (R_h / R_h^{\text{alone}})$, summing each host's achieved rate over its uncontended alone rate ($p_{\text{ready}}$ for Heavy; $1/(T_{\text{comp}} + B/p_{\text{ready}})$ batches/cycle for closed-loop Sparse); higher is better. \\
+\textbf{Oldest-First (OF)} & Tie-breaking among eligible nonempty hosts by earliest 32-bit FIFO admission timestamp (low host ID breaks ties). \\
+\textbf{Eligible RR} & Timestamp-free arbitration selecting the first nonempty credited host clockwise from \texttt{rr\_ptr\_q}; advances only on fire. \\
+\textbf{Stage~1} & Standalone \texttt{cgof\_unit\_top} ablation replacing OF age comparison with Eligible RR while keeping unread timestamp FFs (isolates timing recovery). \\
+\textbf{Stage~2} & Timestamp-free \textbf{Stage~2 CGOF (2:1, RR)} (\texttt{L\_TS\_EN=0}, zero timestamp/counter FFs), verified in both unified \texttt{switch\_top} (\texttt{POLICY=4}) and standalone \texttt{cgof\_unit\_top}. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:glossary-v11} summarizes the core concepts used across our evaluation. Maintaining a strict separation between traffic roles (\emph{Heavy} vs.\ \emph{Sparse}), scheduler priority states (\emph{High} vs.\ \emph{Low}), and local grant credits versus downstream CXL flow-control readiness prevents common misinterpretations when contrasting fairness-aware policies against round robin.
+
+\subsection{History Classification and Hysteresis}
+To decouple long-horizon rate feedback from cycle-level grant order, all class-aware designs share the window classifier specified in our frozen project contract~\cite{artifact} (\texttt{specs/\allowbreak CXL\_\allowbreak SPEC.md} v1.0, Sections~3--8), adapted from multi-bank FAI-CXL~\cite{fai}. Over a window of $W$ cycles ($W=5{,}000{,}000$ in production), 23-bit counters record $B[h]$ output fires per host and $S=\sum_{h=0}^{N-1} B[h]$ total fires. At window close (including the closing fire), whenever $S>0$, every host is evaluated in parallel via 32-bit unsigned comparisons:
+\begin{align}
+\mathrm{UP}:&\quad 10 N B[h] < 3 S,\nonumber\\
+\mathrm{DOWN}:&\quad N B[h] > S.\label{eq:class-v11}
+\end{align}
+Observations satisfying neither inequality evaluate to \textsc{Keep}. At $N=16$, $\mathrm{UP}$ triggers below $1.875\%$ of delivered egress fires and $\mathrm{DOWN}$ triggers above $6.25\%$, leaving a hysteresis band $[1.875\%, 6.25\%]$.
+
+Main FAI and CGOF implement our specification's four-state hysteresis machine using previous effective priority in Buffer states~\cite{artifact}. A first \textsc{Down} moves a host from High ($H$) to high-buffer ($B_H$, retaining High priority), and a second consecutive \textsc{Down} commits it to Low ($L$). In reverse, two consecutive \textsc{Up} outcomes step from $L$ via $B_L$ to~$H$ ($B_L$ retains Low priority). Any opposite outcome, \textsc{Keep}, or idle window ($S=0$) cancels the pending step back to the prior stable state. For comparison, the immediate-Buffer policy (\textbf{FAI-ImmBuf}) implements Algorithm~2's target-priority Buffer~\cite{fai,artifact}, switching effective priority immediately upon entering Buffer and keeping it across \textsc{Keep} or idle windows.
+
+\subsection{Related Work}
+Input-queued crossbar switch arbitration~\cite{gupta} inspires our atomic equal-cost descriptor contract. Recent multi-host CXL studies address workload heterogeneity, page tiering, and host-level congestion control~\cite{multihostcxl,cxlccl,pond,tpp,memchannel}, whereas we isolate cycle-level lossless egress arbitration downstream of admission. Like hardware pipeline designs such as RMT, P4, and Falcon~\cite{rmt,p4,falcon}, we separate data-path packet buffering from scheduler policy state when accounting for gate-level silicon area and timing. Compared with classical Deficit Round Robin (DRR)~\cite{drr} and Weighted Fair Queueing (WFQ)~\cite{wfq} packet schedulers---which accumulate byte deficits or virtual finish tags across variable-length packets on fixed service weights---our equal-size 105-bit switch couples dynamic rate-hysteresis classes (High/Low) with simultaneous zero-bubble refill and oldest-first or eligible-RR selection among active queues. Our Heavy-versus-Sparse methodology adapts STFM~\cite{stfm} paired interference metrics and BLISS~\cite{bliss} streak blacklisting, WRR/IWRR queueing theory~\cite{wrr,iwrr} motivates our matched 20/20 burst controls (Section~\ref{sec:e2-controls-v11}), and multiplane AI fabric designs~\cite{spectrum} highlight tracking busy-host service spacing alongside latency tails. Keeping the FAI-CXL classifier invariant across Main and CGOF isolates the grant rule under matched class states~\cite{fai}.
+
+\section{Common Datapath, Grant Rules, and Fragmentation Analysis}
+\label{sec:arch-v11}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{generated/figures/v11_1/arch-3panel-v11_1.pdf}
+\caption{Architecture overview separated into three clean views: \textbf{(a) Shared Switch Datapath:} $N$ hosts write into dedicated 16-entry lossless FIFOs feeding a single arbiter, output hold register, and shared egress port (timestamps are elaboration-gated to zero FFs in Stage~2 CGOF and RR). \textbf{(b) Shared Classifier:} Eq.~\eqref{eq:class-v11} drives four-state hysteresis from 23-bit window fire counts. \textbf{(c) Grant Policies:} Main uses ten-transfer class turns, whereas CGOF assigns 2:1 per-host grant budgets selected either oldest-first (OF) or timestamp-free (Stage~2 Eligible RR).}
+\label{fig:arch-v11}
+\end{figure*}
+
+\subsection{Common Hardware Contract and Five Arbiter Families}
+Every evaluated policy operates on the identical ingress, FIFO, hold, and egress boundary specified in~\cite{artifact} (Figure~\ref{fig:arch-v11}(a)). For $N\in\{4,8,16\}$ hosts, each host owns one 16-entry FIFO holding 105-bit descriptors (32-bit tag, 32-bit address, 1-bit opcode, 8-bit length, 32-bit payload). A full FIFO refuses admission even if its head fires on the same rising clock edge, and newly admitted entries become scheduling-eligible on the following cycle. When downstream readiness drops (\texttt{i\_out\_ready=0}), an output hold stage freezes the offered descriptor, source ID, and arbiter context until the fire completes; only an actual fire dequeues a FIFO entry or consumes turn/credit quota. Synchronous active-low reset initializes all sources to High class, class turns to High, and RR pointers to host~0.
+
+Table~\ref{tab:policies-v11} contrasts the five arbiter families evaluated on this datapath:
+\begin{itemize}
+\item \textbf{FCFS} selects the globally oldest FIFO head across all nonempty queues using a 32-bit modular admission timestamp (low host ID breaks ties).
+\item \textbf{RR1 / RR10} drain up to $Q=1$ or $Q=10$ transfers per nonempty host clockwise before advancing \texttt{rr\_ptr\_q}. If all peers exhaust a full $Q=10$ visit, one queued Heavy host waits up to $10(N-1)$ intervening grants (150 at $N=16$, or 151 fire-to-fire cycles under uninterrupted sink readiness). No timestamps are elaborated.
+\item \textbf{Main FAI / FAI-ImmBuf} alternate ten-transfer High and Low turns (oldest-first inside the active class), yielding early if the active class empties. This represents a single-output reconstruction of multi-bank FAI-CXL~\cite{fai,artifact}.
+\item \textbf{BLISS-inspired} filters out blacklisted sources using oldest-first among non-blacklisted heads, falling back globally when all active hosts are blacklisted.
+\item \textbf{CGOF (OF / Stage~2 RR)} replaces global class turns with per-host local budgets (\texttt{rtl/\allowbreak experimental/\allowbreak cxl\_\allowbreak cgof\_sched.sv})~\cite{artifact}: one credit per host for CGOF (1:1), or two per High host and one per Low host for CGOF (2:1). Whenever at least one nonempty queue holds positive credit, the arbiter chooses among those \emph{eligible} hosts either oldest-first (\texttt{ELIGIBLE\_RR=0}) or via circular eligible round robin (\texttt{ELIGIBLE\_RR=1}). When no nonempty host holds credit, all sources simultaneously load a refill vector from current effective classes on that fire cycle (zero bubble latency), decrementing only the winner's credit. Because credits update strictly on output fires, class transitions take effect at the next refill rather than stalling held grants.
+\end{itemize}
+
+\begin{table}[t]
+\centering\small
+\caption{Arbiter grant rules sharing the identical 16-entry FIFO and hold boundary.}
+\label{tab:policies-v11}
+\begin{tabular}{@{}lP{.61\columnwidth}@{}}
+\toprule
+Policy & Cycle-level grant selection rule \\\midrule
+FCFS & Globally oldest admitted head (32-bit TS) \\
+RR1 / RR10 & Circular scan, 1 or 10 fires/host, skipping empty \\
+Main / ImmBuf & 10-transfer High/Low class turns (OF intra-class) \\
+BLISS-inspired & Oldest non-blacklisted head (global OF fallback) \\
+CGOF (2:1, OF) & Oldest credited head (2 Hi / 1 Lo); bubble-free refill \\
+Stg.~2 CGOF (RR) & Eligible RR among credited heads; 0 timestamp FFs \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Unified \mbox{\texttt{switch\_top}} simulates all five parameterized policies (\texttt{POLICY} $0\text{--}4$, including unified \textbf{Stage~2 CGOF (2:1, RR)} with \texttt{L\_TS\_EN=0}; 13 Verilator regressions), and V11.1 synthesizes RR1 (\texttt{POLICY=1}) and Stage~2 (\texttt{POLICY=4}) on that shared revision across $N\in\{4,8,16\}$, while \mbox{\texttt{cgof\_unit\_top}} remains preserved as the original standalone CGOF implementation baseline~\cite{artifact}. In standalone \mbox{\texttt{cgof\_unit\_top}}, Stage~1 retains unread 32-bit FIFO timestamp banks and arrival counter behind its scheduler boundary (2,080, 4,128, and 8,224 unread FFs at $N=4,8,16$) to isolate comparator bypass, whereas unified \mbox{\texttt{switch\_top}} Stage~2 and standalone Stage~2 use \texttt{L\_TS\_EN = 0} to elaborate zero timestamp or counter flip-flops.
+
+\subsection{Theoretical Motivation: Comparing Linear Burst-Completion Scaling Slopes}
+\label{sec:theory-v11}
+While RR1 excels at giving a saturated Heavy host frequent single-flit service on small systems, equal single-transfer slicing slows multi-request Sparse bursts when $H$ saturated Heavy hosts simultaneously contend for the egress port. Consider one Sparse host (classified High) releasing a $B=8$-request burst alongside $H$ continuously backlogged Heavy hosts (classified Low) under an always-ready port delivering one transfer per cycle. Importantly, \emph{both} RR1 and CGOF scale linearly in $H$: CGOF~(2:1) halves the idealized slope from $8$ to $4$~cycles per additional Heavy host.
+
+\paragraph{Idealized RR1 vs.\ CGOF~(2:1) slopes.}
+Because RR1 grants at most one request per active host per full pointer sweep ($H+1$ transfers/round), each beat of an 8-request burst waits behind all $H$ Heavy peers before its next beat fires, giving idealized slope $B = 8$~cycles per Heavy host:
+\begin{equation}
+T_{\mathrm{RR1}} \approx B(H + 1) = 8(H + 1).\label{eq:trr1}
+\end{equation}
+Under CGOF~(2:1), each refill grants the High Sparse host two credits and each Low Heavy host one credit ($H+2$ transfers/round), so the Sparse host drains two burst beats per Heavy sweep and reduces the idealized slope by 50\% to $B/2 = 4$~cycles per Heavy host:
+\begin{gather}
+T_{\mathrm{CGOF}} \approx \frac{B}{2}(H + 2) = 4(H + 2),\nonumber\\
+\frac{T_{\mathrm{RR1}}}{T_{\mathrm{CGOF}}} \approx \frac{2(H+1)}{H+2} \xrightarrow{H\to\infty} 2.\label{eq:tcgof}
+\end{gather}
+Eqs.~\eqref{eq:trr1}--\eqref{eq:tcgof} give an idealized round-level scaling model ($8$ vs.\ $4$~cycles/Heavy host, $-50\%$) rather than an exact cycle count. Incorporating pipeline FIFO admission serialization and uniform round-phase wait yields the closed-form \texttt{B1\_CTRL} expectations Eqs.~\eqref{eq:b1ctrl-rr1}--\eqref{eq:b1ctrl-cgof} ($7.5H+8.5$ and $3.5H+8.5$), which predict a closed-form slope reduction of $1-3.5/7.5 = 53.3\%$ and match measured RTL slopes ($7.483$ and $3.503$, $-53.2\%$) within $0.02$~cycles/Heavy host (Section~\ref{sec:multiheavy-v11}).
+
+\paragraph{Credit draining and Stage~2 Eligible RR.}
+Seed-101 $H=8$ RTL traces confirm both credit mechanics and multi-burst differences. In \texttt{B1\_CTRL} at $H=8$ (Host~8 Sparse, Hosts~0--7 Heavy), \textbf{RR1} strictly alternates single beats \texttt{[1..7, 8, 0..7, 8, \dots]}, spacing beat~0 to beat~7 across seven 9-cycle rounds, whereas \textbf{CGOF~(2:1,~OF)} and unified \textbf{Stage~2 CGOF~(2:1,~RR)} both issue \texttt{[1..7, 8,8, 0..7, 8,8, \dots]} (two consecutive High beats per round). However, two credits do \emph{not} force consecutive fires when multiple Sparse hosts overlap under Eligible RR: in seed-101 closed-loop RTL ($H=4, T_{\text{comp}}=300$, defined in Section~\ref{sec:workloads-v11}), \textbf{CGOF (2:1, OF)} drains older Sparse bursts consecutively (\texttt{[11,11,15,15,7,7,0..3]}) whereas \textbf{Stage~2 CGOF (2:1, RR)} steps across circular eligible Sparse hosts (\texttt{[7,11,15,0..3,7,11,15]}), illustrating why Stage~2 trails OF under synchronous multi-burst overlap while beating RR1 across all multi-Heavy B2 scenarios.
+
+\section{Workloads, Metrics, and Evidence Tiers}
+\label{sec:workloads-v11}
+
+\begin{table*}[!t]
+\centering\small
+\caption{Summary of evidence tiers used across this study (detailed manifests, script paths, and SHA-256 digests appear in Appendix~\ref{app:repro-v11}).}
+\label{tab:evidence-v11}
+\begin{tabular}{@{}P{.15\textwidth}P{.37\textwidth}P{.29\textwidth}P{.11\textwidth}@{}}
+\toprule
+Evidence Tier & Covered Workloads \& Experiments & Verification Method & Scope \\\midrule
+\texttt{RTL\_SIM} & N4 trained bursts, N16 finite-Heavy E4b (300 runs), V11 Multi-Heavy B1/B2/B3 (2,100 runs, 20 seeds), and V11.1 \texttt{B1\_CTRL}, \texttt{B3\_ACCT}, \& unified \texttt{switch\_top} suites (804 validation runs + 13 regression configs = 817 runs). & Verilator~5.052 + cocotb: 100\% \texttt{BIT\_EXACT} parity across 2,100 V11 + 804 V11.1 validation runs (29 exact traces) and 13/13 unified regressions. & Cycle-exact pins \\
+\texttt{MODEL\_ONLY} & N4 overload/round-size controls, WRR/IWRR/Class~(6:1) ablations, E1a/E1b synchrony intermediates, and V11 \texttt{CGOF (1:1, OF)} 6th-policy sweeps. & Cycle-accurate Python models verified exact on all RTL-overlapping points. & Algorithmic isolation \\
+\texttt{SAED32\_DC\_PT\_FM} & 25 prior standalone/switch builds ($N\in\{4,8,16\}$) + 30 N4 SAIF power runs, plus 6 unified \texttt{switch\_top} RR1 vs.\ Stage~2 builds. & Synopsys DC, PT, Formality W-2024.09, SAED32 RVT (25\,ns, ForQA, full FIFOs). & Pre-layout \\
+\texttt{NOT\_RUN} & Gate-level SAIF power for RR1/Stage~2, 10M-cycle N16 classifier training, and DRAM/CXL.mem endpoint latency models. & Explicitly deferred outside study scope (Appendix~\ref{app:repro-v11}). & Future work \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{generated/figures/v11_1/request-delay-v11_1.pdf}
+\caption{Generation-to-output request delay split at FIFO admission (representative N4 RTL seed~529, CGOF (2:1, OF)). Simultaneous 8-request arrival creates a $(0+\dots+7)/8=3.50$-cycle serialization floor prior to switch admission; total request delay is measured end-to-end.}
+\label{fig:request-delay-v11}
+\end{figure}
+
+\subsection{Measurement Boundaries and Metrics}
+Figure~\ref{fig:request-delay-v11} marks the end-to-end request boundary. Any burst released into a single host's port experiences pre-admission waiting due to serial 1/cycle FIFO admission, plus in-switch waiting from admission until output fire (including any stalled output hold cycles). Unless stated otherwise, Sparse P99 measures 99th-percentile end-to-end request delay, Heavy Gap averages each run's maximum wall interval between consecutive Heavy fires while work remains queued, Burst FCT measures release-to-8th-fire completion latency per burst, and Weighted Speedup follows Table~\ref{tab:glossary-v11}. Table~\ref{tab:evidence-v11} partitions every claim cleanly across four verification tiers, keeping script paths, SHA-256 hashes, and run manifests in Appendix~\ref{app:repro-v11}.
+
+\subsection{Workload Cohorts}
+We preserve every V10 cohort and add three V11 N=16 RTL-validated suites. Milestone labels \texttt{E1--E4} index prior controls: \texttt{E1a/E1b} (drain and synchrony controls), \texttt{E2a--c} (matched-share N4 independent, same-cycle, and 0.90-ready burst controls), \texttt{E3a} (RR1 RTL/synthesis parity), and \texttt{E4a/E4b} (10M-cycle N16 training, marked \texttt{NOT\_RUN}; and N16 finite-Heavy RTL):
+\begin{enumerate}
+\item \textbf{N4 Trained Arrivals \& Bursts:} 16-entry FIFOs, always-ready sink, two 5M-cycle training windows before measuring 100k independent Bernoulli $1/128$ arrivals and 100 blocks of 1,024-cycle independent 8-request bursts (followed by a 1,024-cycle Heavy-only guard and full drain), plus 20 matched N4 near-load finite-Heavy pairs~\cite{artifact}.
+\item \textbf{N4 Fixed-Class Controls:} 20k-cycle overload Bernoulli (\texttt{p1-sparse}, $\rho\approx 1.28$), round-size scaling ($1\times$--$5\times$), \texttt{E2} matched-share 8-request bursts ($1/7,2/7,2/7,2/7$ calibration; \texttt{E2a} confirmed RTL for Stage~2 RR), and four-window role switches (seed~7401).
+\item \textbf{N16 Finite-Heavy E4b \& Synchrony Sweep:} Host~0 in Low ($\rho_H=0.78$), 15 Sparse hosts issuing 8-request or fixed-total (24-req) bursts across 8,192 cycles + drain at $p_{\text{ready}}=0.90$ ($\rho\approx 0.997$, fixed 5M window; 3 arms), plus synchronized sweep $s\in\{1,4,8,15\}$.
+\item \textbf{N16 Benchmark 1---Multi-Heavy Scaling (V11 RTL):} $H\in\{1,2,4,8\}$ saturated Heavy hosts in Low alongside $(16-H)$ Sparse hosts in High releasing one independent 8-request burst per 1,024-cycle block over 8,192 cycles ($p_{\text{ready}}=1.0$, 20 seeds 101--120). Because B1, B2, and B3 run 8,192--20,000 cycles (far below the production $W=5{,}000{,}000$ window), no classifier window closes and hosts retain their preset High/Low classes; B1 passes our post-hoc rate-share check (\texttt{cls\_consistent\_all=true}, Eq.~\eqref{eq:class-v11}) on 100\% of runs.
+\item \textbf{N16 Benchmark 2---Closed-Loop Apps (V11 RTL):} $(16-H)$ Sparse apps repeat emit 8-request burst $\to$ stall until completion $\to$ compute $T_{\text{comp}}$ cycles across five scenarios: $(H,T_{\text{comp}}) = (1,40)$, $(4,60)$, $(8,80)$ (12k~cycles) and $(4,300)$, $(8,300)$ (20k~cycles), alongside $H$ saturated Heavy hosts. Flag \nolinkurl{cls_consistent_all} checks post-hoc whether, across all 20 seeds, every Heavy host satisfies Eq.~\eqref{eq:class-v11}'s \textsc{Down} threshold ($>6.25\%$) and every Sparse host satisfies \textsc{Up} ($<1.875\%$). Because B2 Sparse demand falls inside the $[1.875\%, 6.25\%]$ \textsc{Keep} hysteresis band, already-High Sparse hosts stay High without triggering \textsc{Up} (recording \texttt{cls\_consistent\_all=false}), isolating grant dynamics under held initial classes~\cite{artifact}.
+\item \textbf{N16 Benchmark 3---Joint SLO Goodput (V11 RTL):} $H=4$ Heavy hosts sweeping offered load $\rho_H$ across $[0.20, 0.85]$ (12 points) alongside 12 Sparse hosts issuing 8-request bursts per 1,024 cycles ($p_{\text{ready}}=0.90$, 8,192 cycles + drain, 20 seeds). Under the same post-hoc share check under preset classes, class-aware policies (Main, CGOF, Stage~2) record \texttt{cls\_consistent\_all=true} for $\rho_H\ge 0.40$; at $\rho_H\in\{0.20,0.30\}$, Sparse share exceeds $1.875\%$ inside the \textsc{Keep} band so preset High classes hold. Joint SLO requires Sparse P99 $\le 40$~cycles and Burst FCT P99 $\le 48$~cycles simultaneously under per-seed ($\ge 90\%$) and 20-seed mean criteria.
+\end{enumerate}
+
+\section{Experimental Results}
+\label{sec:results-v11}
+
+\subsection{Four-Host RTL Performance}
+\label{sec:n4-rtl-v11}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{generated/figures/v11_1/trained-bursts-v11_1.pdf}
+\caption{Four-host trained \texttt{RTL\_SIM} under independent eight-request bursts (20 matched seeds 529--548). Circles scale with run frequency; diamonds mark 20-seed means. CGOF (2:1, OF) achieves the lowest Sparse P99 (12.35~cycles), while RR1 achieves the shortest Heavy Gap (3.05~cycles).}
+\label{fig:trained-bursts-v11}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering\small
+\caption{Sparse request delay (cycles, generation to fire) in 20 matched four-host trained \texttt{RTL\_SIM} runs (seeds 529--548).}
+\label{tab:trained-v11}
+\VElevenOneTrainedTable
+\end{table*}
+
+Under independent single Bernoulli arrivals, CGOF (2:1, OF), RR1, and BLISS-inspired each average 1.00--1.03~cycles per Sparse host, while CGOF (2:1, OF) cuts pooled Sparse P99 from 10.00~cycles under Main FAI to 1.10~cycles (Table~\ref{tab:trained-v11}). Under eight-request bursts (Figure~\ref{fig:trained-bursts-v11}), bursts widen separation across policy families: CGOF (2:1, OF) reduces Sparse P99 to \textbf{12.35~cycles} (vs.\ 21.05 for Main, 17.70 for RR10, 16.65 for RR1, and 33.00 for BLISS-inspired\footnote{A matched \texttt{MODEL\_ONLY} BLISS replay (\texttt{clear\_interval=10000}) records 91,420.55 all-blacklisted cycles across 102,400 burst cycles (89.3\%) and falls back to FCFS.}), beating RR10 by 4--8~cycles in all 20 pairs. Whenever a burst straddles High-turn expiry under Main FAI or FAI-ImmBuf (21.35 P99), remaining burst requests stall behind a full ten-transfer Low turn. Meanwhile (Figure~\ref{fig:trained-bursts-v11}(b)), \textbf{RR1} obtains the tightest N4 Heavy Gap at \textbf{3.05~cycles}, compared with 5.10 for CGOF (2:1, OF), 11.00 for Main, and 17.00 for RR10 on trained N4 bursts (vs.\ 16.60 in Table~\ref{tab:e2-v11}'s fixed-class E2a control). Host~0 delivers 97.66\% of burst-phase output transfers across Main, RR10, RR1, and CGOF (2:1, OF).
+
+\subsection{Sustained Contention, Matched-Share Controls, and Ordering}
+\label{sec:e2-controls-v11}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{generated/figures/v11_1/matched-share-v11_1.pdf}
+\caption{N4 fixed-class controls (20 repetitions each): \textbf{(a)} sustained overload (\texttt{MODEL\_ONLY}), \textbf{(b)} matched-share $(1/7,2/7,2/7,2/7)$ 8-request bursts (\texttt{MODEL\_ONLY}; Stage~2 CGOF (2:1, RR) confirmed 20/20 \texttt{BIT\_EXACT} in \texttt{RTL\_SIM}), and \textbf{(c)} proportional credit round-size scaling ($1\times \to 5\times$, showing larger rounds hurt both metrics).}
+\label{fig:matched-share-v11}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering\small
+\caption{N4 E2 matched-share 8-request burst controls (20 seeds/arm; entries report Sparse P99 / Heavy Gap in cycles). The daggered Stage~2 CGOF (2:1, RR) E2a cell is confirmed 20/20 \texttt{BIT\_EXACT} in \texttt{cgof\_unit\_top} \texttt{RTL\_SIM}.}
+\label{tab:e2-v11}
+\VElevenEtwoTable
+\end{table*}
+
+Matched-share controls compare the combined CGOF (2:1, OF) policy against WRR/IWRR under equal long-run allocations (Figure~\ref{fig:matched-share-v11} and Table~\ref{tab:e2-v11}). With identical 21,000-transfer shares $[3000,6000,6000,6000]$, CGOF (2:1, OF) beats matched WRR and IWRR in 20/20 paired seeds across every burst arm (12.35 vs.\ 13.55/13.50 in E2a; 27.00 vs.\ 28.00 in E2b; 15.45 vs.\ 16.75 in E2c), isolating combined active-set credit refill and oldest-first selection (whereas holding oldest-first fixed across 2:1 vs.\ 1:1 weights in N16 E4b and B1 separately isolates credit asymmetry, Sections~\ref{sec:e4b-v11} and~\ref{sec:multiheavy-v11}). Scaling credit round size $1\times \to 2\times \to 5\times$ at fixed 2:1 ratio monotonically worsens both Sparse P99 (3.45 $\to$ 4.35 $\to$ 7.90) and Heavy Gap (9.20 $\to$ 11.00 $\to$ 12.00). Class~(6:1) lends idle High quota to cut Sparse P99 slightly further on independent starts (10.30 vs.\ 12.35) while widening Heavy Gap in 19/20 seeds (7.00 vs.\ 5.10). In N4 E2a RTL, timestamp-free \textbf{Stage~2 CGOF (2:1, RR)} achieves 12.30 Sparse P99 (matching or beating OF in all 20 seeds) at a +0.95-cycle Heavy Gap trade-off (6.05 vs.\ 5.10). On all-High near-load pairs (20 paired N4 RTL seeds; 40 mixed/isolated lane pairs), equal \texttt{[1,1,1,1]} beats \texttt{[2,2,2,2]} (3.00/9.45 vs.\ 4.00/10.85), while dynamic four-window RTL switches on seed~7401 (21.87M cycles each) match model transitions across all four boundaries.
+
+\subsection{Sixteen-Host Finite-Heavy RTL Confirmation and Synchrony}
+\label{sec:e4b-v11}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{generated/figures/v11_1/multihost-v11_1.pdf}
+\caption{Sixteen-host finite-Heavy E4b \texttt{RTL\_SIM} ($H=1$, $\rho\approx 0.997$, $p_{\text{ready}}=0.90$, 300/300 \texttt{BIT\_EXACT}): \textbf{(a)} paired CGOF (2:1, OF) minus RR10 Sparse P99 deltas; \textbf{(b)} burst synchrony sweep $s\in\{1,4,8,15\}$ distinguishing filled \texttt{RTL\_SIM} endpoints from hollow \texttt{MODEL\_ONLY} intermediates.}
+\label{fig:multihost-v11}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering\small
+\caption{N16 E4b finite-Heavy \texttt{RTL\_SIM} (Sparse P99 / Heavy Gap in cycles across 20 seeds, 300/300 \texttt{BIT\_EXACT}).}
+\label{tab:multihost-v11}
+\VElevenMultihostTable
+\end{table*}
+
+Under single-Heavy 16-host finite-Heavy RTL (Table~\ref{tab:multihost-v11} and Figure~\ref{fig:multihost-v11}), CGOF (2:1, OF) delivers the lowest pooled Sparse P99 across all five policies at \textbf{21.45~cycles} on independent 8-request bursts (versus 28.10 for RR1, 29.10 for RR10, 27.55 for CGOF (1:1, OF), and 42.20 for Main FAI) and 4.30~cycles on fixed-total 24-request bursts. Comparing RR1 (28.10) $\to$ CGOF (1:1, OF) (27.55) $\to$ CGOF (2:1, OF) (21.45) attributes 6.10~cycles of the gain to 2:1 asymmetric credit weights relative to the 0.55-cycle RR1-to-CGOF (1:1, OF) step. Meanwhile, RR1 maintains the smallest Heavy Gap at 6.45~cycles (vs.\ 9.75 for CGOF (2:1, OF) and 31.30 for RR10). Under full $s=15$ synchronization (120 concurrent Sparse requests approaching the $8s/0.90=133.3$-cycle isolated batch scale), policies cluster near 140--145~cycles (CGOF (2:1, OF) 140.45, RR10 142.45, RR1 145.05) while Main reaches 274.50~cycles (with 16.30-cycle Heavy Gap); at intermediate synchrony $s=4,8$ (\texttt{MODEL\_ONLY}), RR1 keeps the lowest Heavy Gap (9.55 and 14.15 vs.\ 15.35 and 15.85 for Main).
+
+\subsection{Mapped Hardware Cost and Pre-Layout Margin Recovery}
+\label{sec:hw-v11}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.93\textwidth]{generated/figures/v11_1/hardware-pareto-v11_1.pdf}
+\caption{Pre-layout SAED32 cell area and setup slack scaling at 25\,ns across $N=4,8,16$, separating V11.1 unified \mbox{\texttt{switch\_top}} builds (RR1, unified Stage~2), V10 \mbox{\texttt{switch\_top}} builds (RR10, Main, FCFS), and V10 standalone \mbox{\texttt{cgof\_unit\_top}} baselines (CGOF OF, Stage~1, standalone Stage~2). Elaboration-gating timestamps removes dead FFs in both implementations; unified Stage~2 matches standalone Stage~2 identically (0.00\,kAU delta) and cuts N16 area by \StageTwoAreaCutPctVsOf\% versus CGOF~(2:1,~OF) to +\StageTwoAreaOverRrOneUnifiedPct\% of unified RR1 while restoring slack to \StageTwoSlackUnifiedNs\,ns.}
+\label{fig:hardware-pareto-v11}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering\scriptsize
+\caption{Pre-layout SAED32 cell area, setup slack (25\,ns clock), and N4 SAIF power across \texttt{switch\_top} (V11.1 RR1/Stage~2; V10 RR10/FCFS/Main/ImmBuf) and V10 standalone \texttt{cgof\_unit\_top} baselines (complete FIFO storage; \texttt{NOT\_RUN} marked `--'). Only V11.1 RR1 and unified Stage~2 share the identical working-tree \texttt{switch\_top} revision (\texttt{POLICY=1} and \texttt{POLICY=4}); V10 \texttt{switch\_top} builds predate Stage~2. All 6 V11.1 unified builds pass Formality with 0 unread registers, and 5/6 achieve \texttt{ALL\_CHECKS\_TESTED\_AND\_MET} PrimeTime coverage (\texttt{stage2-n4} has 4 untested constant-disabled tie-high \texttt{SETB} checks and 0 unconstrained endpoints, manually reviewed).}
+\label{tab:hw-v11}
+\VElevenOneHardwareTable
+\end{table*}
+
+Before scaling across multiple Heavy hosts ($H\ge 2$), Table~\ref{tab:hw-v11} and Figure~\ref{fig:hardware-pareto-v11} quantify silicon cost from $N=4$ to $N=16$. Leading on the identical V11.1 unified \texttt{switch\_top} compilation boundary, timestamp-free \textbf{Stage~2 CGOF (2:1, RR)} (\texttt{L\_TS\_EN=0}, \texttt{POLICY=4}) adds +\StageTwoAreaOverRrOneUnifiedPct\% cell area at $N=16$ over unified \textbf{RR1} (\texttt{POLICY=1}: \StageTwoAreaUnifiedKau\ vs.\ 316.55\,kAU; \StageTwoFfUnified\ vs.\ 27,099~FFs, +\StageTwoFfOverRrOneUnified~FFs; 0 unread Formality registers) with \StageTwoSlackUnifiedNs\,ns setup slack vs.\ 18.764\,ns under our 25\,ns constraint (reciprocal critical-path estimates $1/(25-\mathrm{slack})$ of 81.0 vs.\ 160.4\,MHz under pre-layout 25\,ns constraints). Furthermore, unified \texttt{switch\_top} and standalone \texttt{cgof\_unit\_top} Stage~2 synthesize gate-for-gate identical 168,637-line netlists at $N=16$ (differing only in top/instance names, port line wrapping, and file-header dates), with 0.00\,kAU, 0~FF, and 0.000\,ns differences across $N\in\{4,8,16\}$, backed by 4 bit-exact cross-check RTL sims and independent Formality passes against RTL~\cite{artifact}. Across our two \texttt{switch\_top} revisions, V11.1 RR1 and V10 RR10 match within 0.020\% area at $N=16$ (316,550.844 vs.\ 316,614.126\,AU; 27,099 vs.\ 27,102~FFs; 0.069\% worst case at $N=4$) and close at 18.764 and 18.694\,ns setup slack, supporting cross-revision comparison.
+
+Separating oldest-first baselines and the two Stage~2 optimizations isolates timing and area mechanisms. Standalone CGOF~(2:1,~OF) (436.77\,kAU at $N=16$, +37.98\% vs.\ unified RR1; +38.89\% vs.\ RR10 and $-0.268\%$ vs.\ Main at $N=4$) and V10 Main FAI (437.62\,kAU) pay 32-bit arrival timestamps and $N$-way age comparators, stretching pre-layout critical paths to 23.751\,ns (1.249\,ns slack, reciprocal estimate 42.1\,MHz) and 23.842\,ns (1.158\,ns slack, 41.9\,MHz; vs.\ FCFS 3.892\,ns and CGOF~(1:1,~OF) 3.158\,ns). Both the +37.98\% area delta and the 1.249\,ns vs.\ 18.764\,ns slack contrast are cross-wrapper estimates comparing standalone OF to unified RR1 (assuming timestamp logic would not alter OF relative to RR1 inside \texttt{switch\_top}, informed by Stage~2's 0.000\,ns / 0.00\,kAU parity); those $\approx 23.8$\,ns paths indicate post-layout timing closure risk once routing is added. Replacing $N$-way age comparison with eligible round robin (Stage~1) cuts the pre-layout critical path nearly in half to 12.351\,ns (12.649\,ns slack, +11.400\,ns over OF) while retaining dead timestamps (2,080 / 4,128 / 8,224 unused registers; 431.82\,kAU at $N=16$). Elaboration-gating those 8,224 timestamp/counter registers in Stage~2 (net $-8{,}220$~FFs vs.\ OF after 4-FF RR state) then cuts $N=16$ cell area by 22.12\% vs.\ Stage~1 (431.82 $\to$ 336.31\,kAU) and \textbf{\StageTwoAreaCutPctVsOf\%} vs.\ standalone CGOF~(2:1,~OF), while keeping \textbf{\StageTwoSlackUnifiedNs\,ns} slack (12.352\,ns critical path, roughly two-thirds of RR1's 18.764\,ns margin).
+
+\subsection{Multi-Heavy Scaling, Closed-Loop Apps, and SLO Goodput (\texorpdfstring{$N=16$}{N=16} RTL)}
+\label{sec:multiheavy-v11}
+Earlier N4 and N16 studies fixed $H=1$ Heavy host, where RR1 incurs at most one Heavy peer between Sparse grants and trades low Heavy Gap competitively against burst latency. We now evaluate the multi-Heavy regime ($H\in\{1,2,4,8\}$ of 16 hosts) across our \textbf{2,100-run $N=16$ Verilator RTL suite} (100\% result-level \texttt{BIT\_EXACT} parity across 20.76M cycles plus 11/11 event-by-event trace matches, including 420 zero-TS Stage~2 RTL runs).
+
+\subsubsection{Benchmark 1: Multi-Heavy-Host Burst Scaling}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.93\textwidth]{generated/figures/v11_1/multiheavy-scaling-v11_1.pdf}
+\caption{Benchmark~1 and \texttt{B1\_CTRL} multi-Heavy scaling across 20 matched N=16 \texttt{RTL\_SIM} seeds ($H\in\{1,2,4,8\}$): \textbf{(a)} Burst FCT Mean across realistic B1 RTL (solid + filled markers) and fixed-one-Sparse \texttt{B1\_CTRL} RTL (dotted + hollow markers) against dashed idealized linear curves $8(H+1)$ and $4(H+2)$, showing 53.2\% empirical \texttt{B1\_CTRL} slope reduction (matching 53.3\% closed-form theory, $\approx 50\%$ idealized) and $-47.4\%$ at $H=8$ on B1; \textbf{(b)} B1 Pooled Sparse P99 and $H=8$ Heavy Gap.}
+\label{fig:multiheavy-v11}
+\end{figure*}
+
+Figure~\ref{fig:multiheavy-v11} and Appendix Table~\ref{tab:b1-v11} verify Eqs.~\eqref{eq:trr1}--\eqref{eq:tcgof} in RTL:
+\begin{itemize}
+\item \textbf{RR1 Burst FCT grows steeply with $H$:} As competing Heavy hosts double from $H=1 \to 2 \to 4 \to 8$, RR1's 8-request Burst FCT Mean rises almost proportionally to $8(H+1)$: \textbf{17.94 $\to$ 26.08 $\to$ 41.98 $\to$ 72.56~cycles} (Burst FCT P99 reaching 89.30~cycles and Sparse P99 reaching 79.30~cycles at $H=8$).
+\item \textbf{Asymmetric CGOF cuts FCT up to $1.90\times$:} CGOF (2:1, OF) tracks $4(H+2)$ at \textbf{13.30 $\to$ 16.92 $\to$ 24.09 $\to$ 38.16~cycles}, cutting Burst FCT Mean by \textbf{42.6\%} ($1.74\times$) at $H=4$ and \textbf{47.4\%} ($1.90\times$) at $H=8$ versus RR1, while reducing Sparse P99 at $H=8$ from 79.30 to 44.05~cycles. Holding oldest-first ordering fixed in our matched 20-seed \texttt{MODEL\_ONLY} sweep at $H=8$, symmetric \textbf{CGOF (1:1, OF)} records 72.14~cycles FCT Mean (78.45 Sparse P99, 11.40 Heavy Gap) versus 38.16 for 2:1 OF, directly attributing this burst-completion gain to 2:1 credit asymmetry. Timestamp-free \textbf{Stage~2 CGOF (2:1, RR)} closely tracks OF within 0.35~cycles across all $H$ (\textbf{13.48 $\to$ 17.15 $\to$ 24.37 $\to$ 38.50~cycles}; $-46.9\%$, $1.88\times$ at $H=8$) with zero timestamp storage.
+\item \textbf{Heavy Gap cost and where Main FAI wins in B1:} CGOF achieves its Burst FCT gains at modest Heavy Gap increases over RR1 (13.90 OF and 14.50 Stage~2 vs.\ 11.35 RR1 at $H=8$), remaining far below RR10's 97.10-cycle gap. Notably, \textbf{Main FAI} attains lower Burst FCT Mean at $H\ge 4$ (16.38 at $H=4$; 15.01 at $H=8$) and leads all \emph{Sparse-facing} latency metrics at $H=8$ (Burst FCT P99 31.10, Sparse P99 26.30), while CGOF and RR1 maintain shorter Heavy service gaps (13.90/14.50 and 11.35 vs.\ 18.00~cycles for Main). At $H=4$, CGOF~(2:1,~OF) holds lower Burst FCT P99 (34.80 vs.\ 40.95) and Sparse P99 (29.65 vs.\ 32.00) than Main, and under tight closed-loop think times Main stalls behind Low turns.
+\end{itemize}
+
+\paragraph{Fixed-one-Sparse Multi-Heavy Control (\texttt{B1\_CTRL}, 400 RTL runs).}
+\label{sec:b1ctrl-v11_1}
+In realistic multi-tenant Benchmark~1, increasing $H$ simultaneously reduces $(16-H)$ Sparse hosts, co-varying the number of Sparse peers. To isolate the pure $H$-scaling variable assumed by Eqs.~\eqref{eq:trr1}--\eqref{eq:tcgof} across tested $H\in\{1,2,4,8\}$, \texttt{B1\_CTRL} fixes $N=16$, \emph{exactly one} High Sparse host ($B=8$ bursts after a 64-cycle Heavy queue fill), $H\in\{1,2,4,8\}$ saturated Low Heavy hosts, and $(15-H)$ idle ports at $p_{\text{ready}}=1.0$ with fixed initial classes and balanced 20-seed source/pointer rotation. All 400 primary runs plus 4 seed-101 unified-vs.-standalone Stage~2 cross-checks match our independent model \texttt{BIT\_EXACT} across 18/18 traces (15 \texttt{B1\_CTRL} + 3 Stage~2 cross-check grant/credit traces; Table~\ref{tab:b1ctrl-v11_1} and Figure~\ref{fig:multiheavy-v11}(a)):
+\begin{itemize}
+\item \textbf{Halved idealized slope vs.\ RR1 ($7.483 \to 3.503$~cycles/Heavy host, $-53.2\%$ measured):} RR1 Burst FCT Mean grows linearly across tested $H\in\{1,2,4,8\}$ in this single-Sparse configuration ($16.00 \to 23.48 \to 38.45 \to 68.38$~cycles; OLS slope $7.483$, intercept $8.517$), whereas CGOF~(2:1,~OF) and unified Stage~2 CGOF~(2:1,~RR) deliver identical Burst FCT Means of $12.00 \to 15.47 \to 22.45 \to 36.51$~cycles (OLS slope $3.503$, intercept $8.470$; $-53.2\%$ slope ratio vs.\ RR1, Table~\ref{tab:b1ctrl-v11_1}) at $+1.00$ to $+2.40$~cycles Heavy Gap ($10.00$/$11.40$ vs.\ $9.00$ RR1). Notice that the fixed-horizon Burst FCT estimator averages completed bursts only: across the 16,384-cycle horizon, 22 of 400 RTL runs completed 15 rather than 16 released bursts before horizon close, and restricting OLS fits to seeds where all five policies completed all 16 bursts ($20,20,19,16$ seeds across $H=1,2,4,8$) shifts slopes trivially to $7.489$ (RR1) vs.\ $3.504$ (CGOF OF/RR). Note that RR10's 10-transfer fixed visits yield slope $5.239$, and CGOF's slope improvement is specifically \emph{relative to RR1}, not universal across class-turn policies.
+\item \textbf{Why Main FAI stays flat in \texttt{B1\_CTRL} (slope $0.053$) at higher Heavy Gap ($16.00$):} Because \texttt{B1\_CTRL} has only one High Sparse host, once Main FAI enters its ten-transfer High turn it drains the entire 8-request burst contiguously regardless of $H$ ($13.48 \to 13.30 \to 13.46 \to 13.77$~cycles; lowest FCT at $H\ge 2$), explaining why Main also beats CGOF on B1 FCT Mean at $H\ge 4$ when few Sparse hosts share turns. That same coarse class turn pushes \texttt{B1\_CTRL} $H=8$ Heavy Gap to $16.00$~cycles (vs.\ $9.00$ RR1, $10.00$ CGOF OF, $11.40$ Stage~2) and causes Main to stall behind Low turns whenever multiple Sparse hosts return rapidly under short closed-loop $T_{\text{comp}}$.
+\item \textbf{Beat-by-beat \texttt{B1\_CTRL} pipeline derivation:} Although a CGOF round spans $H+2$ slots rather than $H+1$, a burst arriving uniformly at random during the continuous Heavy phase lands among the $H$ Heavy slots (waiting $0,1,\dots,H-1$ slots before its initial turn), yielding the identical expected phase wait $(H-1)/2$ in both RR1 and CGOF under balanced 20-seed pointer/source rotations. Labeling the four components—(i)~initial beat-0 FIFO admission ($+1$~cycle, since beats $1\dots 7$ pipeline behind ongoing Heavy transfers), (ii)~expected phase wait ($(H-1)/2$), (iii)~remaining full inter-round waits, and (iv)~the initial Sparse grant count—derives Eqs.~\eqref{eq:b1ctrl-rr1}--\eqref{eq:b1ctrl-cgof} directly without fitted parameters. In \textbf{RR1}, the initial turn drains beat~0 in $+1$~cycle, leaving 7 single-beat rounds of $(H+1)$~cycles each ($7(H+1)$), totaling $7.5H+8.5$. In \textbf{CGOF~(2:1)}, the initial 2-credit turn drains beat pair $(0,1)$ in $+2$~cycles, leaving 3 remaining $(H+2)$-cycle rounds for pairs $(2,3)$, $(4,5)$, and $(6,7)$ ($3(H+2)$), totaling $3.5H+8.5$:
+\begin{align}
+\mathbb{E}[T_{\mathrm{RR1}}^{\text{ctrl}}] &= \underbrace{1}_{\text{admit}} + \underbrace{\frac{H-1}{2}}_{\text{phase}} + \underbrace{7(H+1)}_{\text{inter-round}} + \underbrace{1}_{\text{beat 0}}\nonumber\\
+&\quad = 7.5 H + 8.5,\label{eq:b1ctrl-rr1}\\
+\mathbb{E}[T_{\mathrm{CGOF}}^{\text{ctrl}}] &= \underbrace{1}_{\text{admit}} + \underbrace{\frac{H-1}{2}}_{\text{phase}} + \underbrace{3(H+2)}_{\text{inter-round}} + \underbrace{2}_{\text{beats 0--1}}\nonumber\\
+&\quad = 3.5 H + 8.5,\label{eq:b1ctrl-cgof}
+\end{align}
+agreeing with measured \texttt{RTL\_SIM} OLS slopes ($7.483$ and $3.503$) within $0.02$~cycles/Heavy host.
+\end{itemize}
+
+\begin{table*}[!t]
+\centering\small
+\caption{Fixed-one-Sparse control (\texttt{B1\_CTRL}, $N=16$, 20 seeds, 400 \texttt{RTL\_SIM} runs): empirical linear Burst FCT slopes match Eqs.~\eqref{eq:b1ctrl-rr1}--\eqref{eq:b1ctrl-cgof}.}
+\label{tab:b1ctrl-v11_1}
+\VElevenOneBCtrlTable
+\end{table*}
+
+\subsubsection{Benchmark 2: Closed-Loop Application Throughput}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{generated/figures/v11_1/closedloop-apps-v11_1.pdf}
+\caption{Benchmark~2 closed-loop barrier-synchronized Sparse applications across all five scenarios (20 N=16 \texttt{RTL\_SIM} seeds; 95\% bootstrap CIs shown directly on bars and zoomed in the upper-left inset of panel~(b); full CIs in Appendix Table~\ref{tab:b2-v11}): \textbf{(a)} completed 8-request batches; \textbf{(b)} Weighted Speedup. CGOF (2:1, OF) beats RR1 across every scenario with non-overlapping 95\% CIs and leads all policies at $H=1, T_{\text{comp}}=40$ and $H=4, T_{\text{comp}}=60$; Main FAI leads at $H=8, T_{\text{comp}}=80$ and $T_{\text{comp}}=300$, while Stage~2 trails RR1 at $H=1, T_{\text{comp}}=40$.}
+\label{fig:closedloop-v11}
+\end{figure*}
+
+Because each Sparse application blocks compute for the full Burst FCT of its 8-request batch, reducing burst fragmentation directly raises application progress under held-class grant dynamics (Figure~\ref{fig:closedloop-v11} and Appendix Table~\ref{tab:b2-v11}):
+\begin{itemize}
+\item \textbf{CGOF (2:1, OF) leads at $H=1, T_{\text{comp}}=40$ and $H=4, T_{\text{comp}}=60$:} At $H=4, T_{\text{comp}}=60$, CGOF (2:1, OF) outperforms all baselines and Stage~2 in both Sparse batches (1,174.1 vs.\ 967.0 RR1, \textbf{+21.4\%}) and Weighted Speedup (6.8684 vs.\ 5.8327 RR1 unrounded, \textbf{+17.8\%}) by shrinking FCT Mean from 88.34 to 62.44~cycles. At $H=8, T_{\text{comp}}=80$, OF completes \textbf{+31.5\%} more Sparse batches than RR1 ($694.55/528.35=+31.46\%$; FCT 57.92 vs.\ 101.02) and raises WS by \textbf{+24.5\%} (5.629 vs.\ 4.521). Across all five held-class scenarios, every OF improvement over RR1 separates with non-overlapping 95\% bootstrap CIs in both batches (+5.2\% at $(1,40)$ and $(4,300)$, +10.5\% at $(8,300)$, +21.4\%, +31.5\%) and Weighted Speedup (+4.3\%, +4.7\%, +9.1\%, +17.8\%, +24.5\%; full CIs in Appendix Table~\ref{tab:b2-v11}).
+\item \textbf{Why Main wins at $T_{\text{comp}}=300$ and $H=8,T_{\text{comp}}=80$, and loses at $(1,40)$ and $(4,60)$:} Under short compute intervals ($T_{\text{comp}}=40$ at $H=1$ or $60$ at $H=4$), 12--15 Sparse applications return frequently while a 10-transfer Main Low turn is active, driving Main Burst FCT to 198.15 and 131.11~cycles and depressing WS to 3.498 and 4.745. Main also leads at $H=8, T_{\text{comp}}=80$ (5.990 vs.\ 5.629~OF WS; 748.5 batches) where only eight Sparse apps compete alongside eight Heavy hosts, and at $T_{\text{comp}}=300$ (16.05--22.17~cycle FCT; top WS 12.168 at $H=4$ and 8.588 at $H=8$) where few bursts overlap.
+\item \textbf{Stage~2 RR vs.\ RR1 at $(1,40)$ and vs.\ OF at $(4,300)$:} Under tight single-Heavy contention ($H=1, T_{\text{comp}}=40$), Stage~2 CGOF~(2:1,~RR) completes 1,238.8~batches (WS 5.127, FCT 105.11), trailing RR1 (1,367.0, 5.553, 91.11) by 9.4\% and RR10 (1,383.0, 5.609, 89.64) because Eligible RR repeatedly yields single beats back to the continuous Heavy host across active Sparse turns without oldest-first burst draining. Across all four multi-Heavy B2 scenarios ($H\in\{4,8\}$), Stage~2 beats RR1 (even at $(H=4,T_{\text{comp}}=300)$, where batch CIs separate cleanly in Table~\ref{tab:b2-v11}) and confirms a 10.55-cycle ordering gap against OF at $(4,300)$ (43.46 for Stage~2 vs.\ 32.91 for OF across 20 RTL seeds, down from 55.21 vs.\ 35.83 in the 6-seed pilot, Appendix~\ref{app:repro-v11}).
+\end{itemize}
+
+\subsubsection{Benchmark 3: Joint SLO-Constrained Offered Load and Goodput}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{generated/figures/v11_1/slo-goodput-v11_1.pdf}
+\caption{Benchmark~3 joint SLO sweep across 12 Heavy loads $\rho_H\in[0.20, 0.85]$ ($H=4$ Heavy + 12 Sparse, $p_{\text{ready}}=0.90$, 20 $N=16$ \texttt{RTL\_SIM} seeds; Appendix Table~\ref{tab:b3-v11}): \textbf{(a)} Sparse P99 vs.\ 40-cycle cap; \textbf{(b)} Burst FCT P99 vs.\ 48-cycle cap (red = SLO violation). Sparse load ($0.09375$) pushes $\rho_{\text{tot}}=\rho_H+0.09375$ past the $0.90$ egress rate at $\rho_H\approx 0.806$ (dotted line); during this finite 8,192-cycle episode, refused offers queue upstream before draining, with equal lossless throughput across policies at each load. At highest tested passing grid points, CGOF~(2:1) and Main FAI reach 0.85 vs.\ RR1's 0.40 on means (2.125$\times$ grid load, 1.83$\times$ Goodput; RR1 first fails at 0.45), while under $\ge 90\%$ ($\ge 18/20$) per-seed compliance both CGOF~(2:1,~OF) and Stage~2 reach 0.85 (19/20 at 0.85; Stage~2 min 18/20 at 0.70) vs.\ RR1's 0.30 (19/20; 2.83$\times$ grid load, 2.28$\times$ Goodput; RR1 first fails at 0.40).}
+\label{fig:slo-v11}
+\end{figure*}
+
+Finally, Benchmark~3 tests how much Heavy background offered load ($\rho_H\in[0.20, 0.85]$) each arbiter absorbs before breaking joint latency SLOs (\texttt{Sparse P99 $\le 40$}, \texttt{Burst FCT P99 $\le 48$}), evaluated under a lossless Goodput definition and two separate compliance criteria (Figure~\ref{fig:slo-v11}, Table~\ref{tab:bacct-v11_1}, and Appendix Table~\ref{tab:b3-v11}). Remember that B3 runs 8,192 active cycles ($<5{,}000{,}000$), so preset High/Low classes stay fixed and post-hoc \texttt{cls\_consistent\_all} holds for $\rho_H\ge 0.40$:
+
+\paragraph{Goodput, finite-episode overload, and \texttt{B3\_ACCT} validation.}
+We define lossless Goodput as total completed (and fired) requests per active-plus-drain cycle (verified bit-exact across 400 boundary RTL runs and 1,200 replays via \nolinkurl{run_v11_n16_benchmarks_model.py}, Appendix~\ref{app:repro-v11}):
+\begin{equation}
+\mathrm{Goodput} = \frac{F_{\text{total}}}{C_{\text{exec}}} = \frac{C_H + C_S}{8{,}192 + C_{\text{drain}}},\label{eq:goodput}
+\end{equation}
+where $F_{\text{total}}=C_H+C_S$ counts completed transfers across all $H=4$ Heavy and 12 Sparse hosts and $C_{\text{exec}}=8{,}192+C_{\text{drain}}$ includes tail draining under $p_{\text{ready}}=0.90$. In our lossless switch (zero drops, 100\% drain across all 1,200 runs), Goodput equals aggregate egress throughput and is identical across all five policies at any fixed offered load (0.3939 at $\rho_H=0.30$; 0.4904 at $0.40$; 0.5439 at $0.45$; 0.8985 at $0.85$; Table~\ref{tab:bacct-v11_1}), so SLO-admissible Goodput is simply Goodput evaluated at each policy's highest passing load. Because 12 Sparse hosts contribute $0.09375$ mean load, aggregate load $\rho_{\text{tot}}=\rho_H+0.09375$ crosses the $0.90$ egress rate above $\rho_H\approx 0.806$. At $\rho_H=0.85$ ($\rho_{\text{tot}}=0.94375>0.90$), the peak of 523 outstanding requests exceeds the switch's entire 256-entry FIFO capacity ($16\times 16$), so at least 267 descriptors queued upstream in uncapped per-host stimulus driver queues while ingress refused offers (\texttt{!in\_ready}, 21,591.2--22,312.4 active-plus-drain host-cycles, of which 20,628.5--21,342.8 occur during the 8,192-cycle active window alone) across this finite 8,192-cycle overload episode, before draining cleanly over mean 431.55 cycles ($C_{\text{exec}}=8{,}623.55$, retiring finite-seed draws of $6{,}979.8$ Heavy [$>6{,}963.2$ expectation] + $768.0$ Sparse requests, Goodput $0.8985$). B3 therefore demonstrates Sparse SLO protection across a finite overload episode; sustained infinite-horizon overload above $0.90$ would grow upstream queues unboundedly without host rate pacing.
+
+\paragraph{Two separate SLO compliance criteria.}
+We separate \textbf{(i) 20-seed mean compliance} (20-seed mean Sparse P99 $\le 40$ and FCT P99 $\le 48$) from \textbf{(ii) $\ge 90\%$ per-seed compliance} (at least 18/20 seeds pass both SLO thresholds):
+\begin{itemize}
+\item \textbf{RR1 limits (0.40 mean, 0.30 per-seed):} Under 20-seed means, RR1 passes up to $\rho_H=0.40$ (35.30 / 45.60~cycles, 0.4904 Goodput) and fails Burst FCT P99 at $\rho_H=0.45$ (48.10~cycles, 0.5439 Goodput, 11/20 = 55\% seed pass; 0/20 = 0\% at $\rho_H \ge 0.65$). Under $\ge 90\%$ per-seed compliance, RR1 passes up to $\rho_H=0.30$ (19/20 = 95\% at $0.20$ and $0.30$; 0.3939 Goodput) and drops to 13/20 (65\%) at $\rho_H=0.40$.
+\item \textbf{RR10 and Main FAI:} RR10 sustains 20-seed mean compliance to $\rho_H=0.60$ (32.75 / 39.40, 17/20 = 85\% seed pass, 0.6923 Goodput) and $\ge 90\%$ per-seed compliance through $\rho_H=0.45$ (19/20 = 95\%, 0.5439 Goodput). Main FAI passes the post-hoc share check across $\rho_H\ge 0.40$ and satisfies 20-seed mean compliance through our 0.85 cap (37.00 / 46.60), yet random turn-straddling cuts its per-seed pass rate to 10/20--14/20 (\textbf{50\%--70\%}) on $[0.70, 0.85]$ (passing $\ge 90\%$ only up to $\rho_H=0.30$ at 19/20 = 95\%).
+\item \textbf{CGOF (2:1, OF) and Stage~2 RR reach the 0.85 sweep cap:} Both CGOF~(2:1,~OF) (34.65 / 40.95 at 0.85; 20/20 = 100\% seed pass at $0.20$--$0.30$ and 19/20 = 95\% across $[0.40, 0.85]$) and Stage~2 CGOF~(2:1,~RR) (34.95 / 42.95 at 0.85; 18/20 = 90\% at $0.70$ and 19/20 = 95\% at all 11 other loads in $[0.20, 0.85]$) pass \emph{both} criteria through the 0.85 sweep cap (0.8985 SLO-admissible Goodput), showing that credit-weighted arbitration with upstream queueing of refused offers protects Sparse bursts across this finite $\rho_{\text{tot}}>0.90$ overload episode. At our highest tested passing grid points, CGOF reaches \textbf{2.125$\times$} Heavy offered load ($0.85/0.40$; \textbf{1.83$\times$} Goodput, shared with Main FAI on means without Main's per-seed misses) under 20-seed means and \textbf{2.83$\times$} ($0.85/0.30$; \textbf{2.28$\times$} Goodput) under $\ge 90\%$ per-seed compliance, whereas RR1 first fails at tested grid loads $0.45$ (mean) and $0.40$ (per-seed).
+\end{itemize}
+
+\begin{table*}[t]
+\centering\scriptsize
+\captionsetup{justification=raggedright,singlelinecheck=false}
+\setlength{\tabcolsep}{3.8pt}
+\caption{Benchmark 3 boundary traffic accounting (\texttt{B3\_ACCT}, 400 instrumented \texttt{RTL\_SIM} runs verifying bit-exact traffic/queue parity; 100\% drain across 1,200 runs). Here \texttt{Drain} = mean tail drain cycles beyond the 8,192-cycle active window, \texttt{HvDel} = Heavy delivered throughput ($C_H/C_{\text{exec}}$), \texttt{HvBP} = cumulative active-plus-drain host-cycles of Heavy ingress offer refusal (\texttt{!in\_ready}, FIFO full; at $\rho_H=0.85$, 20,628.5--21,342.8 occur inside the 8,192-cycle window; zero drops, upstream waiting), and \texttt{Pk(F/O)} = peak per-port FIFO / total outstanding requests (16 ports).}
+\label{tab:bacct-v11_1}
+\VElevenOneBAcctTable
+\end{table*}
+
+\section{Discussion and Policy Selection}
+\label{sec:discussion-v11}
+
+\begin{table*}[!t]
+\centering\small
+\caption{Practitioner policy-selection matrix backed by N4/N16 RTL and SAED32 physical evidence.}
+\label{tab:decision-v11}
+\begin{tabular}{@{}P{.27\textwidth}P{.21\textwidth}P{.46\textwidth}@{}}
+\toprule
+Workload / System Objective & Recommended Policy & Verified Evidence and Trade-off \\\midrule
+Minimal silicon area ($N=4\text{--}16$) \& frequent Heavy beats (single Heavy) & \textbf{RR1} & Smallest N16 area (316.55\,kAU) and highest slack (18.764\,ns); shortest Heavy Gap on N4 bursts (3.05) and N16 E4b (6.45). Suffers burst fragmentation as $H$ grows (72.56 FCT at $H=8$; 0.30 $\ge 90\%$-seed / 0.40 mean SLO limit). \\
+Latency-critical independent bursts tolerating narrow N16 margins & \textbf{CGOF (2:1, OF)} & Lowest Sparse P99 at N4 (12.35) and N16 E4b (21.45), best closed-loop WS in $H=4,T=60$ (6.868) and $H=1,T=40$ (5.790), 95\%--100\% per-seed SLO compliance to 0.85 sweep cap. Timestamp-based burst scheduling pays +37.98\% N16 area vs.\ unified RR1 and leaves a narrow 1.249\,ns N16 setup margin. \\
+Multi-Heavy burst latency + stronger N16 timing margin and lower area ($N=16$) & \textbf{Stage~2 CGOF (2:1, RR)} & Timestamp-free alternative matching CGOF~(2:1,~OF) within 0.35~cycles in B1 multi-Heavy FCT (38.50 vs.\ 38.16, $1.88\times$ vs.\ RR1) and exact on \texttt{B1\_CTRL} (36.51 at $H=8$), holding $\ge 90\%$ per-seed SLO compliance to 0.85 (95\% at 0.85; 90\% at 0.70), at +\StageTwoAreaOverRrOneUnifiedPct\% unified N16 area vs.\ RR1 and \StageTwoSlackUnifiedNs\,ns slack (0 timestamp FFs). Trails RR1 at $H=1,T=40$ (1,238.8 vs.\ 1,367.0 batches) and OF on overlapping $H=4,T=300$ bursts (43.46 vs.\ 32.91). \\
+All hosts symmetric in effective class & \textbf{CGOF (1:1, OF)} & Outperforms 2:1 on all-High near-load control (3.00 / 9.45 vs.\ 4.00 / 10.85); under unequal demand, trails 2:1 by 6.10~cycles at N16 E4b. \\
+Long-think-time closed-loop bursts ($T_{\text{comp}}=300$) or fewer Sparse hosts ($H=8,T=80$) & \textbf{Main FAI} & Highest Weighted Speedup at $T_{\text{comp}}=300$ (12.168 at $H=4$, 8.588 at $H=8$) and $H=8, T=80$ (5.990); leads all B1 \emph{Sparse-facing} latency metrics at $H=8$ (15.01 FCT Mean) and leads \texttt{B1\_CTRL} FCT at $H\ge 2$, while CGOF and RR1 keep shorter Heavy gaps. Degrades under tight $T_{\text{comp}}$ (198.15 at $H=1,T=40$), 1.158\,ns N16 margin, and 50\%--70\% B3 seed compliance at high load. \\
+Synchronized bursts where minimal Heavy lag overrides Sparse latency & \textbf{Main FAI ($s=15$) or RR1 ($s=4,8$)} & Main caps $s=15$ Heavy Gap at 16.30~cycles (vs.\ 21.90 RR1, 39.50 CGOF) at 274.50 Sparse P99; RR1 wins Heavy Gap at modeled $s=4,8$. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:decision-v11} synthesizes when each scheduler wins: CGOF helps under multi-Heavy contention while Stage~2 cuts hardware cost; conversely, on single-Heavy workloads (N4 and N16 E4b) RR1 maintains smaller Heavy Gaps and beats Stage~2 in closed-loop $H=1,T_{\text{comp}}=40$, while Main FAI leads all \emph{Sparse-facing} latency metrics at $H=8$ in B1 (with CGOF and RR1 keeping shorter Heavy service gaps) and leads long-think-time closed-loop throughput. Future work left outside this study includes gate-level SAIF power for RR1 and Stage~2 alongside 10M-cycle N16 classifier training and coupled CXL/DRAM endpoint timing models~\cite{cxldmsim} (Table~\ref{tab:evidence-v11}).
+
+\section{Conclusion}
+\label{sec:conclusion-v11}
+Across four complementary dimensions, this study clarifies both when asymmetric credit scheduling helps and how to realize it efficiently in hardware:
+\begin{enumerate}
+\item \textbf{Burst latency isolation:} Per-host 2:1 credits avoid coarse turn-straddling stalls and single-transfer round-robin fragmentation, cutting Sparse P99 to 12.35~cycles (N4 RTL) and 21.45~cycles (N16 E4b RTL).
+\item \textbf{Reduced single-Sparse $H$-scaling slope \& SLO headroom:} Both RR1 and CGOF~(2:1) scale linearly across tested $H\in\{1,2,4,8\}$ under single-Sparse contention, where asymmetric credits reduce the \texttt{B1\_CTRL} completion slope by 53.2\% (7.483 vs.\ 3.503~cycles/Heavy host, matching 53.3\% closed-form theory) and cut $H=8$ B1 Burst FCT by 47.4\% ($1.90\times$). In held-class closed-loop tests, CGOF~(2:1,~OF) raises batches over RR1 by +21.4\% at $H=4,T=60$ and +31.5\% at $H=8,T=80$ (where Main FAI leads), and holds joint SLOs to our 0.85 sweep cap (vs.\ RR1 passing grid limits of 0.40 mean and 0.30 $\ge 90\%$-seed).
+\item \textbf{Workload-dependent boundaries:} No single policy dominates universally---RR1 wins Heavy spacing on single-Heavy workloads (and beats Stage~2 at $H=1,T=40$), Main FAI leads all \emph{Sparse-facing} latency metrics at $H=8$ in B1 (while CGOF and RR1 keep shorter Heavy service gaps) plus $T_{\text{comp}}=300$ and $H=8,T=80$ held-class throughput, and Stage~2 Eligible RR concedes latency when multiple long-compute bursts overlap.
+\item \textbf{Comparator timing recovery, timestamp area savings, \& unified verification:} Replacing $N$-way age comparison with eligible round robin restores pre-layout setup slack by +\StageTwoSlackRecoveryUnifiedNs\,ns to \StageTwoSlackUnifiedNs\,ns (already 12.649\,ns in Stage~1), while removing arrival-timestamp registers in Stage~2 cuts $N=16$ cell area by \StageTwoAreaCutPctVsOf\% versus standalone CGOF~(2:1,~OF); unified \texttt{switch\_top} integration synthesizes the gate-for-gate identical Stage~2 netlist on the same compilation boundary as unified RR1 (+\StageTwoAreaOverRrOneUnifiedPct\% area, 6.116\,ns below RR1's 18.764\,ns slack) while passing Formality and cocotb bit-exact.
+\end{enumerate}

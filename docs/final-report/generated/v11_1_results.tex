@@ -1,0 +1,252 @@
+% Generated from pinned v10, v11, and v11.1 evidence by generate_v11_1_figures.py. Do not edit.
+\newcommand{\VElevenEtwoTable}{%
+\begin{tabular}{@{}lccc@{}}\toprule
+Policy & Indep.\ P99 / Gap & Sync.\ P99 / Gap & Ready 0.90 P99 / Gap \\\midrule
+Main (10:10) & 21.00 / 11.00 & 51.80 / 11.00 & 23.45 / 14.30 \\
+RR10 & 17.85 / 16.60 & 31.80 / 25.30 & 20.70 / 19.40 \\
+RR1 & 16.65 / 3.05 & 31.00 / 4.00 & 20.30 / 6.15 \\
+WRR (1,2,2,2) & 13.55 / 5.00 & 28.00 / 7.00 & 16.75 / 7.55 \\
+IWRR (1,2,2,2) & 13.50 / 5.00 & 28.00 / 7.00 & 16.75 / 7.55 \\
+CGOF (2:1, OF) & 12.35 / 5.10 & 27.00 / 7.00 & 15.45 / 7.60 \\
+CGOF (2:1, RR) & 12.30 / 6.05$^\dagger$ & 27.00 / 7.00 & -- \\
+Class (6:1) & 10.30 / 7.00 & 27.00 / 7.00 & 13.15 / 11.60 \\
+\bottomrule\end{tabular}}
+
+\newcommand{\VElevenMultihostTable}{%
+\begin{tabular}{@{}lccccc@{}}\toprule
+Arrival pattern per 1{,}024-cycle block & Main & RR10 & RR1 & CGOF (1:1, OF) & CGOF (2:1, OF) \\\midrule
+Eight per Sparse host, independent starts & 42.20 / 15.10 & 29.10 / 31.30 & 28.10 / 6.45 & 27.55 / 6.70 & 21.45 / 9.75 \\
+Eight per Sparse host, same-cycle start & 274.50 / 16.30 & 142.45 / 140.15 & 145.05 / 21.90 & 145.00 / 31.95 & 140.45 / 39.50 \\
+24 total Sparse requests, independent starts & 13.55 / 7.00 & 14.45 / 6.75 & 5.75 / 4.85 & 5.60 / 4.95 & 4.30 / 6.20 \\
+\bottomrule\end{tabular}}
+
+\newcommand{\VElevenHardwareTable}{%
+\begin{tabular}{@{}lrrrccc r@{}}\toprule
+ & \multicolumn{3}{c}{Cell area (AU)} & \multicolumn{3}{c}{Worst setup slack (ns)} & N4 power \\
+Policy & N4 & N8 & N16 & N4 & N8 & N16 & (mW) \\\midrule
+RR1 (E3a) & 78,993.040 & 158,196.256 & 316,550.844 & 20.518 & 19.855 & 18.764 & -- \\
+RR10 & 79,047.172 & 158,260.809 & 316,614.126 & 20.519 & 19.670 & 18.694 & 2.559--2.561 \\
+FCFS & 103,970.058 & 208,437.731 & 416,886.135 & 13.072 & 8.715 & 3.892 & 3.355--3.357 \\
+Main & 110,089.846 & 219,344.575 & 437,622.507 & 10.496 & 5.714 & 1.158 & 3.465--3.467 \\
+FAI-ImmBuf & 110,058.332 & -- & -- & 10.547 & -- & -- & -- \\
+CGOF (1:1, OF) & 106,163.067 & 212,027.006 & 423,513.448 & 12.683 & 8.136 & 3.158 & 3.415--3.417 \\
+CGOF (2:1, OF) & 109,794.785 & 218,863.734 & 436,771.124 & 10.399 & 5.675 & 1.249 & 3.461--3.463 \\
+CGOF (2:1, RR) Stg. 1 & 108,744.408 & 216,436.151 & 431,816.841 & 17.471 & 15.167 & 12.649 & -- \\
+CGOF (2:1, RR) Stg. 2 & 84,627.666 & 168,456.812 & 336,313.336 & 17.470 & 15.167 & 12.648 & -- \\
+\bottomrule\end{tabular}}
+
+% V11.1 Harmonized Trained Table (CGOF (2:1, OF) label parity with Fig. 3 & body)
+\newcommand{\VElevenOneTrainedTable}{%
+\begin{tabular}{@{}lrrrrr@{\qquad}rrrrr@{}}\toprule
+& \multicolumn{5}{c}{Independent arrivals} & \multicolumn{5}{c}{Eight-request bursts} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+& \multicolumn{3}{c}{Mean by host} & \multicolumn{2}{c}{Pooled tail} & \multicolumn{3}{c}{Mean by host} & \multicolumn{2}{c}{Pooled tail} \\
+Policy & Host 1 & Host 2 & Host 3 & P99 & Max & Host 1 & Host 2 & Host 3 & P99 & Max \\\midrule
+FCFS & 16.38 & 16.40 & 16.40 & 18.10 & 21 & 23.29 & 23.34 & 23.29 & 33.45 & 43 \\
+RR1 & 1.03 & 1.03 & 1.03 & 2.00 & 4 & 8.13 & 8.13 & 8.13 & 16.65 & 26 \\
+RR10 & 5.56 & 5.58 & 5.61 & 11.00 & 12 & 9.16 & 9.20 & 9.11 & 17.70 & 27 \\
+Main & 5.55 & 5.50 & 5.52 & 10.00 & 11 & 9.20 & 9.32 & 9.20 & 21.05 & 34 \\
+FAI-ImmBuf & 5.52 & 5.49 & 5.57 & 10.00 & 12 & 9.29 & 9.31 & 9.39 & 21.35 & 35 \\
+BLISS-inspired & 1.00 & 1.01 & 1.02 & 1.15 & 6 & 21.70 & 21.73 & 21.66 & 33.00 & 41 \\
+CGOF (2:1, OF) & 1.00 & 1.01 & 1.02 & 1.10 & 3 & 6.09 & 6.10 & 6.09 & 12.35 & 19 \\
+\bottomrule\end{tabular}}
+
+% V11.1 Scalar FastX Unified Macros
+\newcommand{\StageTwoAreaCutPctVsOf}{23.00}
+\newcommand{\StageTwoSlackUnifiedNs}{12.648}
+\newcommand{\StageTwoSlackRecoveryUnifiedNs}{11.399}
+\newcommand{\StageTwoAreaOverRrOneUnifiedPct}{6.24}
+\newcommand{\StageTwoAreaUnifiedKau}{336.31}
+\newcommand{\StageTwoFfUnified}{27,592}
+\newcommand{\StageTwoFfOverRrOneUnified}{493}
+\newcommand{\StageTwoUnifiedVsStandaloneAreaDiffKau}{0.00}
+
+% V11.1 Updated Table 7: Unified switch_top vs Standalone cgof_unit_top
+\newcommand{\VElevenOneHardwareTable}{%
+\begin{tabular}{@{}l rrr rrr r@{}}\toprule
+ & \multicolumn{3}{c}{Cell Area (k\,AU)} & \multicolumn{3}{c}{Setup Slack (ns)} & N4 Power \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Policy & $N=4$ & $N=8$ & $N=16$ & $N=4$ & $N=8$ & $N=16$ & (mW) \\\midrule
+\multicolumn{8}{@{}l}{\textbf{\texttt{switch\_top} family (V11.1 RR1/Stage~2 same-revision; V10 RR10/FCFS/Main/ImmBuf prior revision)}} \\
+RR1 (unified, v11.1) & 78.99 & 158.20 & 316.55 & 20.518 & 19.855 & 18.764 & -- \\
+RR10 (v10) & 79.05 & 158.26 & 316.61 & 20.519 & 19.670 & 18.694 & 2.56 \\
+FCFS (v10) & 103.97 & 208.44 & 416.89 & 13.072 & 8.715 & 3.892 & 3.35--3.36 \\
+Main FAI (v10) & 110.09 & 219.34 & 437.62 & 10.496 & 5.714 & 1.158 & 3.46--3.47 \\
+FAI-ImmBuf (v10, N4 opt.) & 110.06 & -- & -- & 10.547 & -- & -- & -- \\
+\textbf{Stage~2 CGOF (2:1, RR) [unified, v11.1]} & 84.63 & 168.46 & 336.31 & 17.470 & 15.167 & 12.648 & -- \\
+\midrule
+\multicolumn{8}{@{}l}{\textbf{Standalone \texttt{cgof\_unit\_top} original baselines (v10, preserved unmodified)}} \\
+CGOF (1:1, OF) & 106.16 & 212.03 & 423.51 & 12.683 & 8.136 & 3.158 & 3.42 \\
+CGOF (2:1, OF) & 109.79 & 218.86 & 436.77 & 10.399 & 5.675 & 1.249 & 3.46 \\
+Stage~1 CGOF (2:1, RR) & 108.74 & 216.44 & 431.82 & 17.471 & 15.167 & 12.649 & -- \\
+Stage~2 CGOF (2:1, RR) [standalone] & 84.63 & 168.46 & 336.31 & 17.470 & 15.167 & 12.648 & -- \\
+\bottomrule\end{tabular}}
+
+% V11.1 B1_CTRL & B3_ACCT Validation Tables
+\newcommand{\VElevenOneBCtrlTable}{%
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccc@{}}\toprule
+Active $H$ & Policy & FCT Mean & FCT P99 & Sp.\ P99 & Hv.\ Gap & vs.\ RR1 \\\midrule
+$H=1$ & Main FAI & 13.48 & 17.75 & 16.45 & 9.00 & -15.7\% \\
+ & RR10 & 13.48 & 17.75 & 16.45 & 9.00 & -15.7\% \\
+ & RR1 & 16.00 & 16.00 & 15.00 & 2.00 & -- \\
+ & CGOF (2:1, OF) & 12.00 & 12.00 & 11.00 & 3.00 & -25.0\% \\
+ & Stg. 2 CGOF (2:1, RR) & 12.00 & 12.00 & 11.00 & 3.00 & -25.0\% \\
+\midrule
+$H=2$ & Main FAI & 13.30 & 17.75 & 16.35 & 10.00 & -43.3\% \\
+ & RR10 & 17.90 & 27.60 & 26.05 & 19.00 & -23.8\% \\
+ & RR1 & 23.48 & 24.00 & 23.00 & 3.00 & -- \\
+ & CGOF (2:1, OF) & 15.47 & 16.00 & 15.00 & 4.00 & -34.1\% \\
+ & Stg. 2 CGOF (2:1, RR) & 15.47 & 16.00 & 15.00 & 4.05 & -34.1\% \\
+\midrule
+$H=4$ & Main FAI & 13.46 & 17.80 & 16.55 & 12.00 & -65.0\% \\
+ & RR10 & 27.86 & 45.65 & 43.75 & 39.00 & -27.5\% \\
+ & RR1 & 38.45 & 40.00 & 38.95 & 5.00 & -- \\
+ & CGOF (2:1, OF) & 22.45 & 24.00 & 22.95 & 6.00 & -41.6\% \\
+ & Stg. 2 CGOF (2:1, RR) & 22.45 & 24.00 & 22.95 & 6.30 & -41.6\% \\
+\midrule
+$H=8$ & Main FAI & 13.77 & 17.80 & 16.55 & 16.00 & -79.9\% \\
+ & RR10 & 49.90 & 84.45 & 82.60 & 79.00 & -27.0\% \\
+ & RR1 & 68.38 & 72.45 & 70.65 & 9.00 & -- \\
+ & CGOF (2:1, OF) & 36.51 & 39.90 & 38.45 & 10.00 & -46.6\% \\
+ & Stg. 2 CGOF (2:1, RR) & 36.51 & 39.90 & 38.45 & 11.40 & -46.6\% \\
+\midrule
+\multicolumn{2}{@{}l}{Linear fit OLS slope (cyc/$H$)} & \multicolumn{5}{l@{}}{RR1: 7.483 ($7.5H+8.5$) \quad CGOF OF/RR: 3.503 ($3.5H+8.5$) \quad RR10: 5.239 \quad Main: 0.053} \\
+\bottomrule\end{tabular*}}
+
+\newcommand{\VElevenOneBAcctTable}{%
+\begin{tabular}{@{}clrrrrrrrrrr@{}}\toprule
+$\rho_H$ & Policy & HvGen & SpGen & TotFire & Drain & Goodput & HvDel & HvBP & Pk(F/O) & SLO \\\midrule
+0.30 & RR1 & 2459.4 & 768 & 3227.4 & 1.1 & 0.3939 & 0.3002 & 0.0 & 7 / 26 & 95\% \\
+ & RR10 & 2459.4 & 768 & 3227.4 & 1.1 & 0.3939 & 0.3002 & 0.0 & 8 / 26 & 95\% \\
+ & Main FAI & 2459.4 & 768 & 3227.4 & 1.1 & 0.3939 & 0.3002 & 0.0 & 8 / 26 & 95\% \\
+ & CGOF (2:1, OF) & 2459.4 & 768 & 3227.4 & 1.1 & 0.3939 & 0.3002 & 0.0 & 8 / 26 & 100\% \\
+ & Stg. 2 CGOF (2:1, RR) & 2459.4 & 768 & 3227.4 & 1.1 & 0.3939 & 0.3002 & 0.0 & 7 / 26 & 95\% \\
+\midrule
+0.40 & RR1 & 3250.2 & 768 & 4018.2 & 1.1 & 0.4904 & 0.3967 & 0.0 & 8 / 28 & 65\% \\
+ & RR10 & 3250.2 & 768 & 4018.2 & 1.1 & 0.4904 & 0.3967 & 0.0 & 11 / 28 & 95\% \\
+ & Main FAI & 3250.2 & 768 & 4018.2 & 1.1 & 0.4904 & 0.3967 & 0.0 & 8 / 28 & 85\% \\
+ & CGOF (2:1, OF) & 3250.2 & 768 & 4018.2 & 1.1 & 0.4904 & 0.3967 & 0.0 & 9 / 28 & 95\% \\
+ & Stg. 2 CGOF (2:1, RR) & 3250.2 & 768 & 4018.2 & 1.1 & 0.4904 & 0.3967 & 0.0 & 9 / 28 & 95\% \\
+\midrule
+0.60 & RR1 & 4904.2 & 768 & 5672.2 & 1.8 & 0.6923 & 0.5985 & 0.0 & 13 / 35 & 5\% \\
+ & RR10 & 4904.2 & 768 & 5672.2 & 1.8 & 0.6923 & 0.5985 & 0.0 & 16 / 35 & 85\% \\
+ & Main FAI & 4904.2 & 768 & 5672.2 & 1.8 & 0.6923 & 0.5985 & 0.0 & 11 / 35 & 80\% \\
+ & CGOF (2:1, OF) & 4904.2 & 768 & 5672.2 & 1.8 & 0.6923 & 0.5985 & 0.0 & 14 / 35 & 95\% \\
+ & Stg. 2 CGOF (2:1, RR) & 4904.2 & 768 & 5672.2 & 1.8 & 0.6923 & 0.5985 & 0.0 & 15 / 35 & 95\% \\
+\midrule
+0.85 & RR1 & 6979.8 & 768 & 7747.8 & 431.6 & 0.8985 & 0.8094 & 21591.2 & 16 / 523 & 0\% \\
+ & RR10 & 6979.8 & 768 & 7747.8 & 431.6 & 0.8985 & 0.8094 & 21648.8 & 16 / 523 & 0\% \\
+ & Main FAI & 6979.8 & 768 & 7747.8 & 431.6 & 0.8985 & 0.8094 & 22312.4 & 16 / 523 & 65\% \\
+ & CGOF (2:1, OF) & 6979.8 & 768 & 7747.8 & 431.6 & 0.8985 & 0.8094 & 21658.2 & 16 / 523 & 95\% \\
+ & Stg. 2 CGOF (2:1, RR) & 6979.8 & 768 & 7747.8 & 431.6 & 0.8985 & 0.8094 & 21629.3 & 16 / 523 & 95\% \\
+\bottomrule\end{tabular}}
+
+\newcommand{\VElevenOneShaTable}{%
+\begin{tabular}{@{}l@{\hspace{10pt}}l@{}}\toprule
+Artifact / Manifest & SHA-256 Digest \\\midrule
+V11 N16 RTL manifest (\texttt{rtl-20seeds-manifest.json}) & \texttt{b61afb6caf12664c27cd8a6114b96d367ae6ad13a36725abfdc5ca5ed3b14093} \\
+V11 N16 RTL summary (\texttt{rtl-summary.json}) & \texttt{bfec1d8a585687c707c15992f3264f817e84124a21f725fa91660f2561123ed7} \\
+V11.1 Validation manifest (\texttt{rtl-manifest.json}) & \texttt{d65aa28978a3c56fc5476ff4b14943c1bf28342a20c02b06359cd38a69335136} \\
+V11.1 Control summary (\texttt{b1-ctrl-rtl-summary.json}) & \texttt{6eb09a4a1b3ec2885923756dc3e73399d351a7d4f9f88e7c0959a211ae09ceb3} \\
+V11.1 Accounting summary (\texttt{b3-acct-rtl-summary.json}) & \texttt{ac0f8017bbb92f91214e26ea80d65a8641eaf0320c55571f8b7672e2dcfa9b12} \\
+Unified \texttt{switch\_top} RTL bundle (\texttt{sources.zip}) & \texttt{c66ceeab46d8febecb14cbd908554fba9a0e66c91e812b48963f8f11eefa99a6} \\
+Unified \texttt{switch\_top} RTL manifest (\texttt{manifest.json}) & \texttt{9b27c4bc81d41b87b0d334c85cd15722946b0733013ece6030e1d4daee5e2d7c} \\
+Unified FastX (\texttt{v11.1-unified-switch-results-20261129.json}) & \texttt{ec607e756c162a1e939b78f438af6816e6d3f1415ae63bfaf9466ff761700f6d} \\
+\bottomrule\end{tabular}}
+
+% V11 Stage A 20-seed N=16 RTL_SIM tables (preserving V11 macros + B3 accounting totals)
+\newcommand{\VElevenBOneTable}{%
+\begin{tabular}{@{}llccccc@{}}\toprule
+Active $H$ & Policy & Sparse P99 & Burst FCT Mean [95\% CI] & Burst FCT P99 & Heavy Gap & FCT Speedup vs.\ RR1 \\\midrule
+$H=1$ & Main FAI & 36.65 & 17.60 [17.10, 18.15] & 43.45 & 11.00 & 1.02$\times$ \\
+ & RR10 & 25.50 & 14.65 [14.45, 14.85] & 28.35 & 25.40 & 1.22$\times$ \\
+ & RR1 & 23.85 & 17.94 [17.71, 18.20] & 29.45 & 4.25 & 1.00$\times$ \\
+ & CGOF (2:1, OF) & 18.70 & 13.30 [13.14, 13.48] & 22.80 & 7.50 & 1.35$\times$ \\
+ & Stg. 2 CGOF (2:1, RR) & 19.00 & 13.48 [13.30, 13.68] & 23.60 & 8.40 & 1.33$\times$ \\
+\midrule
+$H=2$ & Main FAI & 33.50 & 17.03 [16.53, 17.56] & 40.25 & 12.00 & 1.53$\times$ \\
+ & RR10 & 34.90 & 20.01 [19.71, 20.31] & 37.45 & 37.00 & 1.30$\times$ \\
+ & RR1 & 32.10 & 26.08 [25.84, 26.33] & 37.60 & 5.55 & 1.00$\times$ \\
+ & CGOF (2:1, OF) & 22.00 & 16.92 [16.75, 17.09] & 26.40 & 8.40 & 1.54$\times$ \\
+ & Stg. 2 CGOF (2:1, RR) & 22.40 & 17.15 [16.95, 17.34] & 27.15 & 9.40 & 1.52$\times$ \\
+\midrule
+$H=4$ & Main FAI & 32.00 & 16.38 [16.00, 16.78] & 40.95 & 14.00 & 2.56$\times$ \\
+ & RR10 & 56.45 & 30.92 [30.41, 31.42] & 62.15 & 58.20 & 1.36$\times$ \\
+ & RR1 & 48.75 & 41.98 [41.79, 42.15] & 56.20 & 7.85 & 1.00$\times$ \\
+ & CGOF (2:1, OF) & 29.65 & 24.09 [23.93, 24.25] & 34.80 & 10.60 & 1.74$\times$ \\
+ & Stg. 2 CGOF (2:1, RR) & 29.95 & 24.37 [24.20, 24.54] & 36.45 & 11.40 & 1.72$\times$ \\
+\midrule
+$H=8$ & Main FAI & 26.30 & 15.01 [14.60, 15.43] & 31.10 & 18.00 & 4.83$\times$ \\
+ & RR10 & 99.55 & 51.45 [50.20, 52.75] & 104.70 & 97.10 & 1.41$\times$ \\
+ & RR1 & 79.30 & 72.56 [72.14, 73.04] & 89.30 & 11.35 & 1.00$\times$ \\
+ & CGOF (2:1, OF) & 44.05 & 38.16 [37.91, 38.40] & 48.70 & 13.90 & 1.90$\times$ \\
+ & Stg. 2 CGOF (2:1, RR) & 44.55 & 38.50 [38.22, 38.80] & 49.90 & 14.50 & 1.88$\times$ \\
+\bottomrule\end{tabular}}
+
+\newcommand{\VElevenBTwoTable}{%
+\begin{tabular}{@{}llcccc@{}}\toprule
+Scenario & Policy & Sp.\ Batches [95\% CI] & Weighted Speedup [95\% CI] & Burst FCT Mean & Heavy Gap \\\midrule
+$H=1, T=40$ & Main FAI & 749.4 [749.1, 749.6] & 3.498 [3.497, 3.499] & 198.15 & 11.00 \\
+ & RR10 & 1383.0 [1382.8, 1383.0] & 5.609 [5.609, 5.610] & 89.64 & 121.00 \\
+ & RR1 & 1367.0 [1365.3, 1368.0] & 5.553 [5.547, 5.557] & 91.11 & 16.00 \\
+ & CGOF (2:1, OF) & 1438.3 [1429.0, 1444.5] & 5.790 [5.759, 5.811] & 84.58 & 31.00 \\
+ & Stg. 2 CGOF (2:1, RR) & 1238.8 [1216.5, 1264.5] & 5.127 [5.055, 5.208] & 105.11 & 39.80 \\
+\midrule
+$H=4, T=60$ & Main FAI & 749.1 [748.9, 749.4] & 4.745 [4.744, 4.746] & 131.11 & 14.00 \\
+ & RR10 & 1055.2 [1054.8, 1055.5] & 6.276 [6.274, 6.277] & 75.86 & 127.00 \\
+ & RR1 & 967.0 [966.4, 967.5] & 5.833 [5.830, 5.836] & 88.34 & 16.00 \\
+ & CGOF (2:1, OF) & 1174.1 [1152.7, 1190.6] & 6.868 [6.761, 6.951] & 62.44 & 27.90 \\
+ & Stg. 2 CGOF (2:1, RR) & 1011.2 [990.9, 1033.8] & 6.054 [5.953, 6.166] & 82.23 & 33.40 \\
+\midrule
+$H=8, T=80$ & Main FAI & 748.5 [748.4, 748.8] & 5.990 [5.988, 5.991] & 47.92 & 18.00 \\
+ & RR10 & 664.0 [663.9, 664.0] & 5.426 [5.426, 5.427] & 64.13 & 135.00 \\
+ & RR1 & 528.4 [524.3, 532.5] & 4.521 [4.493, 4.550] & 101.02 & 16.00 \\
+ & CGOF (2:1, OF) & 694.5 [686.6, 700.9] & 5.629 [5.576, 5.671] & 57.92 & 22.80 \\
+ & Stg. 2 CGOF (2:1, RR) & 644.6 [632.6, 656.6] & 5.297 [5.217, 5.377] & 69.01 & 26.85 \\
+\midrule
+$H=4, T=300$ & Main FAI & 744.5 [740.1, 749.1] & 12.168 [12.104, 12.236] & 22.17 & 14.00 \\
+ & RR10 & 713.3 [712.5, 714.0] & 11.699 [11.687, 11.710] & 36.05 & 65.40 \\
+ & RR1 & 684.9 [683.1, 686.9] & 11.272 [11.246, 11.302] & 50.16 & 9.15 \\
+ & CGOF (2:1, OF) & 720.5 [715.9, 725.0] & 11.806 [11.736, 11.875] & 32.91 & 13.90 \\
+ & Stg. 2 CGOF (2:1, RR) & 698.7 [687.8, 708.6] & 11.480 [11.317, 11.632] & 43.46 & 22.10 \\
+\midrule
+$H=8, T=300$ & Main FAI & 505.9 [502.4, 508.4] & 8.588 [8.537, 8.627] & 16.05 & 18.00 \\
+ & RR10 & 416.0 [416.0, 416.0] & 7.240 [7.240, 7.240] & 83.47 & 101.40 \\
+ & RR1 & 418.5 [416.9, 420.1] & 7.277 [7.255, 7.301] & 81.54 & 12.85 \\
+ & CGOF (2:1, OF) & 462.5 [460.4, 464.4] & 7.937 [7.906, 7.964] & 45.41 & 15.50 \\
+ & Stg. 2 CGOF (2:1, RR) & 459.1 [454.8, 462.6] & 7.886 [7.821, 7.941] & 48.06 & 17.60 \\
+\bottomrule\end{tabular}}
+
+\newcommand{\VElevenBThreeTable}{%
+\begin{tabular}{@{}cr ccccc@{}}\toprule
+\begin{tabular}[c]{@{}c@{}}Hv.\\Load\end{tabular} & \begin{tabular}[c]{@{}c@{}}Mean\\Goodput\end{tabular} & \begin{tabular}[c]{@{}c@{}}RR1\\(P1)\end{tabular} & \begin{tabular}[c]{@{}c@{}}RR10\\(P2)\end{tabular} & \begin{tabular}[c]{@{}c@{}}Main\\FAI\end{tabular} & \begin{tabular}[c]{@{}c@{}}CGOF\\(2:1, OF)\end{tabular} & \begin{tabular}[c]{@{}c@{}}Stage~2\\(2:1, RR)\end{tabular} \\\midrule
+0.20 & 0.2934 & \begin{tabular}[c]{@{}c@{}}23.20 / 30.25\\(95\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}17.80 / 23.90\\(100\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}20.60 / 27.15\\(100\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}22.20 / 27.60\\(100\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}23.30 / 30.25\\(95\%)\end{tabular} \\\addlinespace[2pt]
+0.30 & 0.3939 & \begin{tabular}[c]{@{}c@{}}29.25 / 37.35\\(95\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}21.05 / 27.50\\(95\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}25.80 / 33.10\\(95\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}25.20 / 31.30\\(100\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}27.40 / 35.05\\(95\%)\end{tabular} \\\addlinespace[2pt]
+0.40 & 0.4904 & \begin{tabular}[c]{@{}c@{}}35.30 / 45.60\\(65\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}23.95 / 30.35\\(95\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}28.15 / 37.05\\(85\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}27.20 / 33.40\\(95\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}30.65 / 38.70\\(95\%)\end{tabular} \\\addlinespace[2pt]
+0.45 & 0.5439 & \begin{tabular}[c]{@{}c@{}}38.30 / 48.10\\(55\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}25.75 / 32.70\\(95\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}29.95 / 38.70\\(80\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}28.50 / 33.10\\(95\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}30.85 / 38.25\\(95\%)\end{tabular} \\\addlinespace[2pt]
+0.50 & 0.5966 & \begin{tabular}[c]{@{}c@{}}41.35 / 51.40\\(40\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}28.55 / 34.60\\(85\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}31.85 / 40.95\\(85\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}28.90 / 35.15\\(95\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}32.25 / 40.10\\(95\%)\end{tabular} \\\addlinespace[2pt]
+0.55 & 0.6445 & \begin{tabular}[c]{@{}c@{}}45.00 / 55.15\\(10\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}32.65 / 39.80\\(80\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}33.70 / 43.90\\(80\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}30.00 / 36.45\\(95\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}33.35 / 41.60\\(95\%)\end{tabular} \\\addlinespace[2pt]
+0.60 & 0.6923 & \begin{tabular}[c]{@{}c@{}}45.65 / 54.75\\(5\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}32.75 / 39.40\\(85\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}33.25 / 42.65\\(80\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}30.25 / 35.35\\(95\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}33.85 / 40.75\\(95\%)\end{tabular} \\\addlinespace[2pt]
+0.65 & 0.7441 & \begin{tabular}[c]{@{}c@{}}50.05 / 59.40\\(0\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}40.10 / 46.85\\(40\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}34.75 / 45.40\\(70\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}31.45 / 37.25\\(95\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}34.15 / 41.80\\(95\%)\end{tabular} \\\addlinespace[2pt]
+0.70 & 0.7943 & \begin{tabular}[c]{@{}c@{}}51.70 / 61.20\\(0\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}46.90 / 53.90\\(25\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}34.85 / 44.30\\(65\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}32.15 / 38.35\\(95\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}34.60 / 43.00\\(90\%)\end{tabular} \\\addlinespace[2pt]
+0.75 & 0.8481 & \begin{tabular}[c]{@{}c@{}}54.15 / 63.85\\(0\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}55.55 / 61.70\\(0\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}36.05 / 46.30\\(70\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}33.00 / 39.20\\(95\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}34.70 / 43.20\\(95\%)\end{tabular} \\\addlinespace[2pt]
+0.80 & 0.8874 & \begin{tabular}[c]{@{}c@{}}55.60 / 64.90\\(0\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}61.85 / 67.85\\(0\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}37.05 / 47.75\\(50\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}33.95 / 39.90\\(95\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}34.95 / 42.80\\(95\%)\end{tabular} \\\addlinespace[2pt]
+0.85 & 0.8985 & \begin{tabular}[c]{@{}c@{}}56.45 / 65.95\\(0\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}64.35 / 71.10\\(0\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}37.00 / 46.60\\(65\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}34.65 / 40.95\\(95\%)\end{tabular} & \begin{tabular}[c]{@{}c@{}}34.95 / 42.95\\(95\%)\end{tabular} \\\addlinespace[2pt]
+\bottomrule\end{tabular}}
+
+\newcommand{\VElevenBThreeAcctTable}{%
+\begin{tabular}{@{}crrrrrrrr@{}}\toprule
+$\rho_H$ & HvGen & SpGen & TotFire & Drain & Goodput & HvDel & HvBP (cyc) & Pk(F/O) \\\midrule
+0.20 & 1636.0 & 768 & 2404.0 & 0.4 & 0.2934 & 0.1997 & 0.0 & 7 / 26 \\
+0.30 & 2459.4 & 768 & 3227.4 & 1.1 & 0.3939 & 0.3002 & 0.0 & 8 / 26 \\
+0.40 & 3250.2 & 768 & 4018.2 & 1.1 & 0.4904 & 0.3967 & 0.0 & 9 / 28 \\
+0.45 & 3688.2 & 768 & 4456.1 & 0.7 & 0.5439 & 0.4502 & 0.0 & 11 / 29 \\
+0.50 & 4119.9 & 768 & 4887.9 & 0.8 & 0.5966 & 0.5029 & 0.0 & 11 / 32 \\
+0.55 & 4512.7 & 768 & 5280.7 & 1.9 & 0.6445 & 0.5507 & 0.0 & 10 / 34 \\
+0.60 & 4904.2 & 768 & 5672.2 & 1.8 & 0.6923 & 0.5985 & 0.0 & 14 / 35 \\
+0.65 & 5329.7 & 768 & 6097.7 & 3.0 & 0.7441 & 0.6504 & 3.2 & 16 / 44 \\
+0.70 & 5744.8 & 768 & 6512.8 & 7.7 & 0.7943 & 0.7006 & 22.8 & 16 / 50 \\
+0.75 & 6189.4 & 768 & 6957.4 & 11.8 & 0.8481 & 0.7545 & 262.6 & 16 / 78 \\
+0.80 & 6539.9 & 768 & 7307.9 & 43.1 & 0.8874 & 0.7941 & 3276.8 & 16 / 176 \\
+0.85 & 6979.8 & 768 & 7747.8 & 431.6 & 0.8985 & 0.8094 & 21658.2 & 16 / 523 \\
+\bottomrule\end{tabular}}

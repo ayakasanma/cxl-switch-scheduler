@@ -184,6 +184,89 @@ class AdapterTests(unittest.TestCase):
         formal = cgof.render_formal((cgof.ROOT / cgof.TEMPLATE).read_bytes()).decode()
         self.assertEqual(interp.call("info", "complete", formal), 1)
 
+    def test_eligible_rr_1_stage1_parameters_config_and_formal(self):
+        import tkinter
+        interp = tkinter.Tcl()
+        profile, _ = cgof.base.load_profile(cgof.ROOT / cgof.PROFILE, LIBRARY)
+        template = (cgof.ROOT / cgof.TEMPLATE).read_bytes()
+        for n_src in (4, 8, 16):
+            with self.subTest(n_src=n_src):
+                p = cgof.parameters(n_src, high_weight=2, eligible_rr=1)
+                self.assertEqual(p["ELIGIBLE_RR"], 1)
+                self.assertEqual(p["elab_parameters"],
+                                 f"N_SRC={n_src},DEPTH=16,FAI_W=5000000,HIGH_WEIGHT=2,ELIGIBLE_RR=1")
+                self.assertEqual(cgof.run_name(n_src, 2, 1), f"cxl-ppa-syn-cgof2-rr-n{n_src}")
+                self.assertEqual(cgof.reference(n_src, 2, 1),
+                                 f"r:/WORK/cgof_unit_top_N_SRC{n_src}_DEPTH16_FAI_W5000000_HIGH_WEIGHT2_ELIGIBLE_RR1")
+                self.assertEqual(p["declared_state_bits"]["rr_ptr"], (n_src - 1).bit_length())
+                self.assertFalse(p["arrival_metadata"])
+                self.assertEqual(p["declared_state_bits"]["timestamp_storage"], 0)
+                self.assertEqual(p["declared_state_bits"]["arrival_counter"], 0)
+                self.assertEqual(p["expected"]["timestamp_storage_bits"], 0)
+                self.assertEqual(p["expected"]["min_register_bits"], n_src * 16 * 105)
+                self.assertEqual(p["expected"]["max_register_bits_exclusive"], n_src * 16 * (105 + 32))
+                cfg = cgof.render_config(p, LIBRARY, profile).decode()
+                self.assertIn("set PARAM_ELIGIBLE_RR 1\n", cfg)
+                self.assertIn("ELIGIBLE_RR=1", cfg)
+                self.assertIn(f"set EXPECT_MIN_REGISTER_BITS {n_src * 16 * 105}\n", cfg)
+                self.assertIn(f"set EXPECT_MAX_REGISTER_BITS_EXCLUSIVE {n_src * 16 * 137}\n", cfg)
+                fm = cgof.render_formal(template, p).decode()
+                self.assertIn("$PARAM_ELIGIBLE_RR != 1", fm)
+                self.assertIn("_ELIGIBLE_RR1", fm)
+                self.assertEqual(interp.call("info", "complete", fm), 1)
+        p_of = cgof.parameters(4, 2, eligible_rr=0)
+        self.assertTrue(p_of["arrival_metadata"])
+        self.assertEqual(p_of["declared_state_bits"]["timestamp_storage"], 2048)
+        self.assertEqual(p_of["declared_state_bits"]["arrival_counter"], 32)
+        self.assertEqual(p_of["expected"]["min_register_bits"], 8768)
+        self.assertIsNone(p_of["expected"]["max_register_bits_exclusive"])
+        with self.assertRaisesRegex(ValueError, "ELIGIBLE_RR=0/1"):
+            cgof.parameters(4, 2, eligible_rr=2)
+
+    def test_allow_non_rtl_refc_diff_gate_and_fail_closed(self):
+        from pathlib import Path
+        import tempfile
+        from unittest import mock
+
+        with self.assertRaisesRegex(ValueError, "ELIGIBLE_RR=1"):
+            cgof.prepare(
+                "/remote/lib.db",
+                Path(tempfile.gettempdir()) / "unused-out",
+                Path(tempfile.gettempdir()) / "unused-native",
+                n_src=4,
+                high_weight=2,
+                eligible_rr=0,
+                allow_non_rtl_refc_diff=True,
+            )
+
+        # Archived Stage 1 snapshot must fail closed now that cgof_unit_top.sv evolved for Stage 2.
+        old_native = cgof.ROOT / "artifacts/implementation/revision-cgof/20261027T222326Z_1164"
+        with self.assertRaisesRegex(ValueError, "non-refc or structural source drift"):
+            cgof.verify_native_rtl_bound(old_native)
+
+        # Current Stage 2 snapshot passes both strict native gate and simulated refc-only diff.
+        new_native = cgof.ROOT / "artifacts/implementation/revision-cgof/20261128T065626Z_415"
+        real_hashes = cgof.gates.common.hash_sources(cgof.gates.native.source_paths())
+
+        def fake_refc_diff(_paths):
+            mutated = dict(real_hashes)
+            mutated["refc/cxl_model/experimental.py"] = "a" * 64
+            return mutated
+
+        with mock.patch.object(cgof.gates.common, "hash_sources", side_effect=fake_refc_diff):
+            bindings, diffs = cgof.verify_native_rtl_bound(new_native)
+            self.assertEqual(list(diffs), ["refc/cxl_model/experimental.py"])
+            self.assertTrue(bindings)
+
+        def fake_rtl_drift(_paths):
+            mutated = dict(real_hashes)
+            mutated["rtl/experimental/cxl_cgof_sched.sv"] = "0" * 64
+            return mutated
+
+        with mock.patch.object(cgof.gates.common, "hash_sources", side_effect=fake_rtl_drift):
+            with self.assertRaisesRegex(ValueError, "non-refc or structural source drift"):
+                cgof.verify_native_rtl_bound(new_native)
+
 
 if __name__ == "__main__":
     unittest.main()

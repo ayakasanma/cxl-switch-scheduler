@@ -228,7 +228,7 @@ class Harness:
         dut.i_in_valid.value = sum(1 << h for h in push)
         dut.i_in_desc.value = sum(d << (DESC_W * h) for h, d in push.items())
         dut.i_out_ready.value = ready
-        if deposit is not None:
+        if deposit is not None and not RR:
             self.model.deposit_counter(deposit)
             dut.gen_arrival_ts.arrival_cnt_q.value = deposit
         await FallingEdge(dut.clk)
@@ -276,8 +276,11 @@ class Harness:
                 f"{tag} ctx refill={o['refill']} hi={o['hi']} -> credits {snap} != model {choice.credits}"
             self.cov["offers_checked"] += 1
         for h in range(N):
-            if view.head_valid[h]:
-                ts = field(o["head_ts"], h, TS_W)
+            ts = field(o["head_ts"], h, TS_W)
+            if RR:
+                # L_TS_EN == 0: no stored head timestamps, every FIFO returns o_head_ts = '0
+                assert ts == 0, f"{tag} head_ts[{h}] {ts:#x} != 0 without arrival metadata"
+            elif view.head_valid[h]:
                 assert ts == view.head_ts[h], f"{tag} head_ts[{h}] {ts:#x} != model {view.head_ts[h]:#x}"
         self.check_policy_state(tag)
         if RR:
@@ -495,13 +498,23 @@ async def test_structure_and_reset(dut):
     assert widths == expect, f"state widths {widths} != {expect}"
     names = [p for p, _kind in hierarchy_paths(dut)]
     assert len([p for p in names if p.endswith(".desc_mem_q")]) == N, "descriptor storage per source"
-    assert len([p for p in names if "ts_mem_q" in p]) == N, "timestamp storage per source (both orderings)"
-    assert [p for p in names if "arrival_cnt_q" in p] == [f"{dut._path}.gen_arrival_ts.arrival_cnt_q"]
+    if RR:
+        # eligible RR (L_TS_EN == 0): no timestamp storage and no arrival counter
+        assert [p for p in names if "ts_mem_q" in p or "gen_ts" in p] == [], (
+            "eligible RR must not elaborate timestamp storage"
+        )
+        assert [p for p in names if "arrival_cnt_q" in p or "gen_arrival_ts" in p] == [], (
+            "eligible RR must not elaborate arrival counter"
+        )
+    else:
+        assert len([p for p in names if "ts_mem_q" in p]) == N, "timestamp storage per source (oldest-first)"
+        assert [p for p in names if "arrival_cnt_q" in p] == [f"{dut._path}.gen_arrival_ts.arrival_cnt_q"]
     rr_paths = [p for p in names if "rr_ptr_q" in p]
     assert rr_paths == ([f"{dut._path}.u_cgof_sched.gen_order_rr.rr_ptr_q"] if RR else []), rr_paths
-    for h in range(N):
-        mem = dut.gen_fifo[h].u_fifo.gen_ts.ts_mem_q
-        assert len(mem) == P["DEPTH"] and len(mem[0]) == TS_W
+    if not RR:
+        for h in range(N):
+            mem = dut.gen_fifo[h].u_fifo.gen_ts.ts_mem_q
+            assert len(mem) == P["DEPTH"] and len(mem[0]) == TS_W
     # configuration identity: configured name == bare CGOF with explicit weight; mismatch rejected
     bare = new_model(P["DEPTH"], policy="CGOF")
     ident = lambda m: (m.policy, m.high_weight, m.ordering)  # noqa: E731
@@ -740,7 +753,7 @@ async def test_timestamp_wrap(dut):
     (always credited) and eligible RR serves the ascending rotation, so both equal push order
     across the wrap; stored timestamps match the model."""
     tb = await new_harness(dut, "ts_wrap")
-    await tb.cycle({}, ready=0, deposit=0xFFFFFFF8)
+    await tb.cycle({}, ready=0, deposit=None if RR else 0xFFFFFFF8)
     order = []
     for i in range(3 * N + 5):
         d = tb.desc(i % N)
@@ -765,7 +778,7 @@ async def test_reversed_rotation_order(dut):
     across the wrap; eligible RR ignores arrival time and serves the ascending rotation starting
     at the first pushed source, so the two orderings genuinely differ here."""
     tb = await new_harness(dut, "reversed_rotation")
-    await tb.cycle({}, ready=0, deposit=0xFFFFFFF8)
+    await tb.cycle({}, ready=0, deposit=None if RR else 0xFFFFFFF8)
     order = []
     for i in range(3 * N + 5):
         h = (N - 1 - i) % N

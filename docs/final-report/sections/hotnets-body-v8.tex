@@ -1,0 +1,217 @@
+\begin{abstract}
+When hosts share a CXL switch output, arbitration controls how long occasional bursts wait and how regularly a busy host receives service. We compare Credit-Gated Oldest-First (CGOF) with class turns and round robin on one lossless RTL datapath. In twenty paired four-host RTL runs with independently timed eight-request bursts, CGOF (2:1) reduces the 99th percentile of sparse request delay (P99) to 12.35 cycles, compared with 21.05 for the FAI-inspired baseline and 17.70 for ten-transfer round robin. Single-transfer round robin has the shortest average run-maximum gap between transfers from the busy host. In a sixteen-host fixed-class model, aligning burst starts narrows CGOF's P99 lead over ten-transfer round robin from 7.65 to 2.00 cycles, while a substantial difference in busy-host service spacing remains. With four hosts, CGOF maps to nearly the same pre-layout area and estimated power as the FAI-inspired baseline and uses about 39\% more area and 35\% more estimated power than ten-transfer round robin.
+\end{abstract}
+
+\section{Introduction}
+CXL memory pooling lets multiple hosts share remote memory capacity~\cite{cxl_intro,pond}. Placement systems such as Pond and TPP decide where pages reside, and the CSFQ-inspired MemChannel transport regulates host injection over a 100\,$\mu$s control interval~\cite{pond,tpp,memchannel}. Even with balanced placement and coarser rate control, requests from concurrent hosts still collide at a single switch egress. Prior characterization of shared-memory traffic across multiple CXL hosts and CXL-CCL's measurements of concurrent GPU ranks illustrate why short-timescale contention remains an egress arbitration problem~\cite{multihostcxl,cxlccl}.
+
+Ethernet congestion controls such as IRN and Falcon can tolerate packet drops because endpoints recover through retransmission~\cite{irn,falcon}. Our CXL.mem-inspired egress arbiter operates under a stricter local lossless RTL contract. Every admitted descriptor must survive downstream stalls and transfer exactly once. Because dropping queued descriptors is disallowed, the arbiter can shape contention only through the order and spacing of output grants.
+
+When do lower delays justify a more complex arbiter? We reconstruct FAI-CXL's delivered-service classifier, Buffer state machine, and class turns on one common datapath~\cite{fai,artifact}. CGOF keeps the classifier and gives each host its own grant budget. We compare it with the FAI-inspired class-turn baseline (Main), single-transfer round robin (RR1), and ten-transfer round robin (RR10). RR1 grants one transfer per nonempty source visit, and RR10 grants up to ten.
+
+Paired four-host RTL runs measure request delay and service spacing. Fixed-class models test how service allocation and burst timing affect these metrics, including a sixteen-host comparison. Complete pre-layout SAED32 mappings quantify the area, timing, and power cost of the full switch.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{generated/figures/v7/switch-datapath-v7.pdf}
+\caption{Shared switch datapath and policy state with four hosts and 16 FIFO entries per host. The descriptor storage accounts for 44,404.0 SAED32 area units (AU). Timestamped builds add 2,048 FIFO timestamp bits (13,532.7 AU). On the right, the service shares assume permanently backlogged queues and one Low and three High hosts.}
+\label{fig:datapath-v7}
+\end{figure*}
+
+\section{Service Classification and Related Work}
+\subsection{History Classification and Buffer}
+We adopt FAI-CXL's window-based delivered-service classifier so that classification effects can be separated cleanly from grant allocation~\cite{fai,artifact}. Let $B[h]$ count successful output fires for source $h$ during a window of $W$ cycles and let $S=\sum_h B[h]$ be the total fires across all $N$ configured sources. Whenever $S>0$, the classifier compares each source's delivered transfers against the per-source mean:
+\begin{align}
+\mathrm{UP}:&\quad 10NB[h]<3S,\nonumber\\
+\mathrm{DOWN}:&\quad NB[h]>S.\label{eq:class-v7}
+\end{align}
+All other observations evaluate to \textsc{Keep}.
+
+The FAI-inspired class-turn baseline (Main) implements a four-state hysteresis machine with a previous-effective-priority Buffer. A first \textsc{Down} moves a source from High ($H$) to the high-buffer state ($B_H$), where it retains High service, and a second consecutive \textsc{Down} moves $B_H$ to Low ($L$). Symmetrically, consecutive \textsc{Up} outcomes move $L\to B_L\to H$, with $B_L$ retaining Low service. Any opposite outcome, \textsc{Keep}, or idle window ($S=0$) cancels a pending transition and restores the prior stable state.
+
+The immediate-Buffer variant (FAI-ImmBuf) follows Algorithm~2's target-priority interpretation~\cite{fai,artifact}. It applies the target priority immediately upon entering Buffer and stays there across \textsc{Keep} or idle windows.
+
+\subsection{Related Work}
+Fixed-cost cell scheduling in crossbar switches motivates our atomic equal-cost descriptor transfer boundary~\cite{gupta}. While multi-host CXL studies and memory-pooling systems examine traffic heterogeneity, page placement, and host-side rate regulation~\cite{multihostcxl,cxlccl,pond,tpp,memchannel}, our focus is the local lossless arbiter at the shared egress.
+
+RMT and P4 distinguish a forwarding policy from the pipeline resources that execute it, and Falcon applies a related split between programmable congestion logic and fast-path hardware~\cite{rmt,p4,falcon}. We bring that resource-accounting discipline to a fixed egress arbiter: descriptor storage, arrival timestamps, window counters, credit registers, and head selection all enter one complete mapped cell-area ledger.
+
+Our evaluation metrics and baselines build directly on memory and switch scheduling literature. STFM motivates paired mixed-traffic versus isolated-traffic comparisons~\cite{stfm}, BLISS motivates a streak-based blacklisting baseline~\cite{bliss}, and Spectrum-X motivates reporting tail waiting alongside service regularity for concurrent Heavy traffic~\cite{spectrum}. Analyses of weighted round robin (WRR) and interleaved WRR (IWRR) distinguish long-run service shares from within-round spacing and show that formal worst-case latency bounds require explicit constraints on arrivals and service~\cite{wrr,iwrr}. Retaining FAI-CXL's classifier allows us to isolate which behaviors come from delivered-service feedback and which come from the grant rule~\cite{fai}.
+
+\section{A Common Datapath with Different Grant Rules}
+All policies use the same FIFOs, output hold controller, and ready/valid interfaces (Figure~\ref{fig:datapath-v7}). We map switches with four, eight, or sixteen hosts and 16 FIFO entries per host. A descriptor contains a 32-bit tag, 32-bit address, 1-bit opcode, 8-bit length, and 32-bit payload. Every output handshake transfers one 105-bit descriptor at equal service cost.
+
+The local lossless contract governs admission and stalls identically across policies. A full FIFO denies input admission even when its head fires on the same clock edge, and a newly admitted descriptor becomes eligible on the next cycle. During downstream backpressure, the hold controller freezes the offered descriptor, source identity, and policy context until the handshake succeeds. Only an output fire dequeues an entry or consumes scheduling quota.
+
+The switch uses a single clock and synchronous active-low reset, initializing all hosts to High with the High turn first and the round-robin pointer at source~0. For the production window of $W=5{,}000{,}000$ cycles, 23-bit window-local counters include the closing fire before evaluating Equation~\eqref{eq:class-v7} in 32-bit unsigned arithmetic, and updated classes take effect on the following cycle. Only policy-necessary state differs across builds. RR1 and RR10 carry no arrival timestamps, whereas timestamped policies store 32-bit modular arrival times compared under the assumption of residence below $2^{31}$ cycles, breaking ties by lower source ID.
+
+\begin{table}[t]
+\centering\small
+\caption{Grant rules on the common switch datapath.}
+\label{tab:policies-v7}
+\begin{tabular}{@{}lP{.63\columnwidth}@{}}
+\toprule
+Policy & Grant rule \\\midrule
+FCFS & Global oldest admitted head \\
+RR1 / RR10 & One or ten fires per source visit, skipping empty queues \\
+Main / FAI-ImmBuf & Alternate ten-transfer class turns and choose the oldest head in the active class \\
+BLISS-inspired & Oldest eligible head, or oldest overall if all are blacklisted \\
+CGOF & Oldest head among sources with credit. Refill if none qualifies \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two round-robin policies skip empty queues (Table~\ref{tab:policies-v7}). If every other host uses its full RR10 visit, a continuously eligible host sees $10(N-1)$ intervening transfers before its next visit. That is 30 transfers with four hosts and 150 with sixteen under full backlog. Clock time also depends on output readiness, and measured P99 depends on when requests arrive and how many queues have work.
+
+Main and FAI-ImmBuf alternate ten-fire class turns and select oldest-first within the active class, yielding immediately when the active class is empty. Single-output ten-for-ten alternation is our common project reconstruction rather than a cycle-identical replica of a multi-bank system~\cite{fai,artifact}. The BLISS-inspired baseline applies oldest-first among non-blacklisted heads and falls back to all nonempty heads if every active source is blacklisted.
+
+CGOF replaces class turns with per-source local grant credits: one credit per source for CGOF (1:1), or two credits for each High source and one for each Low source for CGOF (2:1). Among nonempty sources with positive credit, CGOF grants the oldest admitted head, or rotates by eligible round robin in our ordering variant. When no nonempty source holds positive credit, the arbiter computes a refill from current effective classes, and the chosen grant's fire commits that refill while decrementing the granted source's credit. Refill overwrites residual credit, and outstanding credit survives class transitions until refill.
+
+\section{Workloads and Measurement}
+The trained RTL comparison uses four hosts, 16 FIFO entries per host, and an always-ready output. Two 5-million-cycle training windows precede measurement. Host~0, the Heavy source, generates a request on every active cycle. Hosts~1--3, the Sparse sources, generate requests intermittently.
+
+We evaluate two distinct Sparse arrival workloads that offer the same nominal per-host request rate ($1/128$ per cycle) with very different clustering. In the \emph{independent sparse-arrival workload}, each Sparse host generates a request independently with probability $1/128$ per cycle over 100,000 measurement cycles. In the \emph{independently timed eight-request burst workload}, measurement runs for 100 blocks of 1,024 cycles followed by 1,024 cycles of Heavy-only arrivals and drain. Within each block, a burst consists of eight requests generated by each Sparse host at that host's independently selected start cycle, accepted one at a time by the switch as admission handshakes complete. Separately, our near-load finite-Heavy RTL cohort pairs mixed-traffic and Heavy-only runs on identical finite Heavy arrivals and sink readiness, and our fixed-class models hold classes constant inside a single window to isolate mechanisms and sixteen-host burst alignment.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{generated/figures/v7/v7-request-delay.pdf}
+\caption{Scheduler request latency through the output handshake in one trained RTL run with eight-request bursts. Event spacing is schematic.}
+\label{fig:request-delay-v7}
+\end{figure}
+
+Figure~\ref{fig:request-delay-v7} marks the generation-to-output delay boundary~\cite{fai,memchannel}. Pre-admission waiting includes producer backlog and input backpressure, while in-switch latency spans the input handshake through the output handshake including downstream stalls. Total delay is computed per request over all requests generated during measurement, including those completing during drain, so the two stage means add directly over the same cohort.
+
+We report three views of Sparse request delay~\cite{memchannel,wrr}. The \emph{per-host mean} gives the average request delay for each host. We compute each host's mean within a run and give every run equal weight. For \emph{Sparse P99}, we pool Sparse requests across hosts within a run, find the nearest-rank 99th percentile, then average those percentiles across runs. The \emph{observed maximum} is the longest individual Sparse request delay across all runs for a policy and workload. A formal worst-case guarantee requires explicit arrival and service constraints~\cite{iwrr}.
+
+The \emph{longest Heavy service gap} measures the longest complete interval between consecutive Heavy transfers while Heavy work remains queued. We average each run's longest gap. This measures how long busy-host service pauses even when the Heavy request delay mainly reflects backlog upstream of the switch. The measured Heavy output share is the fraction of measurement-phase transfers from Host~0.
+
+\begin{table*}[t]
+\centering\small
+\caption{Experiments and their measurement boundaries.}
+\label{tab:evidence-v7}
+\begin{tabular}{@{}P{.16\textwidth}P{.40\textwidth}P{.39\textwidth}@{}}
+\toprule
+Tier & Cohorts & Scope \\\midrule
+RTL confirmation &
+Trained independent-arrival and burst workloads, near-load finite-Heavy comparison, and 256-cycle-window ordering test. &
+Empirical RTL with twenty matched repetitions per comparison. Ordering also includes five exploratory repetitions with 5-million-cycle windows. \\
+RTL probes and model checks &
+FIFO depth, changing roles, output readiness, and one held-out four-window role-switch scenario. &
+Probe-specific contrasts in the artifact and six RTL runs checked against the model on one held-out scenario. \\
+Model controls &
+Fixed-class matched-share, credit-round, and ordering sweeps, sixteen-host burst-synchronization screen and follow-up, plus capacity, BLISS, and multi-window sweeps. &
+Simulation tier isolating mechanisms without live multi-host RTL timing. Sixteen-host follow-up uses twenty fresh paired runs per workload. \\
+Hardware mapping &
+Nine primary builds, six CGOF builds, one four-host FAI-ImmBuf mapping, and thirty matched four-host gate-level SAIF captures. &
+Complete pre-layout SAED32 cell area, setup and hold STA, and zero-delay power. RR1 is unmapped. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:evidence-v7} shows which questions each experiment addresses. Within each matched repetition, policies receive identical arrivals and sink readiness. The project artifact preserves the run identifiers and reproduces these workloads~\cite{artifact}. Hardware mapping uses Design Compiler and PrimeTime W-2024.09 with SAED32 RVT TT cells (0.78\,V, 25\,$^\circ$C), a 25\,ns clock, full FIFO storage, and zero-delay gate-level SAIF power estimation.
+
+\section{Results}
+\label{sec:results-v8}
+
+\subsection{Four-Host RTL Performance}
+Under independent sparse arrivals, CGOF (2:1), RR1, and BLISS-inspired each average about one cycle at every Sparse host, and CGOF (2:1) lowers pooled Sparse P99 from 10.00 cycles under Main to 1.10 cycles (Table~\ref{tab:trained-v7}). Independently timed eight-request bursts sharply separate these policies (Table~\ref{tab:trained-v7} and Figure~\ref{fig:trained-bursts-v8}). Across Hosts~1--3, CGOF (2:1) reduces per-host burst means to 6.09--6.10 cycles, compared with 8.13 cycles for RR1, 9.20--9.32 cycles for Main (with Main and RR10 sharing nearly identical per-host means spanning 9.11--9.32 cycles), and 21.66--21.73 cycles for BLISS-inspired. Observed maximum Sparse delay across all twenty runs drops from 34 cycles under Main and 27 cycles under RR10 to 19 cycles under CGOF (2:1).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{generated/figures/v8/trained-bursts.pdf}
+\caption{Four-host trained RTL with independently timed eight-request bursts. In each panel, circle area is proportional to the number of runs with that value. Diamonds mark means across twenty matched runs per policy.}
+\label{fig:trained-bursts-v8}
+\end{figure*}
+
+\begin{table*}[t]
+\centering\small
+\caption{Sparse request delay from generation to switch output in clock cycles. Each policy has twenty matched trained RTL runs. Host means and pooled Sparse P99 average the corresponding run statistics. Max is the longest observed Sparse request delay across the twenty runs.}
+\label{tab:trained-v7}
+\VSevenTrainedTable
+\end{table*}
+
+Paired burst comparisons show when Sparse waiting and Heavy service spacing improve together (Figure~\ref{fig:trained-bursts-v8}). Against Main, CGOF lowers mean Sparse P99 from 21.05 to 12.35 cycles and the mean longest Heavy gap from 11.00 to 5.10 cycles. In one diagnostic replay of Main, seven High turns expire with High descriptors still queued. Against RR10, CGOF cuts Sparse P99 by 4--8 cycles in all twenty pairs and shortens the mean longest Heavy gap from 17.00 to 5.10 cycles. RR1 has the shortest Heavy gap, at 3.05 cycles. Its Sparse P99 is 16.65 cycles, compared with 12.35 for CGOF.
+
+Host~0 averages 239,102.55 cycles per request for every tested policy in both trained workloads. Of that, 239,087.55 cycles accrue before FIFO admission and 15.00 inside the switch. Sustained injection creates the upstream backlog. In the burst workload, Main, RR10, RR1, and CGOF all give Heavy about 97.66\% of measurement-phase transfers. The four schedulers serve nearly the same volume of Heavy work during measurement, with very different gaps between transfers.
+
+\subsection{Share, Credit Round Size, and Ordering}
+Can class turns achieve a similar Sparse tail by changing their quotas? We fix one Heavy host in Low and three Sparse hosts in High. We first calibrate service shares with all four queues continuously backlogged, then compare the resulting rules under Sparse traffic (Figure~\ref{fig:matched-share-v8}). The saturated target shares describe this control, and the trained RTL results have their own arrival and classification conditions.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{generated/figures/v8/matched-share.pdf}
+\caption{Twenty matched repetitions of the four-host fixed-class model. In (a), the five circular points match CGOF's saturated per-host service target. In (b), the credit vectors are ordered as one Low host followed by three High hosts. The relative weights stay fixed as the round grows.}
+\label{fig:matched-share-v8}
+\end{figure*}
+
+Main's ten-High, ten-Low rule gives half of saturated service to the Low host. A six-High, one-Low rule targets 14.29\% for Low and about 28.57\% per High host, matching the calibrated CGOF (2:1) shares. This quota change lowers Sparse P99 from 13.00 to 3.25 cycles, close to the 3.45 cycles for CGOF. The adjusted class-turn rule changes both the target share and the length of a round. It shows that class turns can achieve comparable tails in this control, while the share and round-size contributions to the trained RTL gain remain unresolved.
+
+To test round size separately, we scale CGOF credits at a fixed High-to-Low ratio of 2:1 (Figure~\ref{fig:matched-share-v8}, right). Increasing every credit budget fivefold raises Sparse P99 from 3.45 to 7.90 cycles and increases the longest Heavy gap from 9.20 to 12.00 cycles. This supports the role of absolute round size even at a fixed configured weight ratio.
+
+In twenty paired near-load finite-Heavy RTL repetitions, all hosts remain effectively High across one classifier boundary. CGOF (1:1) gives a Sparse P99 of 3.00 cycles and a 9.45-cycle mean longest Heavy gap, compared with 4.00 and 10.85 cycles for CGOF (2:1).
+
+Holding the credits fixed, eligible round robin improves Sparse P99 by at least one cycle over oldest-first in 7 of 20 paired RTL runs with 256-cycle windows and 2:1 credits. Five exploratory repetitions with 5-million-cycle windows give an average one-cycle reduction with 2:1 credits and no mean change with 1:1. These comparisons leave the benefit of a particular within-round ordering rule conditional on the workload and configuration.
+
+The project artifact reports the FIFO, offered-load, blacklist, and changing-role comparisons~\cite{artifact}. On one held-out four-window role-switch scenario, six RTL runs match the checked model metrics and classifier trajectories. Each run has 21,874,605 active cycles and zero drain cycles. Broader role-switch and multi-window comparisons use models.
+
+\subsection{Multiple Hosts and Burst Synchronization}
+With more backlogged hosts, RR10 can serve more intervening requests before returning to a source. We test whether CGOF helps when burst starts are spread out and when they coincide. Multi-host CXL measurements motivate comparing different forms of contention along a shared path~\cite{multihostcxl}. After a five-repetition model screen at four, eight, and sixteen hosts, we use twenty fresh paired model runs per sixteen-host workload. One Heavy host stays Low and generates a request with probability 0.78 per cycle. Fifteen Sparse hosts stay High. Each FIFO holds 16 entries, and the output is ready with probability 0.90 per cycle. Arrivals run for eight 1,024-cycle blocks, followed by full drain. Policies see identical arrivals and readiness within each repetition. Table~\ref{tab:multihost-v8} reports the four principal policies, and Figure~\ref{fig:multihost-paired-v8} shows paired P99 differences against RR10.
+
+\begin{table*}[t]
+\centering\small
+\caption{Sparse P99 in clock cycles for the sixteen-host fixed-class model. Each value averages twenty runs.}
+\label{tab:multihost-v8}
+\VEightMultihostTable
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{generated/figures/v8/multihost-paired.pdf}
+\caption{Paired Sparse P99 differences in the sixteen-host model. Negative values favor CGOF. Circle area is proportional to the number of pairs with that difference. Diamonds mark the mean across twenty pairs per workload.}
+\label{fig:multihost-paired-v8}
+\end{figure*}
+
+With independent starts and eight requests per Sparse host, CGOF (2:1) lowers Sparse P99 in all twenty pairs against each baseline in Table~\ref{tab:multihost-v8}. Compared with RR10, it reduces P99 from 29.10 to 21.45 cycles and the mean longest Heavy service gap from 31.30 to 9.75 cycles. Heavy requests wait 0.56 cycles longer on average, and the last Heavy request transfers in the same cycle under both policies in all twenty pairs. RR1 has the shortest Heavy gap at 6.45 cycles.
+
+Same-cycle starts produce 120 Sparse requests at once. The P99 lead over RR10 falls from 7.65 to 2.00 cycles, with 14 improvements, 5 ties, and 1 worse pair (Figure~\ref{fig:multihost-paired-v8}). CGOF still shortens the mean longest Heavy gap from 140.15 cycles under RR10 to 39.50 cycles. RR1 and Main give 21.90 and 16.30 cycles respectively in this synchronized model, illustrating the trade-off between Sparse tail and Heavy spacing.
+
+The third workload distributes 24 Sparse requests in total across the 15 Sparse hosts in each block, with independent starts. Mean Sparse P99 is 4.30 cycles for CGOF, 5.75 for RR1, and 14.45 for RR10. RR1 again has the shortest mean longest Heavy gap, at 4.85 cycles versus CGOF's 6.20.
+
+These model comparisons show how the advantage changes with arrival timing and offered demand at sixteen hosts. Increasing the host count at fixed requests per host increases total demand, while holding total demand fixed changes the burst size per host. Multi-host RTL under the same arrival and readiness conditions is needed to test these results with live classification and hardware timing.
+
+\subsection{Complete Mapped Hardware Cost}
+\begin{table*}[t]
+\centering\small
+\caption{Complete pre-layout SAED32 cell area and setup slack by source count. Four-host power gives gate-level ranges across three matched repetitions of the independent-arrival and burst workloads. Dashes indicate unavailable measurements.}
+\label{tab:hw-v7}
+\begin{tabular}{@{}lrrrccc r@{}}
+\toprule
+ & \multicolumn{3}{c}{Cell area (AU)} & \multicolumn{3}{c}{Setup slack (ns)} & N4 power \\
+Policy & N4 & N8 & N16 & N4 & N8 & N16 & (mW) \\\midrule
+RR1 & -- & -- & -- & -- & -- & -- & -- \\
+RR10 & 79,047.172 & 158,260.809 & 316,614.126 & 20.519 & 19.670 & 18.694 & 2.559--2.561 \\
+FCFS & 103,970.058 & 208,437.731 & 416,886.135 & 13.072 & 8.715 & 3.892 & 3.355--3.357 \\
+Main & 110,089.846 & 219,344.575 & 437,622.507 & 10.496 & 5.714 & 1.158 & 3.465--3.467 \\
+FAI-ImmBuf & 110,058.332 & -- & -- & 10.547 & -- & -- & -- \\
+CGOF (1:1) & 106,163.067 & 212,027.006 & 423,513.448 & 12.683 & 8.136 & 3.158 & 3.415--3.417 \\
+CGOF (2:1) & 109,794.785 & 218,863.734 & 436,771.124 & 10.399 & 5.675 & 1.249 & 3.461--3.463 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:hw-v7} reports complete pre-layout SAED32 cell area, setup slack, and four-host gate-level power. RR1 was evaluated functionally in RTL and the model but was not synthesized or power-captured, so its hardware metrics are unavailable and no hardware cost is claimed for it.
+
+All six CGOF builds meet setup and hold timing at 25\,ns, and four-host CGOF (2:1) passes all 9,126 equivalence compare points. At four hosts, CGOF (2:1) maps to 0.268\% less cell area than Main, with three more flip-flops overall and 0.12--0.14\% less estimated power across the six matching workload instances. At sixteen hosts, its setup slack is 1.249\,ns versus 1.158\,ns for Main. Uniform credits make classification irrelevant to CGOF (1:1) grants, allowing synthesis to remove class state. This reduces four-host area by 3.567\% and estimated power by 1.44--1.47\% relative to Main.
+
+RR10 omits arrival timestamps and classifier state. It uses 27.65--28.20\% less area than Main from four to sixteen hosts and has 18.694\,ns of setup slack at sixteen hosts. Relative to RR10, four-host CGOF (2:1) has 38.90\% more mapped cell area and a 35.23\% higher midpoint of estimated power. These pre-layout estimates use wire-load timing and zero-delay activity.
+
+\section{Choosing a Scheduler}
+For a switch that already budgets for Main's classifier and timestamps, CGOF (2:1) improves the measured four-host burst delays and Heavy spacing at comparable mapped cost. The case against RR10 depends on the service objective. If RR10 meets both the Sparse tail and Heavy spacing targets, it offers the lowest measured area and power. If its Sparse tail exceeds the target under independently timed bursts, the four-host RTL quantifies the improvement available from CGOF and Table~\ref{tab:hw-v7} gives its cost. In the synchronized sixteen-host model, the small P99 difference makes Heavy spacing especially important to the comparison.
+
+If keeping the busy host's service regular matters most in the trained burst workload, RR1 is the behavioral reference. Its mapping cost is open. The near-load RTL comparison also supports smaller uniform CGOF rounds when all hosts have the same effective class. Service objectives based on empirical percentiles or gaps apply to the tested workloads. A hard deadline would require a bound under explicit traffic and readiness assumptions~\cite{iwrr}.
+
+The switch measurements end at the output handshake. Extending the results to end-to-end memory or application performance requires traffic and memory-device timing beyond that boundary~\cite{cxlccl,cxldmsim,multihostcxl}.
+
+\newpage
+\section{Conclusion}
+Per-host credits give CGOF (2:1) a shorter Sparse tail and shorter Heavy service gaps than Main and RR10 in the four-host burst RTL comparison. The cost is close to Main's and higher than RR10's, while RR1 gives the shortest Heavy gaps in the same comparison. The sixteen-host model identifies independently timed bursts as a setting for further RTL validation. Same-cycle starts in that model make the Sparse P99s of CGOF and RR10 close even as their Heavy service gaps remain far apart.

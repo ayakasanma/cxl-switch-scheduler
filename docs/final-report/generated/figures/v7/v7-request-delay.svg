@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="241.2pt" height="136.8pt" viewBox="0 0 241.2 136.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-19T10:24:24.831505</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.0, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 136.8 
+L 241.2 136.8 
+L 241.2 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="line2d_1">
+    <path d="M 36.18 69.768 
+L 120.6 69.768 
+" clip-path="url(#pf7296867a4)" style="fill: none; stroke: #005f91; stroke-width: 1.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 120.6 69.768 
+L 205.02 69.768 
+" clip-path="url(#pf7296867a4)" style="fill: none; stroke: #a34300; stroke-width: 1.8; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 36.18 100.548 
+L 36.18 107.2512 
+L 205.02 107.2512 
+L 205.02 100.548 
+" clip-path="url(#pf7296867a4)" style="fill: none; stroke: #252525; stroke-width: 0.9; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start" x="7.236" y="10.18275" transform="rotate(-0 7.236 10.18275)">CGOF (2:1) · burst arrivals · one RTL run</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start" x="7.236" y="25.23075" transform="rotate(-0 7.236 25.23075)">2,400 Sparse requests · clock cycles</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'" transform="translate(17.670625 40.27875)">Request</text>
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'" transform="translate(12.883125 49.237)">generated</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 7.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #464646" x="36.18" y="62.233937" transform="rotate(-0 36.18 62.233937)">Producer</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'" transform="translate(89.42625 40.27875)">Accepted into</text>
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'" transform="translate(97.0125 49.237)">input FIFO</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 7.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #464646" x="120.6" y="62.233937" transform="rotate(-0 120.6 62.233937)">Valid + ready</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'" transform="translate(173.419375 40.27875)">Switch output</text>
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'" transform="translate(186.7825 49.237)">transfer</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 7.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #464646" x="205.02" y="62.233937" transform="rotate(-0 205.02 62.233937)">Valid + ready</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #005f91" x="78.39" y="81.10985" transform="rotate(-0 78.39 81.10985)">Before FIFO entry</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; text-anchor: middle" x="78.39" y="92.029912" transform="rotate(-0 78.39 92.029912)">Mean 3.50 · P99 7</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a34300" x="162.81" y="81.1411" transform="rotate(-0 162.81 81.1411)">Inside the switch</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; text-anchor: middle" x="162.81" y="92.029912" transform="rotate(-0 162.81 92.029912)">Mean 2.54 · P99 4</text>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="m131bbc1f7c" d="M 0 2.061553 
+C 0.54673 2.061553 1.071141 1.844335 1.457738 1.457738 
+C 1.844335 1.071141 2.061553 0.54673 2.061553 0 
+C 2.061553 -0.54673 1.844335 -1.071141 1.457738 -1.457738 
+C 1.071141 -1.844335 0.54673 -2.061553 0 -2.061553 
+C -0.54673 -2.061553 -1.071141 -1.844335 -1.457738 -1.457738 
+C -1.844335 -1.071141 -2.061553 -0.54673 -2.061553 0 
+C -2.061553 0.54673 -1.844335 1.071141 -1.457738 1.457738 
+C -1.071141 1.844335 -0.54673 2.061553 0 2.061553 
+z
+" style="stroke: #252525"/>
+    </defs>
+    <g clip-path="url(#pf7296867a4)">
+     <use xlink:href="#m131bbc1f7c" x="36.18" y="69.768" style="fill: #ffffff; stroke: #252525"/>
+     <use xlink:href="#m131bbc1f7c" x="120.6" y="69.768" style="fill: #ffffff; stroke: #252525"/>
+     <use xlink:href="#m131bbc1f7c" x="205.02" y="69.768" style="fill: #ffffff; stroke: #252525"/>
+    </g>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: middle" x="120.6" y="116.40425" transform="rotate(-0 120.6 116.40425)">Request generation to switch output</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: middle" x="120.6" y="124.6435" transform="rotate(-0 120.6 124.6435)">Mean 6.04 · P99 11</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 7.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #464646" x="120.6" y="131.841031" transform="rotate(-0 120.6 131.841031)">Each interval has its own 99th percentile (P99)</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pf7296867a4">
+   <rect x="0" y="0" width="241.2" height="136.8"/>
+  </clipPath>
+ </defs>
+</svg>

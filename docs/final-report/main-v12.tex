@@ -1,0 +1,62 @@
+\documentclass[10pt,letterpaper,twocolumn]{article}
+\usepackage[letterpaper,margin=.75in,bottom=.75in,columnsep=22pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx,microtype,balance}
+\usepackage{amsmath,amssymb,array,booktabs,graphicx,placeins}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+\input{generated/v12_results.tex}
+\pdfminorversion=7
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=-1
+\pdftrailerid{}
+\hypersetup{
+  pdftitle={When Does Per-Host Credit Scheduling Help? An RTL Study of CXL Switch Arbitration},
+  pdfauthor={Jay Chiang; Daniel Chou},
+  pdfsubject={ECE 509 Final Project Report, November 30, 2026}
+}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\dblfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 1.5pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 1.5pt}
+\renewcommand{\dbltopfraction}{.92}
+\renewcommand{\textfraction}{.08}
+\raggedbottom
+\makeatletter
+\setlength{\@fptop}{0pt}
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{-2.4ex plus -.6ex minus -.2ex}{1.0ex plus .2ex}{\normalfont\large\bfseries\raggedright}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{-1.9ex plus -.5ex minus -.2ex}{.7ex plus .2ex}{\normalfont\normalsize\bfseries\raggedright}}
+\renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{\z@}{-1.4ex plus -.4ex minus -.15ex}{.5ex plus .15ex}{\normalfont\normalsize\itshape\bfseries\raggedright}}
+\makeatother
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{\vspace{-1.6em}\bfseries When Does Per-Host Credit Scheduling Help?\\
+An RTL Study of CXL-Inspired Switch Arbitration}
+\author{Jay Chiang \qquad Daniel Chou}
+\date{\normalsize ECE 509 Final Project Report \quad November 30, 2026}
+
+\begin{document}
+\maketitle
+\input{sections/body-v12.tex}
+
+\begingroup\footnotesize\raggedright
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0.5pt}
+\setlength{\parsep}{0pt}
+\bibitem{cxl_intro} D. Das Sharma, R. Blankenship, and D. Berger, ``An Introduction to the Compute Express Link (CXL) Interconnect,'' \emph{ACM Computing Surveys}, 56(11), 2024. \href{https://doi.org/10.1145/3669900}{doi:10.1145/3669900}.
+\bibitem{pond} H. Li et al., ``Pond: CXL-Based Memory Pooling Systems for Cloud Platforms,'' \emph{ASPLOS}, 2023. \href{https://arxiv.org/abs/2203.00241v4}{arXiv:2203.00241v4}.
+\bibitem{tpp} H. Al Maruf et al., ``TPP: Transparent Page Placement for CXL-Enabled Tiered-Memory,'' \emph{ASPLOS}, pp.~742--755, 2023. \href{https://doi.org/10.1145/3582016.3582063}{doi:10.1145/3582016.3582063}.
+\bibitem{memchannel} Z. Guo et al., ``Building a CSFQ-Inspired Transport for Switched CXL Memory Pooling,'' \emph{NSDI}, 2026. \href{https://www.usenix.org/conference/nsdi26/presentation/guo-zerui}{USENIX proceedings}.
+\bibitem{multihostcxl} L. Martins, A. Baumstark, A. Becher, and K.-U. Sattler, ``Characterizing Multi-Host CXL 2.0: Latency, Bandwidth, and Synchronization Costs,'' \emph{DaMoN}, pp.~1--8, 2026. \href{https://doi.org/10.1145/3789237.3809131}{doi:10.1145/3789237.3809131}.
+\bibitem{cxlccl} D. Xu et al., ``CXL-CCL: Inter-Node Collective GPU-Communication Using a CXL Shared Memory Pool,'' \emph{ICS}, pp.~766--779, 2026. \href{https://doi.org/10.1145/3797905.3807846}{doi:10.1145/3797905.3807846}.
+\bibitem{irn} R. Mittal et al., ``Revisiting Network Support for RDMA,'' \emph{SIGCOMM}, pp.~313--326, 2018. \href{https://doi.org/10.1145/3230543.3230557}{doi:10.1145/3230543.3230557}.
+\bibitem{falcon} A. Singhvi et al., ``Falcon: A Reliable, Low Latency Hardware Transport,'' \emph{SIGCOMM}, pp.~248--263, 2025. \href{https://doi.org/10.1145/3718958.3754353}{doi:10.1145/3718958.3754353}.
+\bibitem{fai} J. Li, Y. Liu, Y. Gu, and C. Wu, ``FAI-CXL: An Efficient Hardware-Accelerated Fairness-Aware CXL Memory Pool Management with Fine-Grained Cacheline-Level Interleaving,'' \emph{ICPADS}, pp.~1--8, 2025. \href{https://doi.org/10.1109/ICPADS67057.2025.11322896}{doi:10.1109/ICPADS67057.2025.11322896}.
+\bibitem{gupta} P. Gupta and N. McKeown, ``Designing and Implementing a Fast Crossbar Scheduler,'' \emph{IEEE Micro}, 19(1):20--28, 1999. \href{https://doi.org/10.1109/40.748793}{doi:10.1109/40.748793}.
+\bibitem{stfm} O. Mutlu and T. Moscibroda, ``Stall-Time Fair Memory Access Scheduling for Chip Multiprocessors,'' \emph{MICRO}, pp.~146--160, 2007. \href{https://doi.org/10.1109/MICRO.2007.21}{doi:10.1109/MICRO.2007.21}.
+\bibitem{wfq} A. Demers, S. Keshav, and S. Shenker, ``Analysis and Simulation of a Fair Queueing Algorithm,'' \emph{SIGCOMM}, pp.~1--12, 1989. \href{https://doi.org/10.1145/75246.75248}{doi:10.1145/75246.75248}.
+\bibitem{drr} M. Shreedhar and G. Varghese, ``Efficient Fair Queueing Using Deficit Round-Robin,'' \emph{SIGCOMM}, pp.~231--242, 1995. \href{https://doi.org/10.1145/217382.217453}{doi:10.1145/217382.217453}.
+\bibitem{cxldmsim} Y. Wang et al., ``CXL-DMSim: A Full-System CXL Disaggregated Memory Simulator With Comprehensive Silicon Validation,'' \emph{IEEE TCAD}, 45(4):1787--1801, 2026. \href{https://doi.org/10.1109/TCAD.2025.3607145}{doi:10.1109/TCAD.2025.3607145}.
+\end{thebibliography}
+\endgroup
+\end{document}

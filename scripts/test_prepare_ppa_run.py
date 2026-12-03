@@ -249,6 +249,49 @@ class SupplementaryAlgorithm2Tests(unittest.TestCase):
         self.assertEqual(error.exception.code, 2)
 
 
+class SupplementaryRR1Tests(unittest.TestCase):
+    def test_rr_quantum_1_only_applies_to_rr_and_frozen_profile(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for policy in ("fcfs", "fai-main", "fai-alg2"):
+                with self.subTest(policy=policy), self.assertRaises(ValueError):
+                    prep.prepare("probe", policy, 4, LIBRARY, None, Path(tmp) / f"bad-{policy}", rr_quantum=1)
+            profile = Path(tmp) / "profile.json"
+            profile.write_text(json.dumps(valid_profile()))
+            with self.assertRaisesRegex(ValueError, "frozen"):
+                prep.prepare("syn", "rr", 4, LIBRARY, profile, Path(tmp) / "bad-prof", rr_quantum=1)
+        with self.assertRaises(SystemExit) as error:
+            prep.main(["--print-profile-template", "--rr-quantum", "1"])
+        self.assertEqual(error.exception.code, 2)
+
+    def test_rr1_payload_n4_n8_n16_metadata_and_svf(self):
+        profile_path = prep.ROOT / "syn/profiles/saed32-rvt-tt-25ns-forqa-cap075-v2.json"
+        profile = json.loads(profile_path.read_text())
+        library = "/remote/example/" + profile["library"]["db_basename"]
+        with tempfile.TemporaryDirectory() as tmp:
+            for n in (4, 8, 16):
+                with self.subTest(n=n):
+                    output = Path(tmp) / f"rr1-n{n}"
+                    summary = prep.prepare("syn", "rr", n, library, profile_path, output, rr_quantum=1)
+                    self.assertEqual(summary["run_name"], f"cxl-ppa-syn-rr1-n{n}")
+                    self.assertEqual(summary["policy"], "rr1")
+                    self.assertEqual(summary["elab_parameters"], f"N_SRC={n},POLICY=1,RR_QUANTUM=1,FAI_W=5000000")
+                    payload = output / "payload" / summary["run_name"]
+                    params = json.loads((payload / "parameters.json").read_text())
+                    self.assertTrue(params["supplementary"])
+                    self.assertEqual(params["RR_QUANTUM"], 1)
+                    self.assertFalse(params["arrival_metadata"])
+                    self.assertEqual(params["expected"]["min_register_bits"], n * 16 * 105)
+                    self.assertEqual(params["expected"]["max_register_bits_exclusive"], n * 16 * (105 + 32))
+                    self.assertEqual(params["expected"]["policy_module"], "cxl_rr_sched")
+                    config = (payload / "run_config.tcl").read_text()
+                    self.assertIn("set POLICY_NAME {rr1}\n", config)
+                    self.assertIn("set PARAM_RR_QUANTUM 1\n", config)
+                    dc_req = (payload / "expected/dc_required.txt").read_text()
+                    self.assertIn("default.svf\n", dc_req)
+                    run_sh = (payload / "run.sh").read_text()
+                    self.assertIn('sha256sum -- "$NETLIST" "$SDC" default.svf > logs/dc-handoff.sha256', run_sh)
+
+
 class ProfileValidationTests(unittest.TestCase):
     def assert_rejected(self, profile, pattern=None, library=LIBRARY):
         with self.assertRaisesRegex(ValueError, pattern or "."):

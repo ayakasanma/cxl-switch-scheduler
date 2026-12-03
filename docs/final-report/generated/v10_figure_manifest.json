@@ -1,0 +1,49 @@
+{
+  "schema": "cxl-v10-figures/1",
+  "status": "PASS",
+  "generator": {
+    "path": "docs/final-report/generate_v10_figures.py",
+    "sha256": "3aa4628e9e277ad7a5e6dca3c563daae8e027fa4ff5bc5ecf2af9d193f1f5c5d"
+  },
+  "inputs": {
+    "docs/reviews/v7-literature-controls-20261118.json": "ca99bf256a84310596c83b16fe76f756d130bfd6eded1fc55ae9a1c52804592b",
+    ".setup-logs/implementation/cgof-n-screen-20261119/holdout-results.json": "956ce95f07a151fc8e6e1c3b55d18f0610a9ccec411146362e74cc1785a8d1fd",
+    "artifacts/implementation/v9-model-controls-20261128/manifest.json": "130b936a41b281b679b3d226113e9fef302b997af9a2bf9b175c185ec3d2f0c2",
+    "artifacts/implementation/v9-model-controls-20261128/summary.json": "2a505968c298df08e7ab786f4b2d5294fc39751e7a46973e4930ebf1948d1e01",
+    "artifacts/implementation/v9-model-controls-20261128/e1-drain-holdout.json": "16a5131fcb695cc0d117b81b2b5d8756aa281a4743e9dcf7a367b229c57d437e",
+    "artifacts/implementation/v9-model-controls-20261128/e2-burst-matched-share.json": "f63ca736acad257bdd2437c70b350c7681f1c66e918cc0b9de5e9bd812835d7d",
+    "artifacts/implementation/v9-e4b-n16-rtl-20261128/full/manifest.json": "0c13e363edcf87402630377e88763d6db5a3187f3dd4737254a46f4dbc0ffc59",
+    "artifacts/implementation/v9-e3b-stage2-burst-20261128/manifest.json": "c573349994c640b3cd869eca21a5b3036aad962dec9d3baa20f206d5723a3990",
+    "artifacts/fastx/track2-fastx-results-20261128.json": "3009f2369e7ef5a6af5a033c309af869e78669eef9a2e0f2fffdc3846e09a264",
+    "artifacts/fastx/track2-e3b-stage2-results-20261128.json": "b8a96027399d5c6efb5f6429d16579b486e499e4ecb13ffd76a981f97a2ada0f",
+    "docs/final-report/generated/figures/plot-data.json": "eacbb284a36c8ca5f93af8d28a4b661a51d43465c4167fe38045af3cac98fc2d",
+    "docs/final-report/generated/results.tex": "843bcd750f319977f6e4ffd98f4711edbe73043c786c49e6c1c4d8d151ad9fa5",
+    "docs/CGOF_POWER_RESULTS_2026-11-07.md": "79070274f37c43e34c18787ec3328c13cade49c4fe10790b3ff1dcfa27d7322c"
+  },
+  "raw_set_sha256": {
+    "trained_rtl_140_files": "e471246171f286ca4970dbf80cecc88d48de66ce9747332a3dbcf125a27ef217"
+  },
+  "outputs": {
+    "docs/final-report/generated/figures/v10/switch-datapath-v10.pdf": "50ebbf5454dc0f032ca1d8da53170dc6fbc4e2b6077132a767020cc53244e76e",
+    "docs/final-report/generated/figures/v10/switch-datapath-v10.png": "36c4dcefabe80f8dce77fe347e5f565662a28c161fa008143a0de111c2424bd0",
+    "docs/final-report/generated/figures/v10/request-delay-v10.pdf": "46e1eb0f2ccae0ac2f52835bc71d4bf3c7eb4065b5c73e8619fbaadc12c897b1",
+    "docs/final-report/generated/figures/v10/request-delay-v10.png": "46942f26c95307239c45cd88db0ff7d69f1acf44c155ae796e86a8882a9b595f",
+    "docs/final-report/generated/figures/v10/trained-bursts-v10.pdf": "697241eb6f73b60713d8b69584fb380ecb1d45070d3046b1675940416fc3ea33",
+    "docs/final-report/generated/figures/v10/trained-bursts-v10.png": "0b86df737e29430b48625193390110b3c9cdfde33836405a6768bfee7f1fd2ab",
+    "docs/final-report/generated/figures/v10/matched-share-v10.pdf": "6c84667fe0bb0887dc62b8de19b0a91f66806bc191ff43d5d0ec731bd0329fbd",
+    "docs/final-report/generated/figures/v10/matched-share-v10.png": "beef96fee6d119bdf053d3b2725a927dbb40e02a4b72073b7f48fc1da115ad97",
+    "docs/final-report/generated/figures/v10/multihost-v10.pdf": "e237959fe2f0fa676dae965bf5949ff659310bcc31eb1cea957c0c568bb43513",
+    "docs/final-report/generated/figures/v10/multihost-v10.png": "7c8fb2d38f91528dfef3d3d119a9029c678d4335d7fd0a7c09979a0e1095a153",
+    "docs/final-report/generated/figures/v10/hardware-pareto-v10.pdf": "31cfcb074095dceaa67a7135a2cb6fcd9ab260c1a223b4dff056ffaf0742725c",
+    "docs/final-report/generated/figures/v10/hardware-pareto-v10.png": "def5242e66e6b97b125c77031ec5ec0c14c1936ec31c039573ce9f4cd019748a",
+    "docs/final-report/generated/v10_results.tex": "ec8b900917e67cea669374670511c629048945fa7f26e6f100269f348277b52a"
+  },
+  "evidence": {
+    "request_delay_seed529": "SCHEDULER_RTL seed 529",
+    "trained_bursts_n4": "SCHEDULER_RTL 529-548",
+    "matched_share_p1_sparse": "MODEL_ONLY v7-literature-controls-20261118",
+    "matched_share_e2_bursts": "MODEL_ONLY v9-model-controls-20261128 529-548; E2a CGOF(2:1,RR) Stage 2 confirmed RTL_SIM BIT_EXACT (20/20)",
+    "multihost_n16_e4b": "RTL_SIM v9-e4b-n16-rtl-20261128 18501-18520 (300/300 BIT_EXACT); E1b s=4,8 MODEL_ONLY",
+    "hardware_saed32": "SAED32_DC_PT_FM primary9 + cgof + E3a(RR1) + E3b(Stage1/Stage2); N4 SAIF power for 5 OF/primary policies, NOT_RUN for E3a/E3b/ImmBuf"
+  }
+}

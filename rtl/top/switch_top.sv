@@ -9,14 +9,18 @@
 //
 // Parameters (all overridable with Verilator -G, e.g. -GN_SRC=8 -GPOLICY=1 -GRR_QUANTUM=1):
 //   N_SRC      : number of request sources, 4, 8 or 16.
-//   POLICY     : integer encoding of cxl_sched_pkg::policy_e
-//                0 = POLICY_FCFS, 1 = POLICY_RR, 2 = POLICY_FAI_MAIN, 3 = POLICY_FAI_ALG2.
+//   POLICY     : 0..3 = integer encoding of cxl_sched_pkg::policy_e
+//                0 = POLICY_FCFS, 1 = POLICY_RR, 2 = POLICY_FAI_MAIN, 3 = POLICY_FAI_ALG2;
+//                4 = Stage 2 CGOF (2:1, eligible RR, timestamps disabled);
+//                5 = CGOF (2:1, oldest first, timestamps enabled);
+//                6 = Stage 1 CGOF (2:1, eligible RR, timestamps enabled).
+//                Policies 4..6 use local encodings. Any value >= 7 fails elaboration.
 //   RR_QUANTUM : RR successful transfers per source turn (spec 7): 10 = primary configuration,
 //                1 = supplementary variant (D32). Any other value fails elaboration. It is checked
 //                for every POLICY but only the POLICY_RR branch consumes it.
 //   FAI_W      : FAI window length in cycles (spec 8.1, 8.5): 5000000 = production/primary,
 //                64 and 256 = stress-verification variants. Any other value fails elaboration. It
-//                is checked for every POLICY but only the two FAI branches consume it.
+//                is checked for every POLICY but only the FAI and CGOF branches consume it.
 //
 // Flattened ports: source h occupies bit h of i_in_valid/o_in_ready and bits
 // [h*105 +: 105] of i_in_desc.
@@ -35,6 +39,15 @@
 //   FAI Algorithm-2: the same arrival counter, FIFOs, cxl_out_hold and cxl_fai_main_sched module
 //         with INTERP=1 (gen_policy_fai_alg2.u_fai_sched, same state names and 5-bit context);
 //         only the closing-edge transition differs (spec 8.6, fai_alg2.md).
+// V11.1 INTEGRATION: Stage 2 CGOF (POLICY=4) shares the same FIFOs and cxl_out_hold.
+//   CGOF Stage 2: cxl_cgof_sched with HIGH_WEIGHT=2, ELIGIBLE_RR=1 (gen_policy_cgof_stage2
+//         .u_cgof_sched; state cls_q / idx_q / b_q / s_q / credit_q, gen_order_rr.rr_ptr_q).
+//         Credit-gated 2:1 High:Low weights with circular eligible round-robin selection.
+//         L_TS_EN=0 as for RR: gen_no_arrival_ts, FIFOs with TS_EN=0, no cxl_fcfs_sel. Its
+//         (N_SRC+1)-bit grant context {class_high[N_SRC-1:0], refill} is carried by the
+//         unchanged cxl_out_hold (L_CTX_W = N_SRC + 1).
+//   CGOF OF and Stage 1 share the same CGOF grant context and use the common arrival
+//         counter and timestamp FIFOs. Only CGOF OF reads the head timestamps for ordering.
 // Any unknown POLICY encoding fails elaboration with an explicit $fatal in the policy slot below.
 // There is no default, dummy or pass-through scheduler.
 module switch_top #(
@@ -67,19 +80,34 @@ module switch_top #(
   localparam int unsigned L_POLICY_RR       = {{(32-L_POLICY_W){1'b0}}, POLICY_RR};
   localparam int unsigned L_POLICY_FAI_MAIN = {{(32-L_POLICY_W){1'b0}}, POLICY_FAI_MAIN};
   localparam int unsigned L_POLICY_FAI_ALG2 = {{(32-L_POLICY_W){1'b0}}, POLICY_FAI_ALG2};
+  // Stage 2 CGOF local encoding (outside the 2-bit policy_e, as switch_experiment_top POLICY 4)
+  localparam int unsigned L_POLICY_CGOF_STAGE2 = 4;
+  localparam int unsigned L_POLICY_CGOF_OF     = 5;
+  localparam int unsigned L_POLICY_CGOF_STAGE1 = 6;
 
-  // Arrival metadata exists only for FCFS and both FAI interpretations; RR has structurally none.
+  // Stage 2 CGOF configuration: CGOF(2:1) weights, credit-gated eligible round-robin ordering
+  localparam int unsigned L_CGOF_HIGH_WEIGHT   = 2;
+  localparam int unsigned L_CGOF_ELIGIBLE_RR   = 1;
+  // CGOF(2:1) grant context {class_high[N_SRC-1:0], refill}; equals cxl_cgof_sched L_CTX_W
+  localparam int unsigned L_CGOF_CTX_W         = N_SRC + 1;
+
+  // RR and Stage 2 CGOF have no arrival metadata.
   localparam bit L_TS_EN = (POLICY == L_POLICY_FCFS) || (POLICY == L_POLICY_FAI_MAIN) ||
-                           (POLICY == L_POLICY_FAI_ALG2);
+                           (POLICY == L_POLICY_FAI_ALG2) || (POLICY == L_POLICY_CGOF_OF) ||
+                           (POLICY == L_POLICY_CGOF_STAGE1);
 
   // Width of the opaque grant context carried through cxl_out_hold; the hold controller itself
   // does not change. Both FAI interpretations carry {class (1 bit), visit fires already charged
-  // 0..9 ($clog2(10) = 4 bits)} = 5 bits (spec 8.3, fai_main.md 1, fai_alg2.md 1). FCFS and RR
-  // need no context and keep the minimum width of 1 (driven 0).
+  // 0..9 ($clog2(10) = 4 bits)} = 5 bits (spec 8.3, fai_main.md 1, fai_alg2.md 1). CGOF
+  // carries {class_high[N_SRC-1:0], refill} = N_SRC + 1 bits. FCFS and RR need no context and
+  // keep the minimum width of 1 (driven 0).
   localparam int unsigned L_FAI_QUOTA  = 10;
   localparam int unsigned L_FAI_CTX_W  = 1 + $clog2(L_FAI_QUOTA);
-  localparam int unsigned L_CTX_W      = ((POLICY == L_POLICY_FAI_MAIN) ||
-                                          (POLICY == L_POLICY_FAI_ALG2)) ? L_FAI_CTX_W : 1;
+  localparam int unsigned L_CTX_W = ((POLICY == L_POLICY_FAI_MAIN) ||
+                                     (POLICY == L_POLICY_FAI_ALG2)) ? L_FAI_CTX_W :
+                                    ((POLICY == L_POLICY_CGOF_STAGE2) ||
+                                     (POLICY == L_POLICY_CGOF_OF) ||
+                                     (POLICY == L_POLICY_CGOF_STAGE1)) ? L_CGOF_CTX_W : 1;
   // cxl_fai_main_sched interpretation selector value for Algorithm-2 (Main uses the default 0)
   localparam int unsigned L_FAI_INTERP_ALG2 = 1;
 
@@ -237,7 +265,8 @@ module switch_top #(
         end
       end
     end else begin : gen_no_arrival_ts
-      // No arrival counter and no timestamp storage. The FIFOs ignore i_in_ts when TS_EN=0.
+      // RR / Stage 2 CGOF: no arrival counter and no timestamp storage. The FIFOs ignore
+      // i_in_ts when TS_EN=0 and return o_head_ts = '0.
       assign arrival_ts = '0;
     end
   endgenerate
@@ -377,8 +406,70 @@ module switch_top #(
           .o_cand_ctx     (cand_ctx)
         );
       end
+      L_POLICY_CGOF_STAGE2: begin : gen_policy_cgof_stage2
+        // Stage 2 CGOF (2:1, Eligible RR, L_TS_EN=0): credit-gated 2:1 High:Low weights with
+        // circular eligible-round-robin selection and zero timestamp / arrival-counter storage.
+        // cand_ctx / grant_ctx = {class_high[N_SRC-1:0], refill} (L_CTX_W = N_SRC + 1).
+        // Policy-slot inputs Stage 2 CGOF does not consume, reduced into a deliberately unused
+        // net (same idiom as gen_policy_fcfs):
+        //   fifo_count : CGOF needs head presence only, not occupancy
+        //   push       : credits and the RR pointer change only on fire
+        //   grant_held : only fire is charged; the held grant and its context are replayed by
+        //                cxl_out_hold
+        // head_ts is connected but constant 0 (TS_EN=0); cxl_cgof_sched gen_order_rr ignores it.
+        // Stable simulation-only state names:
+        //   switch_top.gen_policy_cgof_stage2.u_cgof_sched.{cls_q, idx_q, b_q, s_q, credit_q}
+        //   switch_top.gen_policy_cgof_stage2.u_cgof_sched.gen_order_rr.rr_ptr_q
+        logic unused_cgof_stage2;
+
+        assign unused_cgof_stage2 = &{1'b0, fifo_count, push, grant_held};
+
+        cxl_cgof_sched #(
+          .N_SRC       (N_SRC),
+          .W           (FAI_W),
+          .HIGH_WEIGHT (L_CGOF_HIGH_WEIGHT),
+          .ELIGIBLE_RR (L_CGOF_ELIGIBLE_RR),
+          .TS_W        (L_TS_W)
+        ) u_cgof_sched (
+          .clk            (clk),
+          .rst_n          (rst_n),
+          .i_head_valid   (head_valid),
+          .i_head_ts      (head_ts),
+          .i_fire         (fire),
+          .i_grant_source (grant_source),
+          .i_grant_ctx    (grant_ctx),
+          .o_cand_valid   (cand_valid),
+          .o_cand_source  (cand_source),
+          .o_cand_ctx     (cand_ctx)
+        );
+      end
+      L_POLICY_CGOF_OF, L_POLICY_CGOF_STAGE1: begin : gen_policy_cgof_ts
+        logic unused_cgof_ts;
+
+        assign unused_cgof_ts = &{1'b0, fifo_count, push, grant_held};
+
+        cxl_cgof_sched #(
+          .N_SRC       (N_SRC),
+          .W           (FAI_W),
+          .HIGH_WEIGHT (L_CGOF_HIGH_WEIGHT),
+          .ELIGIBLE_RR ((POLICY == L_POLICY_CGOF_STAGE1) ? L_CGOF_ELIGIBLE_RR : 0),
+          .TS_W        (L_TS_W)
+        ) u_cgof_sched (
+          .clk            (clk),
+          .rst_n          (rst_n),
+          .i_head_valid   (head_valid),
+          .i_head_ts      (head_ts),
+          .i_fire         (fire),
+          .i_grant_source (grant_source),
+          .i_grant_ctx    (grant_ctx),
+          .o_cand_valid   (cand_valid),
+          .o_cand_source  (cand_source),
+          .o_cand_ctx     (cand_ctx)
+        );
+      end
       default: begin : gen_policy_unknown
-        $fatal(1, "switch_top: POLICY=%0d is not a cxl_sched_pkg::policy_e encoding", POLICY);
+        $fatal(1, "switch_top: POLICY=%0d is not supported (0..3 policy_e, 4..6 CGOF)",
+               POLICY);
       end
     endcase
   endgenerate

@@ -1,0 +1,62 @@
+{
+  "schema": "cxl-v7-figures/1",
+  "status": "PASS",
+  "generator": {
+    "path": "docs/final-report/generate_v7_figures.py",
+    "sha256": "2ff315f7c024eda86227013d20bfc0a0175938a12ed90c15a1fd218554e6a709"
+  },
+  "inputs": {
+    "docs/reviews/v7-literature-controls-20261118.json": "ca99bf256a84310596c83b16fe76f756d130bfd6eded1fc55ae9a1c52804592b",
+    "docs/reviews/dynamic-role-switch-v2-cgof-7401-acceptance-20261118.json": "0cc77d6d7388c284d0f881173aabf218a2da366261fb08e9b69d373536f46aa6",
+    "docs/reviews/dynamic-role-switch-v2-confirmation-analysis-20261106.json": "6302ab044b1cca635c271a0445756bc4627ea8cc39d79cea0789c9b563c76b3e",
+    "docs/reviews/dynamic-role-switch-v2-a4-acceptance-20261105.json": "2f7a06a26ec1e320ec30ab953306afe229736501edc1fbb7ce023aaf9260e611",
+    "artifacts/implementation/v7-literature-controls-20261118-v2/manifest.json": "797afbec68790723d62a821132129dd9735fa6625cca0fdee63e3205112ab439",
+    "artifacts/implementation/cgof-rtl-diagnosis/confirmation-finite-heavy-fixed-20261029/aggregate.json": "0f39a3c5e8342c44d6d05bcfd46cfd249f69f1e7ef5ef15615b63a95aa98226d",
+    "docs/reviews/capacity-absorption-acceptance-20261107.json": "a7e76cb5e6fbbc7e26dc37971c639b789057c752b81410b0bec4a066cbf4d818",
+    "artifacts/implementation/cgof-dynamic-20261030/aggregate.json": "e8a398b18348a99a3a20fc89e1d0086b5c75b31db093b9e1e9ebecbd76d649e8",
+    "artifacts/implementation/evidence-review-arrival-20261101T072532Z/summary.json": "9f2d897545437ef16048d61c43d1161ae520e439898c2741c631aac5b1cfc788",
+    "docs/final-report/generated/figures/v7/switch-datapath-v7.pdf": "0c019bac2d78a3f9969bfb54fe30d56a47aed8b0669be2902c214853322251c5",
+    "artifacts/implementation/cgof-rtl-ordering-w5m-production/manifest-w5m-campaign-20261102T154205Z.json": "de7f657240ed4dc24c46be3e2166893502dbd2b229aebedf6cc07739649edee5",
+    "artifacts/implementation/cgof-rtl-ordering-w5m-production/acceptance-w5m-campaign-20261102T154205Z.json": "9b3f8588f87b6fe980b6181bb61f1224907686242ec24e1e89e4dba8c455ffab",
+    "artifacts/implementation/cgof-rtl-ordering-w5m-production/analysis-w5m-campaign-20261102T154205Z.json": "76c1ac380a594787531ba597cc71bf06267cad690bd3bdf51109a48724d50b3c",
+    "artifacts/implementation/cgof-rtl-ordering-confirmation/manifest-20261101T045246Z.json": "5d6e690d1844eeae66f4b3da9fc505fdfc34f0a7176b49352abf978ce5d49384",
+    "artifacts/implementation/cgof-rtl-ordering-confirmation/acceptance-20261101T045246Z.json": "abdde975d65137f01620c3c32f5f901df55d242b691cb379a6e36b3cfb354989",
+    "artifacts/implementation/cgof-rtl-ordering-confirmation/analysis-20261101T045246Z.json": "101b1c1c8ee4327b99104af267761c98f17182205f4154e7e2f7825bf2e0c954",
+    "artifacts/implementation/followup-20261030/B-arrival-phase-confirmation-20261030/summary.json": "92afb0f1bd189942864eb853286195d398de2cefcf3503c8fae1d1f2c268c9ac",
+    "artifacts/implementation/followup-20261030/B-arrival-phase-confirmation-20261030/manifest.json": "0906fdc5dddcb1fcb390e0069411e95dd90f599f5dfca9631e171bf73f486006",
+    "artifacts/implementation/evidence-review-arrival-20261101T072532Z/manifest.json": "8a7443b449ea8e421ac555fe3a7f4be6abcfb599cc2785af0fe1b8a043614f9c",
+    "artifacts/implementation/followup-20261030/A-credit-refill/decision-trace.json": "0c351647d5d27efe5a4d580053b3053e1facbbd8a4a9e8fbbbbc4a312026c704",
+    "artifacts/implementation/buffer-transition-screen/20261031T234344Z/manifest.json": "66bb7863873e584ddca31b9c2882c46a30b041c1a6759fe3e359f4399e86441d",
+    "artifacts/implementation/buffer-transition-screen/20261031T234344Z/screen-w256.json": "7cccbb640a972b04fabe5426373d2a50fc5fe43c03f34002fd1047caf2d909b2",
+    "artifacts/implementation/buffer-closed-loop/20261101T015630Z/manifest.json": "d95bcdd4a38adddaa44a53be39fad3fc8d21007d63d0251d98d7c84bfd3a984a",
+    "artifacts/implementation/buffer-closed-loop/20261101T015630Z/acceptance.json": "242c8a15f85b495914d13e68e4bb574518faea6729dff9cb55b691c3e3eb7d54",
+    "artifacts/implementation/buffer-closed-loop/20261101T015630Z/exploration-6101-6105.json": "f9a769b87e77334c9e4b5e03e5f7e16d2d07807460153392bd9b5e60095f53b4",
+    "artifacts/implementation/cgof-rtl-diagnosis/aggregate-current-20261029.json": "da0a2fd16a40f2eea871be967a6f7e93fa454544bdd19f015856199508904097",
+    "artifacts/implementation/cgof-rtl-ordering-w5m-production/gate-6601-20261101T102548Z.json": "fb2b6658fa6a9fa5ca52dd6c5e057e0a2586a3bc2d495db192aaca0b737c2b53",
+    "artifacts/implementation/cgof-rtl-ordering-w5m-production/gate-6602-20261102T101510Z.json": "67524ff90e3dc8e58d10194b219182b5e5c271dcec09f93eca96bde5c650ef4e",
+    "artifacts/implementation/cgof-rtl-ordering-w5m-production/gate-6603-20261102T120102Z.json": "688d6ef898a1661b0bdfd2c1da3ce33d42b6256b0091d57657d1faff8a0593be",
+    "artifacts/implementation/cgof-rtl-ordering-w5m-production/gate-6604-20261102T134650Z.json": "c353aa354145a6e27b3da6704a9a9cad0af8e37f93a2b2ce6ce7c2f517216818",
+    "artifacts/implementation/cgof-rtl-ordering-w5m-production/gate-6605-20261102T153133Z.json": "e2068925fb52284534ada8fef326e1446824077d5e72cddecd42c633877b6afe"
+  },
+  "raw_set_sha256": {
+    "trained_rtl_140_files": "e471246171f286ca4970dbf80cecc88d48de66ce9747332a3dbcf125a27ef217",
+    "role_switch_model_60_files": "10525f95236f079f24c8804308223adfff426c8f2faa057f321e22c9e9aad48d"
+  },
+  "outputs": {
+    "docs/final-report/generated/figures/v7/switch-datapath-v7.pdf": "0c019bac2d78a3f9969bfb54fe30d56a47aed8b0669be2902c214853322251c5",
+    "docs/final-report/generated/figures/v7/v7-dynamic-recovery-panel.pdf": "3dcdb4c5cb9ca8a1cef406d5aed2aeb98bf5ed2471747edea01e0d1ecc46a210",
+    "docs/final-report/generated/figures/v7/v7-knee-capacity-panel.pdf": "18f618d3e19fc1a516986cbc9553af3eaaafa5aad28a143b80f6e0a90de70eef",
+    "docs/final-report/generated/figures/v7/v7-ordering-panel.pdf": "e8bd73f668e3f4d9ad52970332b47792ecd8622c1c900455b08be883357c2bc8",
+    "docs/final-report/generated/figures/v7/v7-pareto-frontier.pdf": "71b63778cac8b7d606cabbc9f69943fd18d9b73068618cb4d1f2c2045ec5629a",
+    "docs/final-report/generated/figures/v7/v7-request-delay.pdf": "ed5ea00b380036c8d63f3c602e125777073456c18f101121a7f0a75331613d88",
+    "docs/final-report/generated/figures/v7/v7-request-delay.svg": "a1a3b7ebf9d898b445d40d7ff2fbca3e7ff495a5adf5422b10b49eaaca8ddda3",
+    "docs/final-report/generated/figures/v7/v7-request-delay.png": "75bcb4cb873ecd7681806d7489ccbe2b79abe482095eb31a7d9a662552bf111d",
+    "docs/final-report/generated/v7_results.tex": "8e4761f018fefc675e33ac49d9c16b21a381380a7332b48dfc90a5961a09d4d7"
+  },
+  "evidence": {
+    "trained_rtl": "SCHEDULER_RTL 529-548",
+    "near_rtl": "SCHEDULER_RTL 529-548",
+    "p1_p4": "MODEL_ONLY 5331 jobs",
+    "dynamic": "MODEL_ONLY 7401-7420 + SCHEDULER_RTL seed 7401"
+  }
+}

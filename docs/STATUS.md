@@ -1,5 +1,25 @@
 # CXL Scheduler status
 
+## V12 unified switch RTL — 2026-11-30
+
+- Local PASS for `POLICY=0..6` with 48/48 clean Verilator lints, 1/1 invalid-policy rejection, 48/48 builds, and 54/54 executed cocotb tests across 48/48 passing regressions. Policies 5 and 6 each passed all six cycle-by-cycle comparisons. Policy 6 elaborated one shared arrival counter plus timestamp storage per FIFO.
+- The V12 RTL seal is complete and all six offline FastX bundles are prepared. DC/PT and Formality execution are pending. The [development report](DEVELOPMENT_REPORT.md) records the run commands, provenance, and artifact hashes.
+
+## Final Report V11.1 Release — 2026-11-29
+
+- **Release status**: Complete ([`output/pdf/cxl-scheduler-v11.1-20261129.pdf`](../output/pdf/cxl-scheduler-v11.1-20261129.pdf), 19 pages, `DIAG_COUNT=0`, SHA-256 `c017ac29dcc341f07f228a17598daa8d34c01f5a1d93ac9f4fd9ce3fe6bf0bb7`), backed by [`docs/final-report/V11.1_CHANGELOG.md`](final-report/V11.1_CHANGELOG.md); baseline V11 PDF (`c73127b9...`), `specs/CXL_SPEC.md`, and standalone `cgof_unit_top.sv` (`4517491f...`) preserved untouched.
+- **Unified `switch_top` Stage 2 & FastX SAED32 parity**: `switch_top` (`POLICY=4`, `L_TS_EN=0`) passed `21/21` lints, negative `POLICY=5` build check, and `13/13` regressions (`9b27c4bc...`, sealed `sources.zip` `c66ceeab...`). Audited 6-build FastX SAED32 (`rr1` vs. `stage2`, `N=4,8,16`, `v11.1-unified-switch-results-20261129.json` `ec607e75...`): `6/6` Formality `SUCCEEDED` (`0` unread FFs), `5/6` PT `ALL_CHECKS_TESTED_AND_MET`, `0.00 um^2 / 0 FF / 0.000 ns` delta vs. standalone `cgof_unit_top` Stage 2 (`336,313.336` AU, `12.648` ns setup slack, `+6.24%` / `+493` FFs vs. unified `rr1-n16`).
+- **Targeted `B1_CTRL` & `B3_ACCT` validation**: `804/804 BIT_EXACT` RTL runs (`18/18` traces, `9,939,486` cycles, `134,769,976` pin checks; `rtl-manifest.json` `d65aa28978a3c56fc5476ff4b14943c1bf2834202b06359cd38a69335136`) + `1,200` B3 Python replays (`0.0` diff, `100%` drain). Establishes single-Sparse `B1_CTRL` slopes (`7.483` RR1 vs. `3.503` CGOF OF/RR; complete-seed `7.489` vs. `3.504`) and `B3_ACCT` `rho_H=0.85` active-plus-drain (`21,591.2-22,312.4`) vs. active-window (`20,628.5-21,342.8`) refusal accounting (`0.8985` Goodput, tested grid `2.125x` mean / `2.83x` `>=90%`-seed vs. RR1).
+- **Automated checks & cross-family / referee sign-off**: `19 passed in 13.58s` pytest (`test_v11_n16_benchmarks.py`, `test_v11_1_validation.py`, `test_v11_1_unified_fastx.py`, `test_v11_1_figures.py`); R7 `claude-opus-5-5` (medium) `10/10` visual `PASS` + `claim-audit PASS` (`21` groups, `0` material; Kiro 401 on solo peer-review), followed by sanctioned `group/gpt-6.1-sol` (high) Round 10 sign-off **`10.0/10, Ready: Yes`** (`01a2293f-409a-7002-81c4-6394bde3de99`).
+- **Remaining `NOT_RUN` exclusions**: SAIF power (`RR1`, `FAI-ImmBuf`, `Stage 1-2`), `E4a` 10M-cycle `N=16` training, unified `switch_top` re-synthesis of `Main`/`FCFS`/`RR10`, and coupled CXL/DRAM endpoint timing.
+
+## Final Report V11 Release — 2026-11-29
+
+- **Release status**: Complete ([`output/pdf/cxl-scheduler-v11-20261129.pdf`](../output/pdf/cxl-scheduler-v11-20261129.pdf), 15 pages, `DIAG_COUNT=0`, SHA-256 `c73127b9f687874920aa976b3c23c2b2277f5de61e949c9e2d4da3959fa7f787`), backed by [`docs/final-report/V11_CHANGELOG_AND_BLOCKERS.md`](final-report/V11_CHANGELOG_AND_BLOCKERS.md).
+- **Targeted N=16 Multi-Heavy RTL validation**: `5/5` lint clean, `5/5` strict Verilator 5.052 builds, **`2,100/2,100` PASS & result-level `BIT_EXACT`** (`20,757,705` cycles, `275,529,919` pin checks, `11/11` event traces exact; `420/420` Stage 2 `L_TS_EN=0` runs with `4,152,381` zero-`head_ts` checks). CGOF (2:1, OF) cuts `H=8` Burst FCT Mean by `47.4%` (`1.90x`, `38.16 vs. 72.56` RR1; Stage 2 `38.50`, `1.88x`), raises closed-loop Sparse batches over RR1 by `+21.4%` at `(4,60)` and `+31.5%` at `(8,80)` (where Main FAI is highest), and sustains `>=90%` joint-SLO compliance through `0.85` (`2.125x` RR1's classifier-consistent `0.40` mean-SLO limit; `2.83x` fixed-initial-class `0.30`). Where RR1 wins (`N4`/`E4b` Heavy Gap, `H=1,T=40` vs Stage 2) and where Main FAI wins (open-loop Burst FCT Mean at `H>=4` / all metrics at `H=8`, `T_comp=300` & `(8,80)` throughput) remain explicitly scoped.
+- **Cross-family sign-off**: Codex R1 hit ChatGPT usage limit; switched per owner approval to fresh `claude-opus-5-5` (medium). Round 6 Claim Audit (`21f03580-1b0a-4719-a78e-1f5143a2d16e`) **`PASS`** (`0` material findings); Round 6 Peer Review (`274ab01f-1e2c-4564-ba64-776b8224a808`) **`8.6/10, Ready: Yes`**.
+- **Explicit open blockers (`NOT_RUN`)**: Consolidated unified `switch_top` CGOF + `L_TS_EN=0` SAED32 re-synthesis, SAIF power for RR1 / FAI-ImmBuf / Stage 1–2 CGOF, E4a 10M-cycle N=16 training, and full-system DRAM/CXL.mem endpoint latency.
+
 ## Evidence-review follow-up — 2026-11-01
 
 P0–P4 contract fixes and two separate `MODEL_ONLY` Buffer screens are complete.

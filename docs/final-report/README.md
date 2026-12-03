@@ -1,6 +1,78 @@
 # ECE 509 final report
 
-## Current accepted revision — November 2, 2026
+## v8 scheduler selection revision — November 19, 2026
+
+**[Read the revised report (PDF, 7 pages)](../../output/pdf/cxl-scheduler-v8-20261119.pdf)**
+
+The revision follows the [Zotero-informed outline](V7_REVISION_FRAMEWORK.md). It leads with the four-host trained RTL comparison, tests service allocation in fixed-class controls, and shows how burst timing changes the sixteen-host model results. The final section connects Sparse request delay and Heavy service spacing to complete mapped cost. The sixteen-host performance comparison uses a fixed-class model.
+
+- [LaTeX driver](main-v8.tex), [manuscript body](sections/hotnets-body-v8.tex), and [figure and table generator](generate_v8_figures.py)
+- [Four-host burst RTL](generated/figures/v8/trained-bursts.png), [matched service targets and round size](generated/figures/v8/matched-share.png), and [sixteen-host paired differences](generated/figures/v8/multihost-paired.png)
+- [Data, writing provenance, and release checks](../DEVELOPMENT_REPORT.md#2026-11-19--v8-scheduler-selection-revision)
+
+To generate the v8 figures and model table, run `python -B docs/final-report/generate_v8_figures.py` from the repository root. The generator verifies the local evidence pins described in the development report. The driver also reads the preserved v7 trained table and the first two v7 figures. From `docs/final-report`, build with `pdflatex --disable-installer -interaction=nonstopmode -halt-on-error -file-line-error -output-directory=../../output/pdf -jobname=cxl-scheduler-v8-20261119 main-v8.tex` twice.
+
+## v7 latency analysis revision — November 19, 2026
+
+**[Read the revised final report (PDF, 8 pages)](../../output/pdf/cxl-scheduler-v7-latency-analysis-20261119.pdf)**
+
+*From Service Classes to Hardware Costs: An RTL Study of CXL-Inspired Switch Scheduling* by Jay Chiang and Daniel Chou.
+
+The latency revision names the independent-arrival and eight-request burst workloads throughout the paper. Table 3 gives mean delay by Sparse host, pooled Sparse P99, and the longest observed request delay for seven RTL policies. The text explains Heavy host waiting separately from gaps between its output transfers. One held-out role-switch scenario has six RTL runs checked against the model. The twenty matched dynamic comparisons use model results.
+
+- [LaTeX driver](main-v7.tex), [manuscript body](sections/hotnets-body-v7.tex), and [generated table](generated/v7_results.tex)
+- [Vector figure generator](generate_v7_figures.py), [tests](test_v7_figures.py), and [input/output SHA-256 manifest](generated/v7_figure_manifest.json)
+- [Editable Figure 1](generated/figures/v7/switch-datapath-v7.drawio), [vector PDF](generated/figures/v7/switch-datapath-v7.pdf), and [PNG preview](generated/figures/v7/switch-datapath-v7.png)
+- [Figure 2 request-latency timeline](generated/figures/v7/v7-request-delay.png), [vector PDF](generated/figures/v7/v7-request-delay.pdf), and [editable SVG](generated/figures/v7/v7-request-delay.svg)
+- [Scheduling and workload controls](../reviews/v7-literature-controls-20261118.json), [CGOF held-out validation](../reviews/dynamic-role-switch-v2-cgof-7401-acceptance-20261118.json), and [Main held-out validation](../reviews/dynamic-role-switch-v2-a4-acceptance-20261105.json)
+- [Latency revision, build, and evidence provenance](../DEVELOPMENT_REPORT.md#2026-11-19--v7-per-host-latency-and-workload-names)
+
+PDF SHA-256 `1f6b7aa881297300573c0fc7bf861b22150f9fb30ff33536729ec7618aae2761`.
+Figure manifest SHA-256 `4f93d584135393a9bc0db387ed13ee5cc0d07a67443c0efe7ba8c7fec3ca195c`.
+
+Figure 2 names the three timing events and shows the mean and P99 for each interval in one accepted RTL run. The [figure review](../DEVELOPMENT_REPORT.md#2026-11-19--v7-request-latency-figure) records its source data and literature examples. The [November 18 release](../../output/pdf/cxl-scheduler-v7-20261118.pdf) preserves the previous PDF.
+
+Build the saved report with two PDFLaTeX passes. To regenerate the five vector evidence figures, use the local accepted evidence listed in the manifest.
+
+```sh
+python -B docs/final-report/generate_v7_figures.py
+python -B -m pytest -q -p no:cacheprovider docs/final-report/test_v7_figures.py
+cd docs/final-report
+pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -recorder \
+  -output-directory=../../output/pdf -jobname=cxl-scheduler-v7-latency-analysis-20261119 main-v7.tex
+pdflatex -interaction=nonstopmode -halt-on-error -file-line-error -recorder \
+  -output-directory=../../output/pdf -jobname=cxl-scheduler-v7-latency-analysis-20261119 main-v7.tex
+```
+
+The final compile had zero errors, undefined citations or references, and overfull boxes. All pages were rendered at 150 dpi for visual review.
+
+### v7 reproduction notes
+
+Each matched repetition uses the same seed across the policies being compared. The seed numbers identify inputs within a workload. The evidence files distinguish cohorts that reuse the same seed range under different workloads and record the exact run configurations.
+
+| Report evidence | Random seeds | Run records |
+| --- | --- | --- |
+| Trained RTL comparison, Figure 2 example, and separate Main replay | 529–548 for confirmation, 529 for the Figure 2 burst example, 509 for the replay | [Confirmation](../experiments/revision-20261023/CONFIRMATION_RESULTS.md), [diagnostic replay](../reviews/v7-literature-controls-20261118.json) |
+| Near-load finite-Heavy RTL | 529–548 | [Finite-Heavy aggregate](../../artifacts/implementation/cgof-rtl-diagnosis/confirmation-finite-heavy-fixed-20261029/aggregate.json) |
+| RTL comparison of grant order | 6501–6520 with 256-cycle windows, 6601–6605 for exploration with 5-million-cycle windows | [Confirmation](../../artifacts/implementation/cgof-rtl-ordering-confirmation/acceptance-20261101T045246Z.json), [exploration](../../artifacts/implementation/cgof-rtl-ordering-w5m-production/acceptance-w5m-campaign-20261102T154205Z.json) |
+| RTL probes of FIFO depth, readiness, and roles | 7291 for the bursty-readiness depth probe, 7301 for the engineering pilot | [Depth-probe record](update-20261029/FOLLOWUP_EXPERIMENTS.md), [pilot acceptance](../reviews/dynamic-role-switch-v2-a3-clean-acceptance-20261104.json) |
+| Held-out role-switch RTL check | 7401, shared by all six runs | [Main acceptance](../reviews/dynamic-role-switch-v2-a4-acceptance-20261105.json), [CGOF acceptance](../reviews/dynamic-role-switch-v2-cgof-7401-acceptance-20261118.json) |
+| Models of matched service targets, offered load, burstiness, role switches, and blacklist clearing | 6201–6220 for matched targets and offered load, 529–548 for burstiness and blacklist clearing, 7401–7420 for 25,000-cycle trajectories and 7401 for the single 5-million-cycle trajectory | [Model campaign manifest](../../artifacts/implementation/v7-literature-controls-20261118-v2/manifest.json) |
+| Held-out models with changing and fixed host roles | 7401–7420 | [Contrast analysis](../reviews/dynamic-role-switch-v2-confirmation-analysis-20261106.json) |
+| W256 lag and four-window W5M capacity controls | 6101–6105 for lag, 8101–8105 for capacity | [Lag summary](../../artifacts/implementation/evidence-review-arrival-20261101T072532Z/summary.json), [capacity acceptance](../reviews/capacity-absorption-acceptance-20261107.json) |
+| Four-host matched power | 509–511 for each arrival workload | [Power results](../CGOF_POWER_RESULTS_2026-11-07.md) |
+
+Figure 1 is a pinned Draw.io input. To revise it, run the builder and export from the repository root. Refresh the Figure 1 PDF hash in `generate_v7_figures.py` after verifying the export, then regenerate the manifest and compile the report.
+
+```sh
+python -B docs/final-report/generated/figures/v7/build_switch_datapath_v7.py
+cd docs/final-report/generated/figures/v7
+drawio -x -f pdf -e -b 10 -o switch-datapath-v7.pdf switch-datapath-v7.drawio
+drawio -x -f svg -e -b 10 -o switch-datapath-v7.svg switch-datapath-v7.drawio
+drawio -x -f png -e -b 10 -s 2 -o switch-datapath-v7.png switch-datapath-v7.drawio
+```
+
+## Historical accepted revision — November 2, 2026
 
 **[Read the full report (PDF, 15 pages)](cxl-scheduler-revised-20261102.pdf)**
 

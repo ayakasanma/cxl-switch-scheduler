@@ -81,6 +81,15 @@ class PowerConfigurationGuards(unittest.TestCase):
                 configuration["PARAM_RR_QUANTUM"] = 1
                 self.assertIn("unsupported/unfrozen", self.guard(configuration, policy=policy, n_src=n_src))
 
+    def test_supplementary_rr1_accepts_quantum_1_only(self):
+        for n_src in (4, 8, 16):
+            configuration = dict(self.configuration, TOP_MODULE="switch_top", POLICY_NAME="rr1",
+                                 PARAM_N_SRC=n_src, PARAM_RR_QUANTUM=1)
+            self.assertEqual(self.guard(configuration, policy="rr1", n_src=n_src),
+                             "TEST_REACHED_EDA_BOUNDARY")
+            configuration["PARAM_RR_QUANTUM"] = 10
+            self.assertIn("unsupported/unfrozen", self.guard(configuration, policy="rr1", n_src=n_src))
+
     def test_unknown_top_is_rejected(self):
         self.assertIn("unsupported top", self.guard(dict(self.configuration, TOP_MODULE="unknown_top")))
 

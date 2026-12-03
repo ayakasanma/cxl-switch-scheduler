@@ -1,0 +1,36 @@
+% Generated from pinned v10 evidence by generate_v10_figures.py. Do not edit.
+\newcommand{\VTenEtwoTable}{%
+\begin{tabular}{@{}lccc@{}}\toprule
+Policy & Indep.\ P99 / Gap & Sync.\ P99 / Gap & Ready 0.90 P99 / Gap \\\midrule
+Main (10:10) & 21.00 / 11.00 & 51.80 / 11.00 & 23.45 / 14.30 \\
+RR10 & 17.85 / 16.60 & 31.80 / 25.30 & 20.70 / 19.40 \\
+RR1 & 16.65 / 3.05 & 31.00 / 4.00 & 20.30 / 6.15 \\
+WRR (1,2,2,2) & 13.55 / 5.00 & 28.00 / 7.00 & 16.75 / 7.55 \\
+IWRR (1,2,2,2) & 13.50 / 5.00 & 28.00 / 7.00 & 16.75 / 7.55 \\
+CGOF (2:1, OF) & 12.35 / 5.10 & 27.00 / 7.00 & 15.45 / 7.60 \\
+CGOF (2:1, RR) & 12.30 / 6.05$^\dagger$ & 27.00 / 7.00 & -- \\
+Class (6:1) & 10.30 / 7.00 & 27.00 / 7.00 & 13.15 / 11.60 \\
+\bottomrule\end{tabular}}
+
+\newcommand{\VTenMultihostTable}{%
+\begin{tabular}{@{}lccccc@{}}\toprule
+Arrival pattern per 1{,}024-cycle block & Main & RR10 & RR1 & CGOF (1:1, OF) & CGOF (2:1, OF) \\\midrule
+Eight per Sparse host, independent starts & 42.20 / 15.10 & 29.10 / 31.30 & 28.10 / 6.45 & 27.55 / 6.70 & 21.45 / 9.75 \\
+Eight per Sparse host, same-cycle start & 274.50 / 16.30 & 142.45 / 140.15 & 145.05 / 21.90 & 145.00 / 31.95 & 140.45 / 39.50 \\
+24 total Sparse requests, independent starts & 13.55 / 7.00 & 14.45 / 6.75 & 5.75 / 4.85 & 5.60 / 4.95 & 4.30 / 6.20 \\
+\bottomrule\end{tabular}}
+
+\newcommand{\VTenHardwareTable}{%
+\begin{tabular}{@{}lrrrccc r@{}}\toprule
+ & \multicolumn{3}{c}{Cell area (AU)} & \multicolumn{3}{c}{Worst setup slack (ns)} & N4 power \\
+Policy & N4 & N8 & N16 & N4 & N8 & N16 & (mW) \\\midrule
+RR1 (E3a) & 78,993.040 & 158,196.256 & 316,550.844 & 20.518 & 19.855 & 18.764 & -- \\
+RR10 & 79,047.172 & 158,260.809 & 316,614.126 & 20.519 & 19.670 & 18.694 & 2.559--2.561 \\
+FCFS & 103,970.058 & 208,437.731 & 416,886.135 & 13.072 & 8.715 & 3.892 & 3.355--3.357 \\
+Main & 110,089.846 & 219,344.575 & 437,622.507 & 10.496 & 5.714 & 1.158 & 3.465--3.467 \\
+FAI-ImmBuf & 110,058.332 & -- & -- & 10.547 & -- & -- & -- \\
+CGOF (1:1, OF) & 106,163.067 & 212,027.006 & 423,513.448 & 12.683 & 8.136 & 3.158 & 3.415--3.417 \\
+CGOF (2:1, OF) & 109,794.785 & 218,863.734 & 436,771.124 & 10.399 & 5.675 & 1.249 & 3.461--3.463 \\
+CGOF (2:1, RR) Stg. 1 & 108,744.408 & 216,436.151 & 431,816.841 & 17.471 & 15.167 & 12.649 & -- \\
+CGOF (2:1, RR) Stg. 2 & 84,627.666 & 168,456.812 & 336,313.336 & 17.470 & 15.167 & 12.648 & -- \\
+\bottomrule\end{tabular}}

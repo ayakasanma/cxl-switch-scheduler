@@ -1,0 +1,93 @@
+\onecolumn
+\section{Reproducibility, Run-Count Accounting, and Seed Reconciliation}
+\label{app:repro-v11}
+
+\subsection{Headline Run-Count Accounting Across Campaigns}
+Table~\ref{tab:runcount-v11_1} reconciles the headline RTL and V11/V11.1 evaluation campaigns referenced across the body and tables (excluding supplementary V10 N4 \texttt{MODEL\_ONLY} ablations, 20 paired near-load controls, and a separate four-window seed-7401 run) so readers can trace workloads $\times$ policies $\times$ evidence tier:
+\begin{itemize}\raggedright\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+\item \textbf{V10 Baseline RTL Cohorts (460 runs):} 140 trained N4 bursts/arrivals runs (7 policies $\times$ 20 seeds 529--548), 300 N16 finite-Heavy E4b runs (5 policies $\times$ 3 arms $\times$ 20 seeds), and 20 N4 E2a Stage~2 CGOF~(2:1,~RR) runs.
+\item \textbf{V11 N=16 Multi-Heavy Campaigns (2,100 RTL + 2,520 Confirmation + 756 Pilot):} 21 workloads (B1: 4, B2: 5, B3: 12) $\times$ 5 RTL policies (Main, RR10, RR1, CGOF~(2:1,~OF), Stage~2 CGOF~(2:1,~RR)) $\times$ 20 seeds (101--120) $= 2{,}100$ Verilator runs ($2{,}100/2{,}100$ \texttt{BIT\_EXACT}); expanded with \texttt{CGOF (1:1, OF)} to 6 policies in Python ($2{,}520$ runs) alongside an early 6-seed pilot ($756$ runs, seeds 101--106).
+\item \textbf{V11.1 Validation \& Unified Switch Suites (817 RTL + 1,600 Model runs):} (a)~\texttt{B1\_CTRL} fixed-one-Sparse mechanism control: $4\text{ Heavy counts}\;(H\in\{1,2,4,8\}) \times 5\text{ policies} \times 20\text{ seeds} = 400$ RTL runs + 4 seed-101 standalone \mbox{\texttt{cgof\_unit\_top}} Stage~2 cross-checks ($404/404$ \texttt{BIT\_EXACT}) paired with 400 Python reference runs; (b)~\texttt{B3\_ACCT} traffic accounting: all 1,200 5-policy V11 B3 runs replayed bit-exact in Python plus $4\text{ SLO-boundary loads}\;(0.30, 0.40, 0.60, 0.85) \times 5 \times 20 = 400$ instrumented RTL runs ($400/400$ \texttt{BIT\_EXACT}); and (c)~13 unified \mbox{\texttt{switch\_top}} Verilator regressions (\texttt{POLICY=0..4}, PASS; alongside 21 lints and 1 negative \texttt{POLICY=5} build check), feeding 6 serialized FastX SAED32 builds.
+\end{itemize}
+
+\begin{table}[ht!]
+\centering\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\caption{Headline RTL and V11/V11.1 campaign run-count reconciliation (excluding supplementary V10 N4 \texttt{MODEL\_ONLY} ablations, 20 paired near-load controls, and a separate four-window seed-7401 run; 21 lints and the negative \texttt{POLICY=5} build check are reported separately).}
+\label{tab:runcount-v11_1}
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+Campaign & Top / Variant Scope & Workloads & Pol. & Runs & Evidence Tier / Outcome \\\midrule
+V10 N4 Trained RTL & \texttt{switch\_top} (7 policies, seeds 529--548) & 1 suite & 7 & 140 & \texttt{RTL\_SIM} (BIT\_EXACT) \\
+V10 N16 Finite-Heavy E4b & \texttt{switch\_top} + \texttt{cgof\_unit\_top} (20 seeds) & 3 arms & 5 & 300 & \texttt{RTL\_SIM} (BIT\_EXACT) \\
+V10 N4 E2a Stage~2 Control & \texttt{cgof\_unit\_top} (\texttt{ELIGIBLE\_RR=1, L\_TS\_EN=0}) & 1 arm & 1 & 20 & \texttt{RTL\_SIM} (BIT\_EXACT) \\
+V11 Exploration Pilot & Python reference model (seeds 101--106) & 21 & 6 & 756 & \texttt{MODEL\_ONLY} \\
+V11 N16 Confirmation & Python reference model (seeds 101--120) & 21 & 6 & 2,520 & \texttt{MODEL\_ONLY} (BIT\_EXACT on 2,100) \\
+V11 N16 Multi-Heavy RTL & 5 RTL policies (excl.\ 1:1 OF), seeds 101--120 & 21 & 5 & 2,100 & \texttt{RTL\_SIM} (2,100/2,100 BIT\_EXACT) \\
+V11.1 \texttt{B1\_CTRL} Model$^{b}$ & Python reference model ($H\in\{1,2,4,8\}$, 20 seeds) & 4 & 5 & 400 & \texttt{MODEL\_ONLY} (parity check) \\
+V11.1 \texttt{B1\_CTRL} RTL & Unified \texttt{switch\_top}$^{c}$ (15 grant/credit traces) & 4 & 5 & 400 & \texttt{RTL\_SIM} (400/400 BIT\_EXACT) \\
+V11.1 Stage~2 Cross-Check & Standalone \texttt{cgof\_unit\_top} (seed 101, 3 traces) & 4 & 1 & 4 & \texttt{RTL\_SIM} (4/4 BIT\_EXACT) \\
+V11.1 \texttt{B3\_ACCT} Model$^{b}$ & Python replay of V11 12-load B3 suite (all counters) & 12 & 5 & 1,200 & \texttt{MODEL\_ONLY} (0.0 diff vs.\ V11 RTL) \\
+V11.1 \texttt{B3\_ACCT} Boundary RTL & Loads 0.30, 0.40, 0.60, 0.85 ($\times 20$ seeds)$^{c}$ & 4 & 5 & 400 & \texttt{RTL\_SIM} (400/400 BIT\_EXACT) \\
+V11.1 Unified \texttt{switch\_top} & Direct regression configs$^{a}$ (\texttt{POLICY=0..4}) & 13 cfg & 5 & 13 & \texttt{RTL\_SIM} (13/13 regression PASS) \\\midrule
+\textbf{Reconciled Total} & \textbf{Headline RTL + Model executions (incl.\ replays$^{b}$)} & -- & -- & \textbf{8,253} & \textbf{3,377 RTL + 4,876 Model} \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\raggedright\scriptsize $^{a}$The 13 unified \texttt{switch\_top} tests are single-seed direct/randomized Verilator regressions rather than multi-seed statistical sweeps. $^{b}$\texttt{B1\_CTRL} Model (400 runs) and \texttt{B3\_ACCT} Model (1,200 replays) cross-check the same workload configurations as their paired RTL suites rather than adding independent statistical seeds. $^{c}$Within these 5-policy validation suites, CGOF~(2:1,~OF) runs on standalone \texttt{cgof\_unit\_top} (80 runs each) while Main, RR10, RR1, and Stage~2 run on unified \texttt{switch\_top}.
+\end{table}
+
+\subsection{Repository Scripts, Manifests, and Cryptographic Digests}
+All results in V11.1 trace to SHA-256-pinned manifests atop base git commit \texttt{0b83fe12e306} plus the sealed unified \mbox{\texttt{switch\_top}} RTL snapshot \texttt{artifacts/\allowbreak implementation/\allowbreak v11.1-unified-switch-rtl-20261129/\allowbreak sources.zip} (\texttt{c66ceeab...})~\cite{artifact}:
+\begin{itemize}\raggedright\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
+\item \textbf{N4/N16 V10 Manifest:} \texttt{docs/final-report/generated/v10\_figure\_manifest.json} pins 13 upstream records (140 trained N4 RTL files, 300 N16 E4b RTL runs, 20 N4 E2a Stage~2 RTL runs, 25 SAED32 W-2024.09 synthesis artifacts).
+\item \textbf{V11 N=16 Multi-Heavy RTL:} \texttt{scripts/run\_v11\_n16\_benchmarks\_\{model,rtl\}.py} and \texttt{sim/experimental/test\_v11\_n16\_benchmarks\_rtl.py} (\texttt{artifacts/implementation/v11-n16-rtl-20261129/}: 2,100/2,100 \texttt{BIT\_EXACT}, 20.76M cycles, 275.5M pin checks, 11/11 trace matches).
+\item \textbf{V11.1 Validation \& Unified Switch Bundles:} \texttt{scripts/run\_v11\_1\_validation\_\{model,rtl\}.py} (804/804 \texttt{BIT\_EXACT} RTL runs, 9.94M cycles, 134.8M pin checks, 15 \texttt{B1\_CTRL} + 3 cross-check = 18/18 traces); \texttt{scripts/run\_v11\_1\_unified\_switch\_rtl.py} (21/21 lints, negative \texttt{POLICY=5} check, 13/13 sims PASS, sealed in \texttt{sources.zip}); and \texttt{scripts/prepare\_v11\_1\_unified\_fastx.py} + \texttt{unified-audit.py} (6/6 unified FastX builds \texttt{AUDITED}).
+\item \textbf{V11.1 Figure Generator:} \texttt{docs/final-report/generate\_v11\_1\_figures.py} verifies all 23 pinned inputs (13 V10 + 4 V11 JSONs [\texttt{rtl-20seeds-manifest}, \texttt{rtl-summary}, \texttt{rtl-traces}, \texttt{model-summary}] + 6 V11.1 JSONs/manifests; Table~\ref{tab:sha-v11} displays the 8 headline artifacts) before emitting Figures~1--9, \texttt{v11\_1\_results.tex}, and \texttt{v11\_1\_figure\_manifest.json}. Table~\ref{tab:evidence-v11} summarizes all \texttt{NOT\_RUN} exclusions.
+\end{itemize}
+
+\begin{table}[ht!]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\caption{Full 64-character SHA-256 digests of primary V11, V11.1, and sealed unified RTL manifests (all checked automatically by \texttt{generate\_v11\_1\_figures.py}).}
+\label{tab:sha-v11}
+\VElevenOneShaTable
+\end{table}
+
+\subsection{Reconciliation of 6-Seed Exploration vs.\ 20-Seed RTL Confirmation}
+Scaling from the 6-seed \texttt{MODEL\_ONLY} pilot (101--106) to 20 matched \texttt{RTL\_SIM} seeds (101--120) preserves all directional conclusions while tightening two high-variance regimes: (1) in B2 ($H=4, T_{\text{comp}}=300$), the 6-seed Stage~2 vs.\ CGOF~(2:1,~OF) gap (55.21 vs.\ 35.83~cycles, 673.5 vs.\ 713.8 batches) matches our 20-seed RTL restricted to those same seeds 101--106 exactly (55.21 vs.\ 35.83~cycles) before narrowing to 43.46 vs.\ 32.91~cycles across all 20 seeds (both below RR1's 50.16~cycles), consistent with the shift reflecting expanded seed sampling (6 to 20 seeds) rather than model error; and (2) in B3 ($\rho_H\in[0.70, 0.85]$), Main FAI failed the 6-seed pilot mean SLO at both $\rho_H=0.70$ (40.00 / 51.33, 50\% seed pass) and $\rho_H=0.85$ (40.67 / 53.00, 33.3\% seed pass) before 20-seed RTL sampling brought the mean within thresholds at $\rho_H=0.85$ (37.00 / 46.60), whereas per-seed pass rate still remained 50\%--70\% (vs.\ 95\% for OF and 90\%--95\% for Stage~2).
+
+\section{Complete \texorpdfstring{$N=16$}{N=16} Multi-Heavy RTL Tables (B1, B2, and B3)}
+\label{app:b-tables-v11}
+Tables~\ref{tab:b1-v11}--\ref{tab:b3acct-full-v11_1} list every policy mean, 95\% bootstrap confidence interval, Heavy Gap, Weighted Speedup, per-seed joint-SLO pass rate, and full 12-load lossless \texttt{B3\_ACCT} traffic total across all 20 matched Verilator~\texttt{RTL\_SIM} seeds (101--120).
+
+\begin{table}[ht!]
+\centering\footnotesize
+\caption{Benchmark 1 multi-Heavy contention scaling across 20 matched N=16 \texttt{RTL\_SIM} seeds (cycles, lower better except speedup).}
+\label{tab:b1-v11}
+\VElevenBOneTable
+\end{table}
+
+\begin{table}[ht!]
+\centering\footnotesize
+\caption{Benchmark 2 closed-loop Sparse application performance across 20 N=16 \texttt{RTL\_SIM} seeds (8-req batches stalled by $T_{\text{comp}}$; held-class \texttt{cls\_consistent\_all=false}). All CGOF~(2:1,~OF) vs.\ RR1 improvements exhibit non-overlapping 95\% bootstrap CIs; body percentages reflect unrounded 20-seed means (e.g., $694.55/528.35=+31.46\%$, rounded to $+31.5\%$).}
+\label{tab:b2-v11}
+\VElevenBTwoTable
+\end{table}
+
+\clearpage
+\begin{table}[ht!]
+\centering\footnotesize
+\setlength{\tabcolsep}{5.2pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{Benchmark 3 full 12-point joint SLO sweep across 20 N=16 \texttt{RTL\_SIM} seeds ($p_{\text{ready}}=0.90$). Each cell reports Sparse P99 / Burst FCT P99 above the 20-seed joint SLO pass rate (Sp.\ P99 $\le 40$ and FCT P99 $\le 48$ cycles).}
+\label{tab:b3-v11}
+\VElevenBThreeTable
+\end{table}
+
+\begin{table}[ht!]
+\centering\footnotesize
+\setlength{\tabcolsep}{5.0pt}
+\caption{Benchmark 3 full 12-load lossless traffic accounting (\texttt{B3\_ACCT}, 1,200 \texttt{BIT\_EXACT} replays matching V11 RTL to 0.0 difference across common completion, drain, and Goodput counters at all 12 loads, with full queue/backpressure parity verified in 400 instrumented boundary RTL runs; 100\% drain completion and zero dropped transfers throughout). Here \texttt{Drain} = mean tail drain cycles per run. \texttt{HvGen}, \texttt{SpGen}, \texttt{TotFire}, \texttt{Drain}, \texttt{Goodput}, and \texttt{HvDel} match across all five evaluated policies; \texttt{HvBP} (cumulative active-plus-drain host-cycles of Heavy ingress offer refusal, \texttt{!in\_ready}, FIFO full) and \texttt{Pk(F/O)} list \texttt{CGOF (2:1, OF)} values.}
+\label{tab:b3acct-full-v11_1}
+\VElevenBThreeAcctTable
+\end{table}

@@ -1,0 +1,458 @@
+{
+  "schema": "cxl-v2-cgof-7401-acceptance-v1",
+  "status": "P5_PASS_GEQ_PASS",
+  "date": "2026-11-18",
+  "seed": 7401,
+  "spec": {
+    "policies": [
+      "1:1",
+      "2:1"
+    ],
+    "case": "role-switch",
+    "mode": "finite-heavy",
+    "ordering": "oldest-first",
+    "seed": 7401,
+    "n_src": 4,
+    "depth": 16,
+    "window": 5000000,
+    "windows": 4,
+    "heavy_work": 17500000,
+    "heavy_sources": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "ready_pattern": "bernoulli",
+    "ready_period": 100,
+    "profile": "near",
+    "max_active_cycles": 24000000
+  },
+  "runs": [
+    {
+      "run_id": "20261118T093329Z_504",
+      "policy": "1:1",
+      "status": "PASS",
+      "source_stable": true,
+      "runner_exit_code": 0,
+      "runner_exit_code_evidence": "Final PASS trailer selects the runner's zero return path after the verifier returned zero",
+      "source_revision": "0b83fe12e306bc604450919fc796af85c7c3fe12",
+      "frozen_source_files": 48,
+      "wall_s": 7143.304,
+      "lint": 1,
+      "lint_pass": 1,
+      "unit_tests": 5,
+      "rtl_jobs": 2,
+      "rtl_jobs_pass": 2,
+      "summary": "artifacts/implementation/cgof-rtl-diagnosis/20261118T093329Z_504/summary.json",
+      "diagnosis_scope": "artifacts/implementation/cgof-rtl-diagnosis/20261118T093329Z_504/diagnosis_scope.json",
+      "stdout": ".setup-logs/implementation/cgof-7401-rtl-anchors-20261118/run-1-stdout.log",
+      "stderr": ".setup-logs/implementation/cgof-7401-rtl-anchors-20261118/run-1-stderr.log"
+    },
+    {
+      "run_id": "20261118T093332Z_532",
+      "policy": "2:1",
+      "status": "PASS",
+      "source_stable": true,
+      "runner_exit_code": 0,
+      "runner_exit_code_evidence": "Final PASS trailer selects the runner's zero return path after the verifier returned zero",
+      "source_revision": "0b83fe12e306bc604450919fc796af85c7c3fe12",
+      "frozen_source_files": 48,
+      "wall_s": 7357.175,
+      "lint": 1,
+      "lint_pass": 1,
+      "unit_tests": 5,
+      "rtl_jobs": 2,
+      "rtl_jobs_pass": 2,
+      "summary": "artifacts/implementation/cgof-rtl-diagnosis/20261118T093332Z_532/summary.json",
+      "diagnosis_scope": "artifacts/implementation/cgof-rtl-diagnosis/20261118T093332Z_532/diagnosis_scope.json",
+      "stdout": ".setup-logs/implementation/cgof-7401-rtl-anchors-20261118/run-2-stdout.log",
+      "stderr": ".setup-logs/implementation/cgof-7401-rtl-anchors-20261118/run-2-stderr.log"
+    }
+  ],
+  "rtl_jobs": 4,
+  "rtl_jobs_pass": 4,
+  "source_stable": true,
+  "lint": 2,
+  "unit_tests": 10,
+  "launcher_exit_evidence": ".setup-logs/implementation/cgof-7401-rtl-anchors-20261118/launcher-exits.json",
+  "provenance": {
+    "source": "orca orchestration worker-show --dispatch ctx_526b3066440d --json --full",
+    "dispatch_id": "ctx_526b3066440d",
+    "task_id": "task_354e972899ca",
+    "launch": {
+      "requested": {
+        "agent": "codex",
+        "model": "group/gpt-6.1-sol",
+        "effort": "high"
+      },
+      "effective": {
+        "agent": "codex",
+        "model": "group/gpt-6.1-sol",
+        "effort": "high"
+      }
+    },
+    "fallback_authorized_on": "2026-10-20",
+    "primary_agent": "Native Claude Code with RTL Agent Team",
+    "fallback_reason": "Native Claude Code rate limit reported in the task dispatch",
+    "delegated_workers": 0
+  },
+  "g_eq": {
+    "status": "4/4 EQUAL",
+    "anchors": 4,
+    "passed": 4,
+    "exclude": [
+      "evidence_kind",
+      "input_hold_checks",
+      "limitations",
+      "native_cgof",
+      "native_coverage",
+      "native_main",
+      "schema",
+      "wall_s"
+    ],
+    "equal_fields": [
+      "drain_cycles",
+      "active_cycles",
+      "generation_roles",
+      "heavy",
+      "classifier",
+      "sparse_p99"
+    ],
+    "report": ".setup-logs/implementation/cgof-7401-rtl-anchors-20261118/geq-7401-20261118.json"
+  },
+  "results": [
+    {
+      "id": "CGOF_1_1-mixed",
+      "run_id": "20261118T093329Z_504",
+      "policy": "1:1",
+      "lane": "mixed",
+      "rtl": "artifacts/implementation/cgof-rtl-diagnosis/20261118T093329Z_504/results/cocotb_finite-heavy-mixed-w5000000-d16-hw1-rr0-seed7401_seed7401__cgof_diagnosis_finite-heavy-mixed-w5000000-d16-hw1-rr0.json",
+      "rtl_sha256": "f41ebdeb1fb4582c611842781d5482bdffa49ccf85621cb1497f22d2f8ea74d3",
+      "model": "artifacts/implementation/dynamic-role-switch-v2-confirm/20261104T100818Z_seed7401/role-switch-mixed-CGOF_1_1.json",
+      "model_sha256": "1a457dcefc4a44658976442d2d682197b56e291967db3179e711a2cfc6cad394",
+      "drain_cycles": 0,
+      "active_cycles": 21874605,
+      "sparse_p99": 3,
+      "heavy_fired": 17500000,
+      "window_class_trajectory": [
+        {
+          "window": 0,
+          "closing_cycle": 4999999,
+          "old_classes": [
+            "H",
+            "H",
+            "H",
+            "H"
+          ],
+          "classes": [
+            "B_H",
+            "H",
+            "H",
+            "H"
+          ]
+        },
+        {
+          "window": 1,
+          "closing_cycle": 9999999,
+          "old_classes": [
+            "B_H",
+            "H",
+            "H",
+            "H"
+          ],
+          "classes": [
+            "L",
+            "H",
+            "H",
+            "H"
+          ]
+        },
+        {
+          "window": 2,
+          "closing_cycle": 14999999,
+          "old_classes": [
+            "L",
+            "H",
+            "H",
+            "H"
+          ],
+          "classes": [
+            "B_L",
+            "B_H",
+            "H",
+            "H"
+          ]
+        },
+        {
+          "window": 3,
+          "closing_cycle": 19999999,
+          "old_classes": [
+            "B_L",
+            "B_H",
+            "H",
+            "H"
+          ],
+          "classes": [
+            "H",
+            "L",
+            "H",
+            "H"
+          ]
+        }
+      ],
+      "g_eq": "EQUAL"
+    },
+    {
+      "id": "CGOF_1_1-isolated",
+      "run_id": "20261118T093329Z_504",
+      "policy": "1:1",
+      "lane": "isolated",
+      "rtl": "artifacts/implementation/cgof-rtl-diagnosis/20261118T093329Z_504/results/cocotb_finite-heavy-isolated-w5000000-d16-hw1-rr0-seed7401_seed7401__cgof_diagnosis_finite-heavy-isolated-w5000000-d16-hw1-rr0.json",
+      "rtl_sha256": "5c6833eaaf0fccf7ef97c4b6267a838db551391f55a828fb4da9aeb8dae4d16a",
+      "model": "artifacts/implementation/dynamic-role-switch-v2-confirm/20261104T100818Z_seed7401/role-switch-isolated-CGOF_1_1.json",
+      "model_sha256": "013a957ceb8d9eaa65109188f0892f234bdd68658d009313b3c1432a7074cd48",
+      "drain_cycles": 0,
+      "active_cycles": 21874605,
+      "sparse_p99": null,
+      "heavy_fired": 17500000,
+      "window_class_trajectory": [
+        {
+          "window": 0,
+          "closing_cycle": 4999999,
+          "old_classes": [
+            "H",
+            "H",
+            "H",
+            "H"
+          ],
+          "classes": [
+            "B_H",
+            "H",
+            "H",
+            "H"
+          ]
+        },
+        {
+          "window": 1,
+          "closing_cycle": 9999999,
+          "old_classes": [
+            "B_H",
+            "H",
+            "H",
+            "H"
+          ],
+          "classes": [
+            "L",
+            "H",
+            "H",
+            "H"
+          ]
+        },
+        {
+          "window": 2,
+          "closing_cycle": 14999999,
+          "old_classes": [
+            "L",
+            "H",
+            "H",
+            "H"
+          ],
+          "classes": [
+            "B_L",
+            "B_H",
+            "H",
+            "H"
+          ]
+        },
+        {
+          "window": 3,
+          "closing_cycle": 19999999,
+          "old_classes": [
+            "B_L",
+            "B_H",
+            "H",
+            "H"
+          ],
+          "classes": [
+            "H",
+            "L",
+            "H",
+            "H"
+          ]
+        }
+      ],
+      "g_eq": "EQUAL"
+    },
+    {
+      "id": "CGOF_2_1-mixed",
+      "run_id": "20261118T093332Z_532",
+      "policy": "2:1",
+      "lane": "mixed",
+      "rtl": "artifacts/implementation/cgof-rtl-diagnosis/20261118T093332Z_532/results/cocotb_finite-heavy-mixed-w5000000-d16-hw2-rr0-seed7401_seed7401__cgof_diagnosis_finite-heavy-mixed-w5000000-d16-hw2-rr0.json",
+      "rtl_sha256": "63a4867c7c2bf8d31a331597bb35dda6e99ded868af8942a8de8a718f3bb6861",
+      "model": "artifacts/implementation/dynamic-role-switch-v2-confirm/20261104T100818Z_seed7401/role-switch-mixed-CGOF_2_1.json",
+      "model_sha256": "e2f0e6199184b76b6edfb402aabb519e6ab5dcd8ce11f8d41cefe119de0d2c95",
+      "drain_cycles": 0,
+      "active_cycles": 21874605,
+      "sparse_p99": 4,
+      "heavy_fired": 17500000,
+      "window_class_trajectory": [
+        {
+          "window": 0,
+          "closing_cycle": 4999999,
+          "old_classes": [
+            "H",
+            "H",
+            "H",
+            "H"
+          ],
+          "classes": [
+            "B_H",
+            "H",
+            "H",
+            "H"
+          ]
+        },
+        {
+          "window": 1,
+          "closing_cycle": 9999999,
+          "old_classes": [
+            "B_H",
+            "H",
+            "H",
+            "H"
+          ],
+          "classes": [
+            "L",
+            "H",
+            "H",
+            "H"
+          ]
+        },
+        {
+          "window": 2,
+          "closing_cycle": 14999999,
+          "old_classes": [
+            "L",
+            "H",
+            "H",
+            "H"
+          ],
+          "classes": [
+            "B_L",
+            "B_H",
+            "H",
+            "H"
+          ]
+        },
+        {
+          "window": 3,
+          "closing_cycle": 19999999,
+          "old_classes": [
+            "B_L",
+            "B_H",
+            "H",
+            "H"
+          ],
+          "classes": [
+            "H",
+            "L",
+            "H",
+            "H"
+          ]
+        }
+      ],
+      "g_eq": "EQUAL"
+    },
+    {
+      "id": "CGOF_2_1-isolated",
+      "run_id": "20261118T093332Z_532",
+      "policy": "2:1",
+      "lane": "isolated",
+      "rtl": "artifacts/implementation/cgof-rtl-diagnosis/20261118T093332Z_532/results/cocotb_finite-heavy-isolated-w5000000-d16-hw2-rr0-seed7401_seed7401__cgof_diagnosis_finite-heavy-isolated-w5000000-d16-hw2-rr0.json",
+      "rtl_sha256": "e07d19fa9723d8a0082648c58ce32074784a79dc9083d8d565707fbdd705ddf0",
+      "model": "artifacts/implementation/dynamic-role-switch-v2-confirm/20261104T100818Z_seed7401/role-switch-isolated-CGOF_2_1.json",
+      "model_sha256": "824bcb8cd24c40fa7d5d5d50bcca0e71172b634c77e62ebfe3464ae41391a30b",
+      "drain_cycles": 0,
+      "active_cycles": 21874605,
+      "sparse_p99": null,
+      "heavy_fired": 17500000,
+      "window_class_trajectory": [
+        {
+          "window": 0,
+          "closing_cycle": 4999999,
+          "old_classes": [
+            "H",
+            "H",
+            "H",
+            "H"
+          ],
+          "classes": [
+            "B_H",
+            "H",
+            "H",
+            "H"
+          ]
+        },
+        {
+          "window": 1,
+          "closing_cycle": 9999999,
+          "old_classes": [
+            "B_H",
+            "H",
+            "H",
+            "H"
+          ],
+          "classes": [
+            "L",
+            "H",
+            "H",
+            "H"
+          ]
+        },
+        {
+          "window": 2,
+          "closing_cycle": 14999999,
+          "old_classes": [
+            "L",
+            "H",
+            "H",
+            "H"
+          ],
+          "classes": [
+            "B_L",
+            "B_H",
+            "H",
+            "H"
+          ]
+        },
+        {
+          "window": 3,
+          "closing_cycle": 19999999,
+          "old_classes": [
+            "B_L",
+            "B_H",
+            "H",
+            "H"
+          ],
+          "classes": [
+            "H",
+            "L",
+            "H",
+            "H"
+          ]
+        }
+      ],
+      "g_eq": "EQUAL"
+    }
+  ],
+  "evidence_classification": "SCHEDULER_RTL anchors at the held-out seed 7401 and MODEL_ONLY cohort statistics",
+  "prior_main_acceptance": "docs/reviews/dynamic-role-switch-v2-a4-acceptance-20261105.json",
+  "claim_effect": "Closes the seed 7401 CGOF RTL anchor gap. The held-out seed now has Main 2/2, CGOF 1:1 2/2, and CGOF 2:1 2/2 mixed/isolated RTL anchors. Statistics for the 20-seed cohort (7401\u20137420) retain their MODEL_ONLY evidence classification.",
+  "execution_notes": [
+    "An initial 1:1 attempt, 20261118T093028Z_964, was stopped while troubleshooting launch capture and is excluded.",
+    "The launch troubleshooting removed the generated latest.txt pointer, which the accepted launches recreated.",
+    "A Python preflight produced an ignored bytecode cache under scripts; launch troubleshooting used WSL /tmp helpers."
+  ]
+}

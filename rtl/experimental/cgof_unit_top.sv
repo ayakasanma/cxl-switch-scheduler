@@ -7,11 +7,16 @@
 //
 // Standalone top for CGOF (Credit-Gated Oldest-First); it is not integrated into the shared
 // switch_experiment_top policy slot. The framework is the same common one as switch_top /
-// switch_experiment_top: N_SRC cxl_desc_fifo instances (DEPTH entries, full 105-bit descriptors,
-// 32-bit arrival timestamps) -> one cxl_out_hold -> memory output, with the shared free-running
-// 32-bit arrival counter. No policy-dependent pipeline, bypass or extra output stage; the CGOF
-// credit context travels through the unchanged cxl_out_hold. The ordering control does not change
-// this boundary (timestamps are stored for both orderings).
+// switch_experiment_top: N_SRC cxl_desc_fifo instances (DEPTH entries, full 105-bit descriptors)
+// -> one cxl_out_hold -> memory output. No policy-dependent pipeline, bypass or extra output
+// stage; the CGOF credit context travels through the unchanged cxl_out_hold. Arrival metadata
+// depends on the ordering, through L_TS_EN = (ELIGIBLE_RR == 0):
+//   ELIGIBLE_RR = 0 (oldest-first): L_TS_EN = 1. Each FIFO keeps 32-bit per-entry timestamps
+//     (ts_mem_q) and the shared free-running 32-bit counter gen_arrival_ts.arrival_cnt_q is
+//     elaborated, as in switch_experiment_top.
+//   ELIGIBLE_RR = 1 (eligible-round-robin): L_TS_EN = 0. No per-FIFO timestamp storage
+//     (ts_mem_q) and no 32-bit arrival counter; gen_no_arrival_ts drives arrival_ts = '0.
+//     The order is pointer-based only, matching switch_top RR (no unused timestamps).
 //
 // Parameters (overridable with Verilator -G):
 //   N_SRC       : 4, 8 or 16 request sources.
@@ -25,7 +30,8 @@
 //
 // Ports are identical to switch_experiment_top: source h occupies bit h of i_in_valid/o_in_ready
 // and bits [h*105 +: 105] of i_in_desc. Stable hierarchical names for verification:
-//   gen_arrival_ts.arrival_cnt_q, u_out_hold, u_cgof_sched.{cls_q,idx_q,b_q,s_q,credit_q},
+//   gen_arrival_ts.arrival_cnt_q (ELIGIBLE_RR = 0 only), u_out_hold,
+//   u_cgof_sched.{cls_q,idx_q,b_q,s_q,credit_q},
 //   u_cgof_sched.gen_order_rr.rr_ptr_q (ELIGIBLE_RR = 1).
 module cgof_unit_top #(
   parameter int unsigned N_SRC       = 4,
@@ -62,8 +68,9 @@ module cgof_unit_top #(
   localparam int unsigned L_DEPTH_16 = 16;
   localparam int unsigned L_DEPTH_32 = 32;
 
-  // CGOF keeps arrival metadata (oldest eligible head; stored for both orderings)
-  localparam bit          L_TS_EN = 1'b1;
+  // Arrival metadata only for oldest-first (oldest eligible head by timestamp). Eligible
+  // round-robin orders by pointer, so it elaborates no timestamp storage or counter (as RR).
+  localparam bit          L_TS_EN = (ELIGIBLE_RR == 0);
 
   // Grant context: {class snapshot, refill} for 2:1 (N_SRC+1 bits), {refill} for 1:1 (1 bit);
   // must equal cxl_cgof_sched L_CTX_W
@@ -179,7 +186,8 @@ module cgof_unit_top #(
   );
 
   // --- Shared free-running 32-bit arrival cycle counter (spec 6), as switch_experiment_top ---
-  // (named generate scope kept so the counter path matches switch_experiment_top)
+  // Elaborated only when L_TS_EN = 1 (ELIGIBLE_RR = 0). The named generate scope is kept so the
+  // counter path matches switch_experiment_top.
   generate
     if (L_TS_EN) begin : gen_arrival_ts
       ts_t arrival_cnt_q;
@@ -194,7 +202,9 @@ module cgof_unit_top #(
         end
       end
     end else begin : gen_no_arrival_ts
-      assign arrival_ts = '0;  // unreachable: CGOF always stores arrival metadata
+      // ELIGIBLE_RR = 1: no counter; the FIFOs (TS_EN = 0) ignore i_in_ts and return
+      // o_head_ts = '0, which the eligible round-robin order does not use.
+      assign arrival_ts = '0;
     end
   endgenerate
 

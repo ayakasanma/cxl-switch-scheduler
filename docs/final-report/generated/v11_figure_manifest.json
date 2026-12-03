@@ -1,0 +1,51 @@
+{
+  "schema": "cxl-v11-figures/1",
+  "status": "PASS",
+  "generator": {
+    "path": "docs/final-report/generate_v11_figures.py",
+    "sha256": "0e8a4c638acb3afa7b0b0a78d409a1422f699f35e33533c9bb97f6104189e319"
+  },
+  "inputs": {
+    "docs/reviews/v7-literature-controls-20261118.json": "ca99bf256a84310596c83b16fe76f756d130bfd6eded1fc55ae9a1c52804592b",
+    ".setup-logs/implementation/cgof-n-screen-20261119/holdout-results.json": "956ce95f07a151fc8e6e1c3b55d18f0610a9ccec411146362e74cc1785a8d1fd",
+    "artifacts/implementation/v9-model-controls-20261128/manifest.json": "130b936a41b281b679b3d226113e9fef302b997af9a2bf9b175c185ec3d2f0c2",
+    "artifacts/implementation/v9-model-controls-20261128/summary.json": "2a505968c298df08e7ab786f4b2d5294fc39751e7a46973e4930ebf1948d1e01",
+    "artifacts/implementation/v9-model-controls-20261128/e1-drain-holdout.json": "16a5131fcb695cc0d117b81b2b5d8756aa281a4743e9dcf7a367b229c57d437e",
+    "artifacts/implementation/v9-model-controls-20261128/e2-burst-matched-share.json": "f63ca736acad257bdd2437c70b350c7681f1c66e918cc0b9de5e9bd812835d7d",
+    "artifacts/implementation/v9-e4b-n16-rtl-20261128/full/manifest.json": "0c13e363edcf87402630377e88763d6db5a3187f3dd4737254a46f4dbc0ffc59",
+    "artifacts/implementation/v9-e3b-stage2-burst-20261128/manifest.json": "c573349994c640b3cd869eca21a5b3036aad962dec9d3baa20f206d5723a3990",
+    "artifacts/fastx/track2-fastx-results-20261128.json": "3009f2369e7ef5a6af5a033c309af869e78669eef9a2e0f2fffdc3846e09a264",
+    "artifacts/fastx/track2-e3b-stage2-results-20261128.json": "b8a96027399d5c6efb5f6429d16579b486e499e4ecb13ffd76a981f97a2ada0f",
+    "docs/final-report/generated/figures/plot-data.json": "eacbb284a36c8ca5f93af8d28a4b661a51d43465c4167fe38045af3cac98fc2d",
+    "docs/final-report/generated/results.tex": "843bcd750f319977f6e4ffd98f4711edbe73043c786c49e6c1c4d8d151ad9fa5",
+    "docs/CGOF_POWER_RESULTS_2026-11-07.md": "79070274f37c43e34c18787ec3328c13cade49c4fe10790b3ff1dcfa27d7322c",
+    "artifacts/implementation/v11-n16-rtl-20261129/rtl-20seeds-manifest.json": "b61afb6caf12664c27cd8a6114b96d367ae6ad13a36725abfdc5ca5ed3b14093",
+    "artifacts/implementation/v11-n16-rtl-20261129/rtl-summary.json": "bfec1d8a585687c707c15992f3264f817e84124a21f725fa91660f2561123ed7",
+    "artifacts/implementation/v11-n16-rtl-20261129/rtl-traces.json": "45f15d773371cfefc578e8b4c20c4235ce4e909dbf06a3daa5b35280c0d921b1",
+    "artifacts/implementation/v11-n16-rtl-20261129/model-summary.json": "1fda5cc847576989e5112a100c828def40e33f672d05f4b17821f82ffc559484"
+  },
+  "raw_set_sha256": {
+    "trained_rtl_140_files": "e471246171f286ca4970dbf80cecc88d48de66ce9747332a3dbcf125a27ef217"
+  },
+  "outputs": {
+    "docs/final-report/generated/figures/v11/arch-3panel-v11.pdf": "6ae21e6d3c8f8710b51de028d18fc868daf401ee5c58ef46f434948397244a22",
+    "docs/final-report/generated/figures/v11/arch-3panel-v11.png": "c35d3c033b3816e3a22543c84b7eee396377accc5bacc6fe12bcbd175c04d7cb",
+    "docs/final-report/generated/figures/v11/request-delay-v11.pdf": "4d943b8528f89e2c78e9fa02968c03e33a8b4694a3129502f2d0ddff6c6cc653",
+    "docs/final-report/generated/figures/v11/request-delay-v11.png": "734b3a09ba01954bd5bb96e6b42eef94f8326b7e4329169486200c6fd57cb215",
+    "docs/final-report/generated/figures/v11/trained-bursts-v11.pdf": "01aa1f56578b5db624ace47804d3d4e1ab0e93ea951654dd7bd6ddcc60ea1648",
+    "docs/final-report/generated/figures/v11/trained-bursts-v11.png": "8f9174a961bb1438c7ba4207348c6a2be37b117ea3c0fddc9555ae330d3dcec7",
+    "docs/final-report/generated/figures/v11/matched-share-v11.pdf": "22fdb391f053f869fa52da1e6035fd5a64a81ea1ac1109903bc3e024c31b894b",
+    "docs/final-report/generated/figures/v11/matched-share-v11.png": "b9d7e146765de9ff5ec5f6845a46c3d8ba33a9ba1a5f56307f1ac0642e1de8ae",
+    "docs/final-report/generated/figures/v11/multihost-v11.pdf": "6267db3a19faf5996897af041284d7fed1817ebcf41e87c370f72576c8b6a2cd",
+    "docs/final-report/generated/figures/v11/multihost-v11.png": "77c0a395a33bc71902dfc6ed262917ee2a0187f8a00256605648aec3bfb70100",
+    "docs/final-report/generated/figures/v11/hardware-pareto-v11.pdf": "00fbf6e35a1f43630f2146642676076cd0ea4aaca2362f25849522834ea9dc3c",
+    "docs/final-report/generated/figures/v11/hardware-pareto-v11.png": "6a04d51b354cf0f0a98bba6a064655704da9a7fce97fcc1b8d9799ecf6602f2d",
+    "docs/final-report/generated/figures/v11/multiheavy-scaling-v11.pdf": "53d1408f15c71296252cb14538822ed1bc103efb257944fe6a0b8d44e93fc0cb",
+    "docs/final-report/generated/figures/v11/multiheavy-scaling-v11.png": "57536abcdbf5ab7d8e2ba851aebd5c8b54e746950f0852e5dd872241c23c4ba5",
+    "docs/final-report/generated/figures/v11/closedloop-apps-v11.pdf": "07bbd8548b41da1bed6fdf95973c879f1ee751b9d845ad2c804949055c55d2ce",
+    "docs/final-report/generated/figures/v11/closedloop-apps-v11.png": "1dfe5c9c57410cf9f1ff6c4311621261a5f64fe9a66643e78db1a2244aff1d51",
+    "docs/final-report/generated/figures/v11/slo-goodput-v11.pdf": "5e9de3c22935d17069245b98f8b9089693a0c03695bd0a66a54583b8c124808a",
+    "docs/final-report/generated/figures/v11/slo-goodput-v11.png": "bd6fa5108727e46d825ee9c5ff3927faf1df71d9fabd5ca9d9575f356f025667",
+    "docs/final-report/generated/v11_results.tex": "d187b50b75f8ddd3ca8ce0e6a01dd20a952705bcf033798ee2be75193166658a"
+  }
+}

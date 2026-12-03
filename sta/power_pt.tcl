@@ -41,8 +41,9 @@ proc power_main {} {
             error "unsupported/unfrozen CGOF power configuration"
         }
     } elseif {$::TOP_MODULE eq "switch_top"} {
-        if {$::PARAM_RR_QUANTUM != 10 || $::PARAM_N_SRC ni {4 8 16} ||
-            $::POLICY_NAME ni {fcfs rr fai-main}} {
+        if {$::PARAM_N_SRC ni {4 8 16} ||
+            !(($::POLICY_NAME in {fcfs rr fai-main} && $::PARAM_RR_QUANTUM == 10) ||
+              ($::POLICY_NAME eq "rr1" && $::PARAM_RR_QUANTUM == 1))} {
             error "unsupported/unfrozen power configuration"
         }
     } else {

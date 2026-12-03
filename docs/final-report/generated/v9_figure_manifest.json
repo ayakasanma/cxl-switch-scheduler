@@ -1,0 +1,37 @@
+{
+  "schema": "cxl-v9-figures/1",
+  "status": "PASS",
+  "generator": {
+    "path": "docs/final-report/generate_v9_figures.py",
+    "sha256": "e2c0b3f6d54851936eb4de3ba573ea1954d855bce55ba9f5609f7ceded4cf8ee"
+  },
+  "inputs": {
+    "docs/reviews/v7-literature-controls-20261118.json": "ca99bf256a84310596c83b16fe76f756d130bfd6eded1fc55ae9a1c52804592b",
+    ".setup-logs/implementation/cgof-n-screen-20261119/holdout-results.json": "956ce95f07a151fc8e6e1c3b55d18f0610a9ccec411146362e74cc1785a8d1fd",
+    "artifacts/implementation/v9-model-controls-20261128/manifest.json": "130b936a41b281b679b3d226113e9fef302b997af9a2bf9b175c185ec3d2f0c2",
+    "artifacts/implementation/v9-model-controls-20261128/summary.json": "2a505968c298df08e7ab786f4b2d5294fc39751e7a46973e4930ebf1948d1e01",
+    "artifacts/implementation/v9-model-controls-20261128/e1-drain-holdout.json": "16a5131fcb695cc0d117b81b2b5d8756aa281a4743e9dcf7a367b229c57d437e",
+    "artifacts/implementation/v9-model-controls-20261128/e2-burst-matched-share.json": "f63ca736acad257bdd2437c70b350c7681f1c66e918cc0b9de5e9bd812835d7d"
+  },
+  "raw_set_sha256": {
+    "trained_rtl_140_files": "e471246171f286ca4970dbf80cecc88d48de66ce9747332a3dbcf125a27ef217"
+  },
+  "outputs": {
+    "docs/final-report/generated/figures/v9/request-delay-v9.pdf": "0336e06794a11c3bc989ac18dc87fcb24fad172a1b169cb1193bcef8c6f1469d",
+    "docs/final-report/generated/figures/v9/request-delay-v9.png": "e4db55e28801dcda034840202a674d0243ad254167df57c6f090fc5e9010da0e",
+    "docs/final-report/generated/figures/v9/trained-bursts-v9.pdf": "dc3641fcf34417b4127dee72a191ef5021facaf96b40fe671be173a5bb7c472e",
+    "docs/final-report/generated/figures/v9/trained-bursts-v9.png": "0b86df737e29430b48625193390110b3c9cdfde33836405a6768bfee7f1fd2ab",
+    "docs/final-report/generated/figures/v9/matched-share-v9.pdf": "efb88684e4688a2366e5e77d9f77dc193f299481203800056d56a62b3a6336ba",
+    "docs/final-report/generated/figures/v9/matched-share-v9.png": "20b2d307b8e4c6cc9a927e8eb2da42a283614cc25827d487a167f288319b6914",
+    "docs/final-report/generated/figures/v9/multihost-v9.pdf": "ddc07e18823435d25f813da80dae79185b090020c7e54a7a599aa95d5f6ccf68",
+    "docs/final-report/generated/figures/v9/multihost-v9.png": "a95ffeed3db63589a080240fbe2210cf7f5a077ff833ba60530ff978c9d548f6",
+    "docs/final-report/generated/v9_results.tex": "c65e12d179a8770228d7957ed8eb896c83c83064a8b1d103f28897dcbb69d208"
+  },
+  "evidence": {
+    "request_delay_seed529": "SCHEDULER_RTL seed 529",
+    "trained_bursts_n4": "SCHEDULER_RTL 529-548",
+    "matched_share_p1_sparse": "MODEL_ONLY v7-literature-controls-20261118",
+    "matched_share_e2_bursts": "MODEL_ONLY v9-model-controls-20261128 529-548",
+    "multihost_n16_e1": "MODEL_ONLY v9-model-controls-20261128 18501-18520"
+  }
+}

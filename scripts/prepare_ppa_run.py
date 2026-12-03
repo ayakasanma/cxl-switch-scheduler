@@ -41,6 +41,7 @@ POLICIES = {"fcfs": 0, "rr": 1, "fai-main": 2}
 ALG2_PROFILE_SHA256 = "6f4777f001fba4e80c28ebda22bd071bc316d6ff3b2b267ff688145d8aa9774d"
 N_VALUES = (4, 8, 16)
 RR_QUANTUM = 10
+RR_QUANTA = (1, 10)
 FAI_W = 5_000_000
 FIFO_DEPTH = 16
 DESC_W = 105
@@ -406,15 +407,20 @@ def tcl_number(value: float | int) -> str:
     return rendered
 
 
-def parameters(policy: str, n_src: int) -> dict:
+def parameters(policy: str, n_src: int, *, rr_quantum: int = RR_QUANTUM) -> dict:
+    if rr_quantum not in RR_QUANTA:
+        fail(f"--rr-quantum must be one of {RR_QUANTA}: {rr_quantum}")
+    if rr_quantum == 1 and policy != "rr":
+        fail("--rr-quantum 1 applies only to policy 'rr'")
     ts_enabled = policy in {"fcfs", "fai-main", "fai-alg2"}
     code = 3 if policy == "fai-alg2" else POLICIES[policy]
+    policy_name = "rr1" if (policy == "rr" and rr_quantum == 1) else policy
     desc_bits = n_src * FIFO_DEPTH * DESC_W
     ts_bits = n_src * FIFO_DEPTH * TS_W
     return {
-        "top_module": TOP_MODULE, "policy_name": policy, "N_SRC": n_src, "POLICY": code,
-        "RR_QUANTUM": RR_QUANTUM, "FAI_W": FAI_W, "D": FIFO_DEPTH, "M": 1, "DESC_W": DESC_W,
-        "elab_parameters": f"N_SRC={n_src},POLICY={code},RR_QUANTUM={RR_QUANTUM},FAI_W={FAI_W}",
+        "top_module": TOP_MODULE, "policy_name": policy_name, "N_SRC": n_src, "POLICY": code,
+        "RR_QUANTUM": rr_quantum, "FAI_W": FAI_W, "D": FIFO_DEPTH, "M": 1, "DESC_W": DESC_W,
+        "elab_parameters": f"N_SRC={n_src},POLICY={code},RR_QUANTUM={rr_quantum},FAI_W={FAI_W}",
         "arrival_metadata": ts_enabled,
         "expected": {
             "fifo_instances": n_src, "out_hold_instances": 1,
@@ -768,7 +774,14 @@ def write_tar(path: Path, top: str, files: dict[str, bytes], mtime: int) -> None
 
 
 def prepare(mode: str, policy: str, n_src: int, library: str, profile_path: Path | None,
-            output: Path, root: Path = ROOT, *, supplementary_alg2: bool = False) -> dict:
+            output: Path, root: Path = ROOT, *, supplementary_alg2: bool = False,
+            rr_quantum: int = RR_QUANTUM) -> dict:
+    if rr_quantum not in RR_QUANTA:
+        fail(f"--rr-quantum must be one of {RR_QUANTA}: {rr_quantum}")
+    if supplementary_alg2 and rr_quantum != RR_QUANTUM:
+        fail("--supplementary-alg2 requires default --rr-quantum 10")
+    if rr_quantum == 1 and policy != "rr":
+        fail("--rr-quantum 1 applies only to policy 'rr'")
     if supplementary_alg2:
         if policy != "fai-alg2" or n_src != 4:
             fail("--supplementary-alg2 applies only to fai-alg2 N4")
@@ -787,6 +800,8 @@ def prepare(mode: str, policy: str, n_src: int, library: str, profile_path: Path
     profile_sha = hashlib.sha256(canonical_json(profile)).hexdigest() if profile else None
     if supplementary_alg2 and mode == "syn" and profile_sha != ALG2_PROFILE_SHA256:
         fail("supplementary Algorithm-2 requires the frozen saed32-rvt-tt-25ns-forqa-cap075-v2 profile")
+    if rr_quantum == 1 and mode == "syn" and profile_sha != ALG2_PROFILE_SHA256:
+        fail("supplementary RR1 requires the frozen saed32-rvt-tt-25ns-forqa-cap075-v2 profile")
 
     state = source_state(root)
     head = state["head"]
@@ -801,14 +816,19 @@ def prepare(mode: str, policy: str, n_src: int, library: str, profile_path: Path
     approval = approval_record(exported[APPROVAL])
     generator = safe_repo_file(root, "scripts/prepare_ppa_run.py").read_bytes()
 
-    params = parameters(policy, n_src)
+    params = parameters(policy, n_src, rr_quantum=rr_quantum)
     if supplementary_alg2:
         params["supplementary"] = True
         params["interpretation"] = "Algorithm-2 target-priority Buffer (Spec 8.6)"
-    run_name = f"cxl-ppa-{mode}-{policy}-n{n_src}"
+    elif rr_quantum == 1:
+        params["supplementary"] = True
+        params["variant"] = "RR1 (quantum=1, Spec 7 / D32)"
+    run_name = f"cxl-ppa-{mode}-{params['policy_name']}-n{n_src}"
     dc_outputs = list(DC_REQUIRED_SYN if mode == "syn" else DC_REQUIRED_PROBE)
     if profile and profile.get("optimization", {}).get("max_capacitance_scale", 1) < 1:
         dc_outputs.append("reports/dc_cap_optimization.rpt")
+    if rr_quantum == 1 and mode == "syn":
+        dc_outputs.append("default.svf")
 
     files = dict(exported)
     files["run_config.tcl"] = run_config(mode, run_name, params, library, sources, profile, profile_sha)
@@ -819,11 +839,16 @@ def prepare(mode: str, policy: str, n_src: int, library: str, profile_path: Path
         files["profile.json"] = (json.dumps(profile, indent=2, sort_keys=True) + "\n").encode("ascii")
         files["expected/pt_status.rpt"] = pt_marker(run_name)
         files["expected/pt_required.txt"] = ("\n".join(PT_REQUIRED) + "\n").encode("ascii")
-    files["run.sh"] = render_run_sh({
+    run_sh = render_run_sh({
         "RUN_NAME": run_name, "MODE": mode, "TARGET_LIBRARY": library,
         "LIBRARY_SHA256": profile["library"]["sha256"] if profile else "",
         "PROFILE_STATUS": profile["status"] if profile else "NONE", "NETLIST": NETLIST, "SDC": SDC,
     })
+    if rr_quantum == 1 and mode == "syn":
+        target_line = b'sha256sum -- "$NETLIST" "$SDC" > logs/dc-handoff.sha256'
+        assert run_sh.count(target_line) == 1
+        run_sh = run_sh.replace(target_line, b'sha256sum -- "$NETLIST" "$SDC" default.svf > logs/dc-handoff.sha256')
+    files["run.sh"] = run_sh
     manifest = {
         "generator": "scripts/prepare_ppa_run.py",
         "generator_sha256": hashlib.sha256(generator).hexdigest(),
@@ -866,7 +891,7 @@ def prepare(mode: str, policy: str, n_src: int, library: str, profile_path: Path
     except BaseException:
         shutil.rmtree(target, ignore_errors=True)
         raise
-    return {"output": str(target), "run_name": run_name, "mode": mode, "policy": policy, "N_SRC": n_src,
+    return {"output": str(target), "run_name": run_name, "mode": mode, "policy": params["policy_name"], "N_SRC": n_src,
             "elab_parameters": params["elab_parameters"], "source_head": head,
             "worktree_clean": state["worktree_clean"], "payload_tar_sha256": tar_sha,
             "profile_canonical_sha256": profile_sha,
@@ -880,6 +905,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--mode", choices=("probe", "syn"))
     parser.add_argument("--policy", choices=(*POLICIES, "fai-alg2"))
     parser.add_argument("--supplementary-alg2", action="store_true", help="explicit opt-in for supplementary fai-alg2 N4 only")
+    parser.add_argument("--rr-quantum", type=int, choices=RR_QUANTA, default=RR_QUANTUM,
+                        help="RR transfer quantum (10 primary, 1 supplementary for policy 'rr')")
     parser.add_argument("--n-src", type=int, choices=N_VALUES)
     parser.add_argument("--library", help="absolute .db path on the EDA host (never read locally)")
     parser.add_argument("--profile", type=Path, help="reviewed local profile JSON (syn only)")
@@ -890,13 +917,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.print_profile_template:
         if args.supplementary_alg2:
             parser.error("--supplementary-alg2 requires a fai-alg2 N4 run")
+        if args.rr_quantum != RR_QUANTUM:
+            parser.error("--rr-quantum 1 requires a rr run")
         print(json.dumps(profile_template(), indent=2))
         return 0
     if None in (args.mode, args.policy, args.n_src, args.library, args.output):
         parser.error("--mode, --policy, --n-src, --library and --output are required")
     try:
         summary = prepare(args.mode, args.policy, args.n_src, args.library, args.profile, args.output,
-                          supplementary_alg2=args.supplementary_alg2)
+                          supplementary_alg2=args.supplementary_alg2, rr_quantum=args.rr_quantum)
     except (ValueError, OSError, UnicodeDecodeError) as error:
         print(f"prepare_ppa_run: {error}", file=sys.stderr)
         return 2
