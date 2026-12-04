@@ -194,7 +194,7 @@ def collect():
         "CgrrSlackExactNs": f"{hardware['CGRR']['setup'][16]:.3f}",
         "CgrrSlackGainNs": f"{slack_gain:.2f}",
         "CgrrAreaOverRrOnePct": f"{relative_rr['area_pct']:.2f}",
-        "CgrrAreaKau": f"{hardware['CGRR']['area'][16] / 1000:.1f}",
+        "CgrrAreaKau": f"{hardware['CGRR']['area'][16] / 1000:.2f}",
         "CgrrFfCount": f"{comparison['unified_stage2']['ff_bits']:,}",
         "CgrrFfOverRrOne": f"{relative_rr['ff_delta']:,}",
         "CgrrCritPathNs": f"{hardware['CGRR']['critical_path'][16]:.2f}",
@@ -465,7 +465,7 @@ def single_bulk(independent, sync):
     ], ncols=2, loc="center left", bbox_to_anchor=(0, 0.49), borderaxespad=0, frameon=False))
     foot.legend(handles=[
         Line2D([], [], marker="o", color=INK, ls="None", ms=4.5, label="Filled = RTL"),
-        Line2D([], [], marker="o", mfc="white", mec=INK, ls="None", ms=4.5, label="Hollow = model"),
+        Line2D([], [], marker="o", mfc="white", mec=INK, ls="None", ms=4.5, label="Hollow = Python model"),
     ], ncols=2, loc="center left", bbox_to_anchor=(0.56, 0.49), borderaxespad=0, frameon=False)
     gain = independent["CGOF (1:1)"][0] - independent["CGOF"][0]
     foot.text(0, 0.01, f"At the same oldest-first ordering, 2:1 credits reduce Bursty P99 Latency by {gain:.1f} cycles.",
@@ -515,8 +515,8 @@ def hardware_cost(hardware, clock, depth, scalars):
          f"{of_slack:.2f} → {ts_slack:.2f} ns slack")
     note(foot, 0.52, 0.65, "2 Remove timestamp FFs at N=16",
          f"CGRR (w/ TS) → CGRR\n"
-         f"{ts_area:.1f} → {rr_area:.1f} kAU (−{scalars['CgrrStepTwoAreaCutPct']}% step)\n"
-         f"−{scalars['CgrrAreaCutPctVsCgof']}% vs. CGOF, +{float(scalars['CgrrAreaOverRrOnePct']):.1f}% full-switch vs. RR-1")
+         f"{ts_area:.2f} → {rr_area:.2f} kAU (−{scalars['CgrrStepTwoAreaCutPct']}% step)\n"
+         f"−{scalars['CgrrAreaCutPctVsCgof']}% vs. CGOF, +{scalars['CgrrAreaOverRrOnePct']}% full-switch vs. RR-1")
     save(fig, "fig4-hardware-cost")
 
 
@@ -551,7 +551,7 @@ def multi_bulk(scaling, controls):
     for policy in ("RR-1", "CGOF"):
         series(left, BULK_COUNTS, [controls[policy]["fct_by_h"][str(bulk)] for bulk in BULK_COUNTS],
                policy, linestyle=":", hollow=True, zorder=4)
-    left.text(5.10, 7.5, "FAI-10: 10-beat HP turn drains isolated bursts\n"
+    left.text(5.10, 7.5, "FAI-10: 10-transfer HP turn drains isolated bursts\n"
               "(higher Bulk stall; collapses on tight closed-loop)", ha="center", va="center",
               fontsize=7, color=MUTED, linespacing=1.15, in_layout=False,
               bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.5})
@@ -624,7 +624,7 @@ def closed_loop(closed):
     speedup = closed_loop_speedup({scenario: closed[scenario] for scenario in scenarios})
     seeds = next(iter(closed.values()))["CGOF"]["n_seeds"]
     fig, rows, foot = page("16-host closed-loop applications",
-                           f"{seeds} matched RTL seeds  |  95% bootstrap CIs  |  $T$ = compute cycles",
+                           f"{seeds} matched RTL seeds  |  95% bootstrap CIs  |  $T_{{\\mathrm{{comp}}}}$ = compute cycles",
                            (2.10, 2.15), 0.66)
     top = fig.add_subplot(rows[0])
     bottom = fig.add_subplot(rows[1], sharex=top)
@@ -655,9 +655,9 @@ def closed_loop(closed):
                         elinewidth=0.8, capsize=2, capthick=0.75, zorder=4)
         ax.axvspan(2.5, 4.58, zorder=0, facecolor="#F1F4F6")
     top.tick_params(axis="x", labelbottom=False)
-    top.text(3.54, 0.96, "Compute-dominated ($T = 300$): FAI-10 leads",
+    top.text(3.54, 0.96, "Compute-dominated ($T_{\\mathrm{comp}} = 300$): FAI-10 leads",
              transform=top.get_xaxis_transform(), fontsize=7.5, weight="bold", ha="center", va="top")
-    bottom.set_xticklabels([f"$H={bulk},\\ T={compute}$" for bulk, compute in scenarios])
+    bottom.set_xticklabels([f"$H={bulk},\\ T_{{\\mathrm{{comp}}}}={compute}$" for bulk, compute in scenarios])
     bottom.set_yticks(range(-40, 41, 20), [f"{value:+d}%" if value else "0%" for value in range(-40, 41, 20)])
     bottom.axhline(0, color=INK, lw=0.9, zorder=0.9)
     bottom.set_title("RR-1 baseline = 0%", loc="right", pad=8, fontsize=7.5, color=MUTED, weight="normal")
@@ -714,7 +714,7 @@ def slo_sweep(sweep, burst_load):
     ):
         ax = fig.add_subplot(slot)
         upper = max(record[metric] for group in sweep.values() for record in group.values()) + 8
-        panel(ax, title, xlabel="Bulk Offered Load (requests/cycle)", ylabel=ylabel,
+        panel(ax, title, xlabel="Aggregate Bulk Offered Load (requests/cycle)", ylabel=ylabel,
               xticks=(0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.85),
               xlim=(0.17, 0.88), ylim=(15, upper))
         ax.axhspan(cap, upper, color=ROSE, zorder=0)
@@ -745,8 +745,8 @@ def slo_sweep(sweep, burst_load):
         criterion = "Mean across seeds" if mode == "mean" else f"≥{seed_floor:.0%} of seeds"
         lower_bound = "≥" if maximum == loads[-1] else ""
         foot.text(0, 0.35 if mode == "mean" else 0.13,
-                  f"{criterion}: {lower_bound}{maximum / rr_limit:.1f}× the Bulk offered load of RR-1 "
-                  f"({maximum:.2f} vs. {rr_limit:.2f} requests/cycle).", color=MUTED)
+                  f"{criterion}: {rate_limit / rr_limit:.1f}× at egress limit ({rate_limit:.3f}) and "
+                  f"{lower_bound}{maximum / rr_limit:.1f}× at finite cap ({maximum:.2f} vs. {rr_limit:.2f}).", color=MUTED)
     foot.text(0, 0.57, f"CGOF and CGRR meet both SLO criteria through {min(credit_limits.values()):.2f} Bulk offered load",
               weight="bold")
     save(fig, "fig7-slo-sweep")
