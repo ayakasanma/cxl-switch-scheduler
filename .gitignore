@@ -98,6 +98,7 @@ tmp/
 /docs/final-report/*.out
 /docs/final-report/*.toc
 /docs/final-report/*.pdf
+!/docs/final-report/CXL_Scheduler_Summary_Report.pdf
 /docs/final-report/*.fls
 /docs/final-report/*.synctex.gz
 /docs/final-report/build-*/
