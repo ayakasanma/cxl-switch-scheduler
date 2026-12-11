@@ -1,0 +1,682 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[letterpaper,textwidth=7in,textheight=9.25in,columnsep=0.33in,centering]{geometry}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[font=small,labelfont=bf,skip=3pt]{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks,
+  pdftitle={When Does Per-Host Credit Scheduling Help at a CXL-Inspired Switch Port? An RTL Study of Scheduling and Its Hardware Cost},
+  pdfauthor={Jay Chiang; Yun-Chi Chou},
+  pdfsubject={ECE 509 Final Report}]{hyperref}
+
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{7pt plus 1.5pt minus 1.5pt}{2.5pt}
+\titlespacing*{\subsection}{0pt}{5.5pt plus 1.5pt minus 1pt}{2pt}
+\setlist{nosep,leftmargin=1.2em}
+\setlength{\textfloatsep}{5.5pt plus 2pt minus 2pt}
+\setlength{\floatsep}{4.5pt plus 1.5pt minus 1.5pt}
+\setlength{\dbltextfloatsep}{5pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{4pt plus 1.5pt minus 1.5pt}
+\renewcommand{\dbltopfraction}{0.90}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\textfraction}{0.08}
+\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}
+\pagestyle{plain}
+\raggedbottom
+
+\title{\vspace{-0.55in}\Large\bfseries When Does Per-Host Credit Scheduling Help at a CXL-Inspired Switch Port?\\
+An RTL Study of Scheduling and Its Hardware Cost}
+\author{Jay Chiang \quad Yun-Chi Chou\\[2pt]
+\normalsize ECE 509 Final Report}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-0.42in}
+
+\begin{abstract}
+\noindent
+When several servers share a pool of memory through a CXL switch, their
+memory requests meet at the same switch output, and a small circuit at
+that output, the arbiter, decides whose request goes next. Simple
+round-robin is cheap but slows down short bursts of requests as more busy
+servers compete, while priority schemes such as FAI-CXL serve bursts
+quickly but need per-request time stamps that make the circuit large and
+slow. Our midterm progress report measured the hardware cost of each scheduler
+and showed both problems. This final report asks when a better division of the
+output helps, and whether it can be cheap. We keep FAI's way of finding
+busy servers, give every server its own small budget of turns per round
+(two for a light server, one for a busy one), and pick among servers in
+round-robin order so that no time stamps are needed. We call this design
+CGRR. With 16 servers (eight busy, using preset classes), CGRR finishes
+an 8-request burst in 38.50 cycles on average instead of 72.56 under
+round-robin, and it meets our latency targets at about twice the load. A
+simple zero-parameter formula predicts the isolated burst-delay slope
+reduction within 0.1 percentage points. CGRR is 6.24\% larger and draws
+3.4\% more power than round-robin, and its slowest logic path is about
+half as long as that of the version with time stamps. Overall, per-host
+credits help when multiple busy servers compete under latency targets;
+round-robin suffices with one busy server, and FAI-style long turns win
+only when bursts are rare and isolated.
+\end{abstract}
+
+\section{Introduction}
+Both of us are interested in what happens between chips in a datacenter
+server: how processors, accelerators, and memory are connected and how
+they share those connections. Compute Express Link (CXL) caught our
+attention because it puts memory on this kind of shared fabric. With CXL,
+a processor can use memory behind a switch with ordinary loads and stores,
+and several servers can share the same pool of memory~\cite{cxl,pond}.
+That raised a simple question for us: once many servers send memory
+requests through the same switch, who decides whose request goes first,
+and how much does that decision cost in hardware?
+
+Our project looks at one point where requests meet: a single output port
+of a CXL switch, with one queue per server (we say \emph{host} from here
+on). Every clock cycle at most one request can leave the port, so a small
+circuit called the \emph{arbiter} picks which queue goes next. The rule it
+follows is the scheduling policy. Because it decides every cycle, it must be
+hardware, so we care about both its scheduling and its circuit cost.
+
+Our midterm progress report built this port in RTL and found that an
+FAI-CXL-inspired~\cite{faicxl} arbiter was much larger than round-robin
+yet still slower on bursts (Section~\ref{sec:recap}). \textbf{Having
+finished our initial goal ahead of schedule, we used the rest of the
+semester to answer a sharper question: if we keep FAI's classifier but
+divide the output per host, can bursts finish much faster at close to
+round-robin cost?} Since then we have:
+\begin{itemize}
+\item \textbf{designed two new arbiters.} CGOF gives every host its own
+2:1 budget of turns on top of the FAI classifier, and CGRR keeps those
+budgets while removing all time stamps (Section~\ref{sec:design});
+\item \textbf{derived a simple formula} for burst delay that explains why
+round-robin slows down as busy hosts are added, and confirmed its isolated
+slope reduction at 16 hosts to within 0.1 percentage points
+(Sections~\ref{sec:model}, \ref{sec:scale});
+\item \textbf{synthesized all six policies in one shared switch} at 4, 8,
+and 16 hosts with full FIFO storage, timing, and activity-based power,
+cutting CGOF's critical path by 48\%, area by 23.0\%, and power by 22.3\%
+(Section~\ref{sec:hw});
+\item \textbf{mapped where each policy fits at 16 hosts}, including where
+ours lose, across four new suites (single-Bulk synchronized bursts,
+multi-Bulk scaling, closed-loop apps, and a latency-target load sweep;
+Sections~\ref{sec:eval}--\ref{sec:disc}).
+\end{itemize}
+
+\section{Background}
+\label{sec:bg}
+\textbf{CXL and memory pooling.} CXL runs on the same physical links as
+PCIe but adds a memory protocol, CXL.mem, that lets a processor use
+device-attached memory as if it were local~\cite{cxl}. CXL 2.0 added
+switches, so several hosts can reach a common set of memory devices. This
+makes \emph{memory pooling} possible: instead of giving every server enough
+memory for its worst case, a provider puts part of it in a shared pool.
+Pond found that much server memory is never used and that a pool can
+recover it if the extra latency stays small~\cite{pond}. The debate over whether pooling pays off~\cite{levis} turns on the
+latency of this shared path.
+
+\textbf{From a scheduling policy to a circuit.} A switch has one arbiter
+at every output port, and each arbiter must decide in a single clock cycle,
+so a policy is only practical if its circuit is small and fast. To measure
+this, we write each switch in \emph{RTL} (register-transfer level), a
+Verilog description of the circuit, and \emph{synthesis} tools turn it into
+standard logic cells from a chip library (here the 32\,nm SAED32 teaching
+library). Cost then shows up in two ways. The first is \emph{area}, the
+total size of those cells in the library's units (kAU means thousands of
+units). Much of it comes from \emph{flip-flops} (FFs), cells that each store
+one bit, so a policy that keeps a 32-bit time stamp per queued request pays
+32 flip-flops for every queue entry. The second is speed. The
+\emph{critical path} is the slowest chain of logic between two flip-flops,
+and the clock period cannot be shorter than it, so a policy that compares
+many values in one cycle forces a slower clock; \emph{slack} is the time
+left over at a given clock. Our numbers are \emph{pre-layout} (before
+placement and wiring) but use one flow for all designs.
+
+\section{Motivation}
+\label{sec:motiv}
+\textbf{The collision is at the cycle level.} Software can decide which
+pages live in the pool~\cite{pond,tpp}, and a transport can pace hosts over
+microseconds~\cite{csfq}, but requests from different hosts still collide
+cycle by cycle at a switch port~\cite{cxlchar,cxlccl}. A switch port looks like an Ethernet output, and many of our ideas come
+from networking~\cite{gupta,wfq,drr}, but three things differ. A CXL.mem request is usually a
+cache miss, so the processor core waits for it and every cycle of queueing
+becomes stalled processor time. CXL links never drop requests: they use
+credit-based flow control, so a busy output makes requests wait and the
+delay spreads back to the hosts~\cite{cxl}, while a datacenter network can
+drop or mark packets and let senders slow down~\cite{rdma,falcon}. And
+every request carries about one cache line, so counting requests is a fair
+measure of service. On this \emph{lossless} path, the arbiter is one of the
+few places where a busy host can be kept from crowding out a light one.
+
+\textbf{Two kinds of hosts.} A \emph{Bulk} host always has requests waiting
+and mostly needs regular service without long gaps; we measure this with
+\emph{Bulk Max Stall}, the longest gap between two of its requests while it
+has work waiting. A \emph{Bursty} host is quiet most of the time and then
+sends a short batch, for example eight requests, and often cannot continue
+until the whole batch returns. For it we measure the 99th-percentile
+request delay (\emph{P99}, the delay only 1\% of requests exceed) and the
+\emph{burst completion time} (Burst FCT, after the flow completion time
+used in networking): the cycles from releasing a burst until its last
+request leaves.
+
+\textbf{Existing arbiters fail in opposite ways.} Round-robin visits the
+queues in a fixed circular order. With one request per visit (RR-1) it is
+the smallest and fastest circuit we built, but it gives a burst only one
+turn per round, and each round gets longer as Bulk hosts are added. At 16
+hosts, RR-1's mean Burst FCT grows from 17.94 cycles with one Bulk host to
+72.56 cycles with eight. Giving each visit ten requests (RR-10) helps
+bursts but makes Bulk hosts wait for up to 150 requests of other hosts.
+FAI-CXL instead puts hosts into a High-Priority (HP) or Low-Priority (LP)
+class and alternates turns between the classes. A ten-request HP turn
+drains an isolated burst at once, but a burst that arrives during an LP
+turn waits, and choosing the oldest request inside a class needs a 32-bit
+time stamp on every queued request. At 16 hosts this makes the switch 38\%
+larger than RR-1 and stretches its critical path from 6.24 to 23.84\,ns.
+What we want is an arbiter that drains bursts quickly without starving
+Bulk hosts and costs close to round-robin in hardware.
+
+\section{Related Work}
+\label{sec:related}
+\textbf{FAI-CXL and memory controller schedulers.} FAI-CXL~\cite{faicxl}
+counts the service each host gets during a long window and moves it
+between a High and a Low class, with a Buffer step so one unusual window
+does not flip the class. Its evaluation is system-level and leaves open the scheduler's
+cycle-level behavior and logic cost, which is where we started. DRAM controllers face a similar
+problem. ATLAS and TCM rank programs by memory behavior~\cite{atlas,tcm}
+but need large ranking logic, while BLISS~\cite{bliss} simply blacklists a
+program that is served many times in a row. Following Stall-Time Fair
+scheduling~\cite{stfm}, we judge fairness against running alone.
+
+\textbf{Fair queueing.} Weighted fair queueing (WFQ)~\cite{wfq} and deficit
+round-robin (DRR)~\cite{drr} give flows weighted shares by tracking finish
+times or byte counts for packets of different sizes, with fixed weights.
+Our credit scheme is close to weighted round-robin, but its weights come
+from the FAI classifier while the switch runs, every request has the same
+size, and it needs no time or byte counters. What we add is a
+cycle-level comparison of old and new policies in exactly the same switch
+circuit, under the same traffic, with the complete hardware cost of each.
+
+\section{Midterm Progress Report Recap}
+\label{sec:recap}
+\textbf{What the midterm progress report did.} It was mainly a
+hardware-cost study. We built a single-output switch with one first-in,
+first-out queue (FIFO) per host and compared, with one Bulk and three
+Bursty hosts, \emph{FCFS} (first-come, first-served, always the oldest
+request), RR-1, RR-10, an FAI-inspired scheduler with ten-request HP and
+LP turns (we call it FAI-10), and a BLISS-inspired scheduler. FAI-10 fixed
+FCFS's problem, lowering the Bursty burst P99 from 33.45 to 21.05 cycles,
+but RR-1 (16.65) and RR-10 (17.70) were still better. The classifier was
+not the reason: it put the Bulk host in LP as intended. Ten turns per
+\emph{class} gave the single LP host about half of the output, while three
+Bursty hosts shared the other half. BLISS reacted quickly but treated
+bursts like heavy traffic (falling back toward FCFS), so we kept FAI's long
+window.
+
+\textbf{What this final report does.} We divide the output per
+\emph{host} instead of per class (CGOF), remove the time stamps (CGRR),
+model why this helps, and test everything at 16 hosts with new workloads
+and synthesis.
+
+\section{Design}
+\label{sec:design}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.77\textwidth]{figs/fig1_arch.pdf}
+\caption{(a) The shared switch output used by every policy. (b) The
+classifier shared by FAI-10, CGOF, and CGRR: it counts each host's window
+service and assigns High priority (HP, 2 credits/round) or Low priority
+(LP, 1 credit). (c) Three Bulk hosts (B0--B2) and one Bursty host (Bst)
+with an 8-request burst: RR-1 gives one request/round (8 rounds), while
+2:1 credits give two (4 rounds).}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Shared Switch and Classifier}
+All policies run inside the same parameterized switch circuit
+(Figure~\ref{fig:arch}(a)) with $N = 4$, 8, or 16 hosts. Each host has a
+16-entry FIFO that holds 105-bit request descriptors (tag, address,
+opcode, length, and data). A full FIFO refuses new requests but never drops
+one, and when the memory side is not ready, the output holds its current
+request until it is accepted. Only a request that actually leaves removes
+an entry, uses up a turn, or uses up a credit.
+
+The classifier (Figure~\ref{fig:arch}(b)) is the one from our midterm
+progress report. Over a window of $W = 5{,}000{,}000$ cycles, it counts how many
+requests each host $h$ sent, $B[h]$, and the total $S$. At the end of the
+window, it compares each host with the average $S/N$ without a divider:
+\begin{equation}
+\text{to HP: } 10NB[h] < 3S, \qquad \text{to LP: } NB[h] > S.
+\label{eq:class}
+\end{equation}
+In words, a host that got less than 30\% of the average share is a
+candidate for HP, and a host that got more than the average is a candidate
+for LP. At $N = 16$ these limits are 1.875\% and 6.25\% of the output. A
+host changes class only after two windows in a row point the same way
+(FAI-CXL's Buffer step); a window in between that points neither way
+cancels the pending change. In steady state, Bulk hosts
+end up in LP and Bursty hosts stay in HP.
+
+\subsection{Per-Host Credits (CGOF)}
+FAI-10 gives each \emph{class} ten requests per turn. Our first change is
+to give each \emph{host} a small budget, which we call credits: an HP host
+gets 2 credits per round and an LP host gets 1. A host can send only while
+it has a credit, and each request it sends uses one. When no host with
+waiting requests has a credit left, all hosts get their full budget back in
+the same cycle, so refilling never wastes a cycle. A host that wakes up in
+the middle of a round keeps the credits it was given at the last refill.
+Our first version, CGOF (Credit-Gated Oldest-First), still picks the oldest
+request among hosts with credit, using time stamps. It lets us measure the
+effect of the credits alone.
+We keep the round small on purpose. In a separate four-host fixed-class
+test with single-request arrivals (90\% link readiness), making the round
+bigger at the same ratio (2:1, 4:2, 10:5) worsened both Bursty P99 (3.45,
+4.35, 7.90 cycles) and Bulk Max Stall (9.20, 11.00, 12.00 cycles).
+
+\subsection{Removing the Time Stamps (CGRR)}
+Ordering by age is exactly what made FAI-10 large and slow: every FIFO
+entry needs a 32-bit time stamp, and every cycle the arbiter has to compare
+the ages of all 16 queue heads. CGRR (Credit-Gated Round-Robin) keeps the
+same credits and refill rule but replaces the age comparison with a
+round-robin pointer. It picks the next host after the pointer that has
+both a waiting request and a credit, then moves the pointer to the host
+after the winner. CGRR stores no time stamps at all. It behaves like
+weighted round-robin whose weights are set by the classifier while the
+switch runs.
+
+\subsection{Why Round-Robin Breaks Up Bursts}
+\label{sec:model}
+Consider one HP Bursty host that releases a burst of $B = 8$ requests
+while $H$ LP Bulk hosts always have requests waiting on an always-ready
+port (1 request/cycle). Under RR-1, each
+round sends one request from each host, $H{+}1$ requests in total, and the
+burst needs 8 rounds, about $8(H{+}1)$ cycles. With 2:1 credits, a round
+has $H{+}2$ requests but sends two from the burst, so the burst needs 4
+rounds, about $4(H{+}2)$ cycles (Figure~\ref{fig:arch}(c)). Both grow with
+$H$, but credits cut the growth in half.
+
+To match the circuit exactly, we let the HP host have $w$ credits (for $w$
+dividing $B$) and add
+the details left out above: only the first request of the burst pays the
+one-cycle entry into the FIFO, the burst arrives at a random point of the
+current round and waits on average $(H{-}1)/2$ Bulk requests, the HP host
+then uses its $w$ credits, and the remaining $B/w-1$ rounds take $H{+}w$
+cycles each. Adding these up gives
+\begin{equation}
+E[T_w] = \Big(\frac{B}{w}-\frac{1}{2}\Big)H + B + \frac{1}{2},
+\label{eq:model}
+\end{equation}
+which is $7.5H{+}8.5$ cycles for RR-1 ($w{=}1$) and $3.5H{+}8.5$ for CGOF
+and CGRR ($w{=}2$): each extra Bulk host costs 53.3\% less. Nothing in the
+formula is fitted to data. A larger $w$ would help bursts even more, but a
+Bulk host would then wait up to $w$ times longer for every active HP host,
+which is why we stay at $w = 2$. We did not build $w > 2$ as a circuit.
+
+FAI-10 behaves differently. One ten-request HP turn sends a whole 8-request
+burst at once, so its burst time hardly grows with $H$. Its weak point
+shows up when many Bursty hosts return close together: a burst that
+arrives during an LP turn waits up to ten cycles, again and again.
+
+\section{Implementation and Methodology}
+\label{sec:method}
+\textbf{Simulation.} All six policies (FCFS, RR-1, RR-10, FAI-10, CGOF,
+CGRR) run in the same switch RTL. We simulate it with Verilator, an
+open-source simulator, and drive it with cocotb, a Python test framework.
+A separate Python model of each policy, written with plain software
+queues, checks every request cycle by cycle. Every setting is run with 20
+random seeds, and for a given seed every policy sees exactly the same
+requests and the same memory-ready pattern.
+
+\textbf{Synthesis.} We use the Synopsys tools (Design Compiler for
+synthesis, PrimeTime for timing, Formality to check that each netlist
+behaves like its RTL) with the SAED32 32\,nm library. The area includes the
+whole switch, including all FIFO storage, not just the arbiter. Every
+design is built with a relaxed 25\,ns clock so that even the slow designs
+with time stamps meet timing, and we then compare their critical paths.
+
+\textbf{Metrics.} We report Bursty P99, Burst FCT, and Bulk Max Stall
+(Section~\ref{sec:motiv}). All latencies span generation to egress
+(including 1-request/cycle FIFO entry), and P99 is the per-seed
+nearest-rank value averaged over 20 seeds. Closed-loop runs use
+\emph{weighted speedup}~\cite{stfm}: each host's shared rate divided by its
+alone rate, summed over all hosts (higher is better). All results are
+20-seed means, with 95\% bootstrap confidence intervals (CIs) over seeds.
+
+\textbf{Workloads.} (1) \emph{4-host trained \& 16-host single-Bulk}: the
+four-host midterm setup (100\% ready, 10M-cycle training, single requests
+and 8-request bursts), plus 16 hosts with 1 Bulk and 15 Bursty hosts (90\%
+ready) under independent and all-15 synchronized bursts. (2) \emph{16-host
+multi-Bulk scaling} (100\% ready): $H = 1$, 2, 4, or 8 Bulk hosts and
+$16{-}H$ Bursty hosts (one 8-request burst every 1,024 cycles), plus an
+isolated single-Bursty control for Equation~(\ref{eq:model}). (3)
+\emph{16-host closed loop} (100\% ready): each Bursty host sends an
+8-request burst, waits until all 8 finish, and computes for
+$T_{\text{comp}}$ cycles across five $(H, T_{\text{comp}})$ settings. (4)
+\emph{16-host load sweep} (90\% ready): 4 Bulk hosts sweeping total load
+from 0.20 to 0.85 requests/cycle with 12 Bursty hosts, tested against a
+joint service-level objective (SLO) of Bursty P99 $\le 40$ cycles and Burst
+FCT P99 $\le 48$ cycles ($\approx 1.5$--$2\times$ the single-Bulk
+RR-1/CGOF tail).
+
+One simplification matters. The 16-host runs last 8k--20k cycles, much
+shorter than the two 5M-cycle windows the classifier needs, so we set Bulk
+hosts to LP and Bursty hosts to HP at the start. This tests the grant rules
+on their own. The classifier itself is trained only in the four-host runs.
+
+\section{Evaluation}
+\label{sec:eval}
+
+\subsection{Four Hosts: Closing the Gap}
+Table~\ref{tab:four} repeats the four-host setup of the midterm progress report
+with the classifier trained from reset, now including CGOF. CGOF has the lowest burst P99 of all policies (12.35 cycles),
+below RR-1 (16.65) and well below FAI-10 (21.05), and keeps the Bulk
+host's longest gap at 5.10 cycles, about half of FAI-10's. Single requests
+pass almost without waiting (1.10 cycles). CGRR was not run through the
+10M-cycle trained sweep, but on fixed-class four-host bursts it matches
+CGOF's burst P99 (12.30 vs.\ 12.35 cycles) with a slightly longer Bulk gap
+(6.05 vs.\ 5.10). So per-host credits were what FAI-10 was missing.
+
+\textbf{One Bulk host at 16 hosts.} With one Bulk host and 15 Bursty hosts
+on a link that is ready 90\% of the time, CGOF lowers Bursty P99 to 21.45
+cycles, against 28.10 for RR-1, 29.10 for RR-10, and 42.20 for FAI-10. A
+version of CGOF with equal 1:1 credits reaches 27.55, so 6.10 of the 6.65
+cycles gained over RR-1 come from giving HP hosts two credits, not from
+ordering by age. We also released bursts from all 15 Bursty hosts in the
+same cycle: 120 requests on a link that sends 0.90 per cycle, so no policy
+can finish in fewer than about 133 cycles. CGOF (140.45), RR-10 (142.45),
+and RR-1 (145.05) stay close to this limit, while FAI-10 needs 274.50
+cycles because its LP turns keep cutting into the wave of bursts. CGRR was not run in this 90\%-ready sweep, though on the 100\%-ready
+$H = 1$ run (Section~\ref{sec:scale}) it tracks CGOF closely (19.00
+vs.\ 18.70 cycles Bursty P99; RR-1 is 23.85).
+
+\begin{table}[t]
+\centering
+\small
+\caption{Four hosts, classifier trained for 10M cycles, 20 seeds
+(cycles). Single and burst columns are Bursty P99 for single requests and
+8-request bursts.}
+\label{tab:four}
+\begin{tabular}{lccc}
+\toprule
+Policy & Single P99 & Burst P99 & Bulk Max Stall\\
+\midrule
+FCFS & 18.10 & 33.45 & 3.50\\
+RR-1 & 2.00 & 16.65 & 3.05\\
+RR-10 & 11.00 & 17.70 & 17.00\\
+FAI-10 & 10.00 & 21.05 & 11.00\\
+CGOF & 1.10 & \textbf{12.35} & 5.10\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.67\textwidth]{figs/fig2_scaling.pdf}
+\caption{16 hosts, $H$ Bulk hosts, 20 seeds. (a) Mean Burst FCT with all
+other Bursty hosts active (solid) and with only one Bursty host (dotted),
+against the simple $8(H{+}1)$ and $4(H{+}2)$ lines. (b) Bursty P99 against
+Bulk Max Stall at $H = 8$; lower-left is better.}
+\label{fig:scale}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.67\textwidth]{figs/fig3_slo.pdf}
+\caption{Load sweep at 16 hosts (4 Bulk + 12 Bursty, memory side ready
+90\% of the time, 20 seeds). (a) Bursty P99 against the 40-cycle target.
+(b) Burst FCT P99 against the 48-cycle target. Shading marks violations;
+the dotted line is the port's capacity (0.806).}
+\label{fig:slo}
+\end{figure*}
+
+\subsection{Hardware Cost}
+\label{sec:hw}
+Table~\ref{tab:hw} lists the 16-host results. FAI-10 and CGOF are about
+38\% larger than RR-1 and have critical paths near 24\,ns, because they
+keep a 32-bit time stamp in all 256 FIFO entries and compare 16 ages in one
+cycle. At our 25\,ns clock that leaves only 1.16--1.25\,ns of slack, so as
+synthesized under this target, these designs could not run much faster than
+about 42\,MHz.
+
+We removed this cost from CGOF in two steps. First, keeping the time stamp
+registers while replacing the 16-way age comparison with the round-robin
+pointer (CGRR (TS)) cuts the critical path by 48\% (23.75 to 12.35\,ns),
+while area (431.82\,kAU) and power (13.70\,mW) barely move because the
+8,224 time stamp flip-flops remain. Second, removing those unused
+flip-flops yields CGRR, cutting total area by 23.0\% (to 336.31\,kAU) and
+power by 22.3\% (to 10.68\,mW) relative to CGOF with no timing loss.
+Relative to RR-1, CGRR adds 6.24\% area (27,592 vs.\ 27,099 flip-flops;
+446 of the 493 extra flip-flops belong to classifier counters and only 32
+to credits) and 3.4\% power (10.68 vs.\ 10.33\,mW). CGRR's critical path
+remains about twice RR-1's (6.24\,ns) due to refill and classification
+logic, yet clears CGOF and FAI-10 by over 11\,ns. At $N = 4$ and 8, policy
+rankings are unchanged, with CGRR 7.1\% and 6.5\% larger than RR-1;
+four-host power shows the same split (2.60\,mW RR-1 and 2.71\,mW CGRR vs.\
+3.40--3.50\,mW for timestamped designs, matching trained 4-host runs).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\caption{Pre-layout 32\,nm results at $N = 16$, whole switch including
+FIFOs (25\,ns clock). Power is zero-delay SAIF activity-based (100k cycles,
+seed 509). CGRR (TS) keeps the unused time stamp registers.}
+\label{tab:hw}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Policy & Area (kAU) & vs.\ RR-1 & Path (ns) & Slack (ns) & Power (mW)\\
+\midrule
+RR-1 & 316.55 & -- & 6.24 & 18.76 & 10.33\\
+RR-10 & 316.61 & +0.0\% & 6.31 & 18.69 & 10.32\\
+FCFS & 416.89 & +31.7\% & 21.11 & 3.89 & 13.40\\
+FAI-10 & 437.62 & +38.2\% & 23.84 & 1.16 & 13.76\\
+CGOF & 436.77 & +38.0\% & 23.75 & 1.25 & 13.75\\
+CGRR (TS) & 431.82 & +36.4\% & 12.35 & 12.65 & 13.70\\
+CGRR & 336.31 & \textbf{+6.2\%} & 12.35 & 12.65 & \textbf{10.68}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{16 hosts with $H = 8$ Bulk hosts, 20 seeds (cycles; lower is
+better). Speedup is RR-1's mean Burst FCT divided by the policy's.}
+\label{tab:h8}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Policy & P99 & FCT mean & FCT P99 & Stall & Speedup\\
+\midrule
+RR-1 & 79.30 & 72.56 & 89.30 & 11.35 & 1.00$\times$\\
+RR-10 & 99.55 & 51.45 & 104.70 & 97.10 & 1.41$\times$\\
+FAI-10 & 26.30 & 15.01 & 31.10 & 18.00 & 4.83$\times$\\
+CGOF & 44.05 & 38.16 & 48.70 & 13.90 & 1.90$\times$\\
+CGRR & 44.55 & 38.50 & 49.90 & 14.50 & 1.88$\times$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{16 Hosts: More Bulk Hosts}
+\label{sec:scale}
+Figure~\ref{fig:scale} shows what happens as more Bulk hosts compete, and
+Table~\ref{tab:h8} gives the numbers at $H = 8$.
+RR-1's mean Burst FCT follows $8(H{+}1)$: 17.94 cycles at $H = 1$, then
+26.08, 41.98, and 72.56 cycles at $H = 2$, 4, and 8. CGOF follows
+$4(H{+}2)$: 13.30, 16.92, 24.09, and 38.16 cycles, 47.4\% lower than RR-1
+at $H = 8$. CGRR stays within 0.35 cycles of CGOF everywhere (38.50 cycles
+at $H = 8$, 46.9\% lower). The 1:1 version stays at 72.14 cycles at
+$H = 8$, so again the two credits for HP hosts are what helps.
+
+The run with a single Bursty host lets us check Equation~(\ref{eq:model})
+directly. Fitting a line gives 7.49 cycles per Bulk host for RR-1
+(intercept 8.51) and 3.50 for both CGOF and CGRR (intercept 8.47), with
+$R^2 = 1.000$. That is a 53.2\% smaller slope (95\% CI 52.8--53.6\%),
+against the predicted 53.3\%.
+
+FAI-10 has the lowest Burst FCT once $H \ge 4$ (16.38 cycles at $H = 4$,
+15.01 at $H = 8$), because one HP turn sends a whole isolated burst. It
+pays with longer Bulk gaps (18.00 cycles at $H = 8$, against 13.90 for
+CGOF and 14.50 for CGRR) and with its slow time stamp logic. RR-10 also
+shortens bursts, but its ten-request visits leave a Bulk host waiting up to
+97.10 cycles at $H = 8$.
+
+\begin{table*}[!t]
+\centering
+\footnotesize
+\caption{Which policy to use, based on our 4- and 16-host simulations and
+32\,nm synthesis.}
+\label{tab:select}
+\begin{tabular}{@{}p{1.58in}p{0.58in}p{4.50in}@{}}
+\toprule
+Situation & Best choice & Why, and what it costs\\
+\midrule
+Smallest, fastest circuit, or a single Bulk host & RR-1 & Smallest area
+(316.55\,kAU) and shortest critical path (6.24\,ns) at 16 hosts, shortest
+Bulk gaps. Breaks up bursts as Bulk hosts are added (72.56-cycle Burst FCT
+at $H = 8$) and misses the SLO above a Bulk load of 0.30--0.40.\\
+Several Bulk hosts, latency targets, practical cost & \textbf{CGRR} &
+Cuts $H = 8$ Burst FCT by 46.9\% and meets the SLO up to the port's
+capacity at only +6.24\% area over RR-1 and a 12.35\,ns critical path.
+Tested at 16 hosts with preset classes; behind RR-1 at $(1, 40)$.\\
+Many overlapping bursts, area and clock rate secondary & CGOF & Age
+ordering finishes earlier bursts first, so it is the only policy above
+RR-1 in all five closed-loop settings. Costs +38.0\% area and a 23.75\,ns
+critical path.\\
+Rare bursts with long computation, Bulk gaps secondary & FAI-10 & Best
+closed-loop speedup at $T_{\text{comp}} = 300$ and lowest open-loop Burst
+FCT at $H = 8$. Falls 37\% below RR-1 when bursts come back quickly, only
+50--70\% of seeds meet the SLO at high load, 23.84\,ns critical path.\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.61\textwidth]{figs/fig4_closed_loop.pdf}
+\caption{Closed-loop applications at 16 hosts (20 seeds, 95\% bootstrap
+CIs): change in weighted speedup relative to RR-1 for five
+$(H, T_{\text{comp}})$ settings. In the shaded settings, most of each
+iteration is computation.}
+\label{fig:closed}
+\end{figure*}
+
+\subsection{16 Hosts: Meeting Latency Targets}
+Figure~\ref{fig:slo} sweeps the total Bulk load. The 12 Bursty hosts add
+0.094 requests/cycle on a 0.90-rate port, saturating it near 0.806 Bulk
+load. Above 0.806, no policy drops requests; extra Bulk arrivals wait
+outside the full FIFOs, flattening the curves.
+
+We say a policy \emph{passes} a load if it meets both targets on the
+20-seed mean, and that it is \emph{reliable} if at least 18 of the 20 seeds
+pass. RR-1 passes only up to 0.40 and is reliable only up to 0.30. RR-10
+passes up to 0.60 and is reliable up to 0.45. FAI-10 keeps its mean just
+inside both targets up to 0.85, but in single runs a burst may happen to
+arrive during an LP turn, and only 50--70\% of seeds pass from 0.70 upward,
+so it is reliable only up to 0.30. CGOF and CGRR pass on both criteria
+across the whole sweep, with at least 90\% of seeds passing at every load.
+Measured at the capacity point, both carry 2.0$\times$ the Bulk load of
+RR-1 on the mean and 2.7$\times$ under the per-seed criterion.
+
+
+
+\subsection{16 Hosts: Closed-Loop Applications}
+\label{sec:closed}
+When each Bursty application waits for its batch before computing, shorter
+burst times raise throughput (Figure~\ref{fig:closed}). CGOF is the only
+policy above RR-1 in weighted speedup across all five settings (+4.3\% to
++24.5\%, non-overlapping 95\% CIs): it finishes 21.4\% more batches at
+$(4, 60)$ and 31.5\% more at $(8, 80)$. At $T_{\text{comp}} = 300$,
+computation takes $\approx 80\%$ of each iteration, shrinking gains
+(+4.7\% and +9.1\%) even though CGOF still nearly halves $H = 8$ Burst FCT
+(45.41 vs.\ 81.54 cycles).
+
+FAI-10 shows both sides here. When 12--15 Bursty apps return rapidly at
+$(1, 40)$ and $(4, 60)$, bursts stall behind LP turns (Burst FCT 198.2 and
+131.1 cycles), dropping weighted speedup 37.0\% and 18.6\% below RR-1. At
+$T_{\text{comp}} = 300$ or $(8, 80)$, bursts seldom collide and FAI-10
+leads in weighted speedup. RR-10 gains throughput only by pushing Bulk
+gaps to 65.4--135.0 cycles, vs.\ 13.9--31.0 for CGOF and 17.6--39.8 for
+CGRR.
+
+CGRR beats RR-1 in all four multi-Bulk settings (+1.8\% to +17.2\%
+weighted speedup) but trails by 7.7\% at $(1, 40)$. Here 15 Bursty apps
+wake asynchronously while earlier bursts are still draining, and each
+waking host still holds 2 credits from the prior refill. Because CGRR
+rotates one request at a time across all credited hosts, those fresh
+arrivals postpone the next refill for exhausted bursts, keeping bursts
+interleaved and letting the lone Bulk host's share double (17.2\% vs.\
+8.5\% under RR-1). CGOF avoids this because age ordering finishes earlier
+bursts first.
+
+
+
+
+\section{Discussion and Limitations}
+\label{sec:disc}
+No single policy wins every case. Table~\ref{tab:select} summarizes where
+each one fits (under symmetric all-HP load, RR-1 or 1:1 credits avoid
+stretching rounds). With several Bulk hosts and latency targets,
+we would pick CGRR.
+
+Our study has four limits. (1) All 16-host runs preset classes. Bursty
+shares stay below the 6.25\% demotion limit under CGRR (2.30--5.63\%) but
+reach 6.42--6.54\% in CGOF's two busiest settings, and all five closed-loop
+settings exceed the 1.875\% promotion limit; on the Bulk side, per-Bulk
+share in CGOF's $(1, 40)$ and $(4, 60)$ runs drops to 3.70\% and 5.38\%
+(below 6.25\%, so Bulk hosts starting in HP would not even be demoted). A
+real 16-host switch would therefore need tuned limits or priority hints.
+(2) Beyond our 2:1/4:2/10:5 round-size sweep and analytical $w{:}1$ model,
+$w > 2$ ratios and alternative timestamp-free refill rules (such as letting
+an HP host send both credits back-to-back on one visit to remove CGRR's
+$(1, 40)$ penalty) are not yet built in RTL. (3) Area, timing, and
+activity-based power are pre-layout (zero-delay SAIF, no clock-tree
+synthesis or routing parasitics; 16-host power uses cold-reset 100k-cycle
+activity rather than 10M-cycle trained runs). (4) Our switch omits CXL
+packet framing, link credits, and memory timing; full-system CXL
+simulation~\cite{cxldmsim} is beyond this project.
+
+\section{Conclusion}
+FAI-CXL's classifier finds busy hosts correctly, but dividing the output
+per class and ordering by age held it back. A small 2:1 per-host credit
+budget nearly halves burst completion time at 16 hosts as our formula
+predicts, and round-robin choice among credited hosts keeps CGRR within
+6.24\% area and 3.4\% power of RR-1. In short, per-host credits pay off
+when multiple Bulk hosts compete under latency targets; RR-1 suffices with
+a single Bulk host, and FAI-10's long turns win only when bursts are rare
+and isolated.
+
+\section*{AI Use Acknowledgment}
+We used AI tools to help write verification scripts, organize
+experiments, and edit and condense our reports. All numbers come from our
+own RTL simulations and synthesis runs, checked against raw results.
+
+\clearpage
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+\bibitem{cxl} D.~Das Sharma, R.~Blankenship, and D.~Berger, ``An Introduction to the Compute Express Link (CXL) Interconnect,'' \emph{ACM Computing Surveys}, 56(11), 2024.
+\bibitem{pond} H.~Li et al., ``Pond: CXL-Based Memory Pooling Systems for Cloud Platforms,'' in \emph{Proc. ASPLOS}, 2023.
+\bibitem{levis} P.~Levis, K.~Lin, and A.~Tai, ``A Case Against CXL Memory Pooling,'' in \emph{Proc. HotNets}, pp.~18--24, 2023.
+\bibitem{atlas} Y.~Kim, D.~Han, O.~Mutlu, and M.~Harchol-Balter, ``ATLAS: A Scalable and High-Performance Scheduling Algorithm for Multiple Memory Controllers,'' in \emph{Proc. HPCA}, 2010.
+\bibitem{tcm} Y.~Kim, M.~Papamichael, O.~Mutlu, and M.~Harchol-Balter, ``Thread Cluster Memory Scheduling: Exploiting Differences in Memory Access Behavior,'' in \emph{Proc. MICRO}, pp.~65--76, 2010.
+\bibitem{tpp} H.~Al Maruf et al., ``TPP: Transparent Page Placement for CXL-Enabled Tiered-Memory,'' in \emph{Proc. ASPLOS}, pp.~742--755, 2023.
+\bibitem{csfq} Z.~Guo et al., ``Building a CSFQ-Inspired Transport for Switched CXL Memory Pooling,'' in \emph{Proc. NSDI}, 2026.
+\bibitem{cxlchar} L.~Martins, A.~Baumstark, A.~Becher, and K.-U.~Sattler, ``Characterizing Multi-Host CXL 2.0: Latency, Bandwidth, and Synchronization Costs,'' in \emph{Proc. DaMoN}, pp.~1--8, 2026.
+\bibitem{cxlccl} D.~Xu et al., ``CXL-CCL: Inter-Node Collective GPU-Communication Using a CXL Shared Memory Pool,'' in \emph{Proc. ICS}, pp.~766--779, 2026.
+\bibitem{rdma} R.~Mittal et al., ``Revisiting Network Support for RDMA,'' in \emph{Proc. SIGCOMM}, pp.~313--326, 2018.
+\bibitem{falcon} A.~Singhvi et al., ``Falcon: A Reliable, Low Latency Hardware Transport,'' in \emph{Proc. SIGCOMM}, pp.~248--263, 2025.
+\bibitem{faicxl} J.~Li, Y.~Liu, Y.~Gu, and C.~Wu, ``FAI-CXL: An Efficient Hardware-Accelerated Fairness-Aware CXL Memory Pool Management with Fine-Grained Cacheline-Level Interleaving,'' in \emph{Proc. ICPADS}, pp.~1--8, 2025.
+\bibitem{bliss} L.~Subramanian, D.~Lee, V.~Seshadri, H.~Rastogi, and O.~Mutlu, ``The Blacklisting Memory Scheduler: Achieving High Performance and Fairness at Low Cost,'' in \emph{Proc. ICCD}, pp.~8--15, 2014.
+\bibitem{gupta} P.~Gupta and N.~McKeown, ``Designing and Implementing a Fast Crossbar Scheduler,'' \emph{IEEE Micro}, 19(1):20--28, 1999.
+\bibitem{wfq} A.~Demers, S.~Keshav, and S.~Shenker, ``Analysis and Simulation of a Fair Queueing Algorithm,'' in \emph{Proc. SIGCOMM}, pp.~1--12, 1989.
+\bibitem{drr} M.~Shreedhar and G.~Varghese, ``Efficient Fair Queueing Using Deficit Round-Robin,'' in \emph{Proc. SIGCOMM}, pp.~231--242, 1995.
+\bibitem{stfm} O.~Mutlu and T.~Moscibroda, ``Stall-Time Fair Memory Access Scheduling for Chip Multiprocessors,'' in \emph{Proc. MICRO}, pp.~146--160, 2007.
+\bibitem{cxldmsim} Y.~Wang et al., ``CXL-DMSim: A Full-System CXL Disaggregated Memory Simulator With Comprehensive Silicon Validation,'' \emph{IEEE TCAD}, 45(4):1787--1801, 2026.
+\end{thebibliography}
+\end{document}

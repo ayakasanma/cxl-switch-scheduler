@@ -1,0 +1,27 @@
+# AI assistance record for the ECE 509 presentation
+
+The submitted final report acknowledges AI assistance with verification scripts, experiment organization and report editing. The project development record also identifies Claude Code with the RTL Agent Team as an implementation and verification agent, and Codex as the coordinator and independent reviewer. The students own the measurements, the interpretation they present and the final review. [Project development record](../../DEVELOPMENT_REPORT.md)
+
+| Work | Tool and record | How it was used |
+|---|---|---|
+| Initial talk plan | Grok, in the earlier Orca planning session | Produced the English slide outline, the cashier analogy and the proposed timing. The owners selected the PowerPoint format and the A/B handoff after logical slide 6. [Shared outline](../OUTLINE.md) |
+| GPT edition | GPT-6.2 Astra in Codex, high effort | Independent PowerPoint, diagrams, charts, spoken script and answers to questions. [Implementation brief](task-implement-gpt-astra.md) · [Dispatch prompt](dispatch-astra.md) |
+| Gemini edition | Gemini 4 Neon in Antigravity, high effort | Independent PowerPoint, diagrams, charts, spoken script and answers to questions. [Implementation brief](task-implement-gemini-neon.md) · [Dispatch prompt](dispatch-neon.md) |
+| Source and delivery checks | Coordinating Codex | Checked the final PDF, the original course readings, attribution, comparisons and deliverables. [Paper-check brief](task-related-work.md) · [Checked paper notes](../related-work-notes.md) · [Message to both authors](source-update.md) |
+
+The native orchestration run is `run_85e9178010f8`. The GPT dispatch is `ctx_1d11f56bca19` and the Gemini dispatch is `ctx_ce08a8408067`. The latter requested `gemini-4-neon-high`, which Antigravity records as model `gemini-4-neon` with effort `high`. The GPT provider records `codex/gpt-6.2-astra` with effort `high`.
+
+## Prompts, responses and retained work
+
+The local course audit archive contains the public dialogue, the original implementation briefs, the model receipts and the check against the submitted report. The two native dialogues cover the original tasks and their final PowerPoint revisions. The local archive is included in the project’s ignored `.setup-logs` folder.
+
+| Stage | Record for the course | Use in the final presentation |
+|---|---|---|
+| Initial planning | [Presentation prompts, Grok’s replies and format decisions](../../../.setup-logs/implementation/presentation-20261207/planning-dialogue.md) | The team selected an editable PowerPoint and one speaker change after logical slide 6. Both editions use the shared checkout analogy. |
+| Astra authoring and revision | [Native Codex dialogue](../../../.setup-logs/implementation/presentation-20261207/astra-native-dialogue.md) · [Script review](review-astra.md) · [Desktop PowerPoint review](powerpoint-review-astra.md) · [Author’s report](../gpt-astra/REPORT.md) | Astra built the slides, figures, speech and Q&A. The final area chart uses rounded labels in kAU. Its embedded workbook retains the two-decimal measurements. |
+| Neon authoring and revision | [Native Antigravity dialogue](../../../.setup-logs/implementation/presentation-20261207/neon-native-dialogue.md) · [Script review](review-neon.md) · [Layout review](render-review-neon.md) · [PDF export review](pdf-export-neon.md) · [Author’s report](../gemini-neon/REPORT.md) | Neon built its edition, separated the slide labels that collided in the first export, and regenerated the PDF and previews from desktop PowerPoint. |
+| Technical review | [Classifier wording](classifier-clarification.md) · [Measured values and denominators](../../../.setup-logs/implementation/presentation-20261207/report-check.json) · [Checked literature](../related-work-notes.md) | Both editions distinguish the eight-busy-host completion time, the isolated slope test and the four-busy-host load sweep. The slide notes identify which classes were preset. |
+
+The coordinating Codex opened both final decks with Microsoft PowerPoint 16.0 and verified the A/B presenter notes, chart workbooks, PDF pages and PNG files. Each edition contains 17 main frames, a silent Q&A slide, a divider and seven backups. The separate AI attribution is on physical slide 17. Independent word counts were 824 for Astra and 867 for Neon. At 130 words per minute, these give 6:20 and 6:40 of speech. Speaker assignment, personal review, classroom projection and a timed rehearsal remain with Jay Chiang and Daniel Chou. [Astra package check](../../../.setup-logs/implementation/presentation-20261207/gpt-astra/package-report.json) · [Astra desktop check](../../../.setup-logs/implementation/presentation-20261207/gpt-astra/powerpoint-check.json) · [Neon package check](../../../.setup-logs/implementation/presentation-20261207/gemini-neon/package-report.json) · [Neon desktop check](../../../.setup-logs/implementation/presentation-20261207/gemini-neon/powerpoint-check.json)
+
+The original planning snapshot has SHA-256 `ee9e6108612f626fdee61301e689729ecdc410993bacbbc455bbdc7dbe0653a9`. The submitted seven-page report has SHA-256 `09db7dea63a451ccb5c07e0694fb2bae38b5c4e78ed07e418e230a04d147fd5f`. The Office revisions used the original native sessions under dispatches `ctx_d62645ff299f` and `ctx_22b0e6a8a410`. [Astra model receipt](../../../.setup-logs/implementation/presentation-20261207/astra-model.json) · [Neon model receipt](../../../.setup-logs/implementation/presentation-20261207/neon-model.json)
